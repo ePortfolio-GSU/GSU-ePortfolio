@@ -6458,6 +6458,10 @@ body.dashboard-page .dashboard-content {
         gap: 4px !important;
     }
 
+    body.dashboard-page #profileBtn {
+        margin-left: 8px !important;
+    }
+
     body.dashboard-page #currentUser {
         max-width: 100px !important;
         font-size: 10px !important;
