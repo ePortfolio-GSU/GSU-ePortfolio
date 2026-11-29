@@ -1725,23 +1725,7 @@ function buildSidebar(menuItems) {
     ].filter(Boolean);
 
     function closeSidebar() {
-        const panel = document.getElementById("dashboardSidebar");
-        const toggle = document.getElementById("menuToggle");
-
-        if (panel) panel.classList.remove("active");
-
-        if (toggle) {
-            toggle.setAttribute("aria-expanded", "false");
-            toggle.setAttribute("aria-label", "Open navigation menu");
-            toggle.textContent = "☰ Menu";
-        }
-
-        if (quickIcons) {
-            quickIcons.querySelectorAll("button").forEach(button => {
-                button.disabled = true;
-                button.setAttribute("aria-disabled", "true");
-            });
-        }
+        setMenuOpen(false);
     }
 
     function showDashboardOverview() {
