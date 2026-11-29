@@ -6538,3 +6538,348 @@ body.dashboard-page .dashboard-content {
         width: min(230px, calc(100vw - 52px)) !important;
     }
 }
+
+/************************************************
+ * SCHOOL ADMIN — USER MANAGEMENT WORKSPACE
+ ************************************************/
+
+.school-user-management {
+    --sum-sky: #38BDF8;
+    --sum-maroon: #4A252F;
+    --sum-grey: #8A929B;
+    width: 100%;
+    min-width: 0;
+    color: #303944;
+    font-family: inherit;
+}
+
+.school-user-management *,
+.school-user-management *::before,
+.school-user-management *::after {
+    box-sizing: border-box;
+}
+
+.sum-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 25px;
+    border-radius: 18px;
+    background: var(--sum-maroon);
+    color: #FFFFFF;
+}
+
+.sum-header > div {
+    min-width: 0;
+}
+
+.sum-eyebrow {
+    color: #D9C9CD;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.sum-header h2 {
+    margin: 9px 0;
+    color: #FFFFFF;
+    font-size: clamp(20px, 3vw, 27px);
+}
+
+.sum-header p {
+    margin: 0;
+    color: #E5DADD;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.sum-header button {
+    flex: 0 0 auto;
+    padding: 10px 16px;
+    border: 1px solid #A58B92;
+    border-radius: 9px;
+    background: transparent;
+    color: #FFFFFF;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sum-header button:hover {
+    background: var(--sum-sky);
+    border-color: var(--sum-sky);
+    color: var(--sum-maroon);
+}
+
+.sum-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin: 17px 0;
+}
+
+.sum-summary article {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 7px;
+    padding: 17px;
+    border: 1px solid #E1E5E9;
+    border-radius: 13px;
+    background: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(35, 45, 55, 0.05);
+}
+
+.sum-summary strong {
+    color: var(--sum-maroon);
+    font-size: 25px;
+    line-height: 1.1;
+}
+
+.sum-summary span {
+    color: #68727D;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.sum-directory-panel {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #E1E5E9;
+    border-radius: 16px;
+    background: #FFFFFF;
+    box-shadow: 0 5px 18px rgba(35, 45, 55, 0.05);
+}
+
+.sum-directory-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.sum-directory-heading h3 {
+    margin: 0;
+    color: var(--sum-maroon);
+    font-size: 17px;
+}
+
+.sum-directory-heading p {
+    margin: 5px 0 0;
+    color: var(--sum-grey);
+    font-size: 12px;
+}
+
+.sum-directory-heading > span {
+    color: #68727D;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.sum-toolbar {
+    display: grid;
+    grid-template-columns: minmax(180px, 2fr) repeat(3, minmax(120px, 1fr));
+    gap: 9px;
+    margin-bottom: 15px;
+}
+
+.sum-toolbar input,
+.sum-toolbar select {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid #D9DEE4;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #303944;
+    font: inherit;
+    font-size: 12px;
+}
+
+.sum-toolbar input:focus,
+.sum-toolbar select:focus {
+    outline: 2px solid rgba(56, 189, 248, 0.35);
+    border-color: var(--sum-sky);
+}
+
+#sumMessage {
+    min-height: 0;
+    margin: 0;
+    color: #68727D;
+    font-size: 12px;
+}
+
+.sum-directory {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+}
+
+.sum-directory > p {
+    margin: 12px 0;
+    color: #68727D;
+    font-size: 13px;
+}
+
+.sum-user-record {
+    display: grid;
+    grid-template-columns:
+        minmax(145px, 1.5fr)
+        minmax(75px, 0.7fr)
+        minmax(75px, 0.7fr)
+        minmax(110px, 1fr)
+        minmax(190px, 1.7fr);
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #E5E8EC;
+    border-radius: 11px;
+    background: #FAFBFC;
+}
+
+.sum-user-identity {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.sum-user-identity strong {
+    overflow-wrap: anywhere;
+    color: #303944;
+    font-size: 13px;
+}
+
+.sum-user-identity small {
+    overflow-wrap: anywhere;
+    color: #7A838D;
+    font-size: 11px;
+}
+
+.sum-user-role {
+    color: var(--sum-maroon);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.sum-user-status,
+.sum-user-verification {
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    padding: 6px 8px;
+    border-radius: 20px;
+    background: #EDF0F3;
+    color: #525D68;
+    font-size: 10px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.sum-user-verification.verified {
+    background: #E4F4EA;
+    color: #247344;
+}
+
+.sum-user-verification.pending {
+    background: #FFF2D8;
+    color: #8A5A00;
+}
+
+.sum-user-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.sum-user-actions button {
+    padding: 7px 9px;
+    border: 1px solid #D5DCE2;
+    border-radius: 7px;
+    background: #FFFFFF;
+    color: var(--sum-maroon);
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.sum-user-actions button:hover {
+    border-color: var(--sum-sky);
+    background: var(--sum-sky);
+    color: var(--sum-maroon);
+}
+
+.sum-user-actions button:disabled,
+.sum-header button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+    .sum-toolbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sum-user-record {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sum-user-identity {
+        grid-column: 1 / -1;
+    }
+
+    .sum-user-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 560px) {
+    .sum-header {
+        align-items: flex-start;
+        padding: 17px;
+    }
+
+    .sum-header button {
+        padding: 8px 10px;
+        font-size: 11px;
+    }
+
+    .sum-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .sum-summary article {
+        padding: 13px;
+    }
+
+    .sum-summary strong {
+        font-size: 22px;
+    }
+
+    .sum-directory-panel {
+        padding: 13px;
+    }
+
+    .sum-toolbar {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sum-user-record {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 9px;
+    }
+
+    .sum-user-identity,
+    .sum-user-actions {
+        grid-column: auto;
+    }
+
+    .sum-user-actions button {
+        flex: 1 1 auto;
+    }
+}
