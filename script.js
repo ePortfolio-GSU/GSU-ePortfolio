@@ -1995,6 +1995,468 @@ async function userManagementRequest(action, data = {}) {
 }
 
 
+/************************************************
+ * SCHOOL ADMIN — USER MANAGEMENT WORKSPACE
+ * School-scoped account oversight and verification
+ ************************************************/
+
+function renderSchoolUserManagementWorkspace(container) {
+
+    container.innerHTML = `
+        <section class="school-user-management">
+
+            <header class="sum-header">
+                <div>
+                    <span class="sum-eyebrow">IDENTITY & ACCESS</span>
+                    <h2>School User Management</h2>
+                    <p>
+                        Verify accounts and manage access for
+                        teachers, learners and parents.
+                    </p>
+                </div>
+
+                <button type="button" id="sumRefresh">
+                    Refresh
+                </button>
+            </header>
+
+            <div class="sum-summary">
+                <article>
+                    <strong id="sumTotal">0</strong>
+                    <span>Total Accounts</span>
+                </article>
+
+                <article>
+                    <strong id="sumPending">0</strong>
+                    <span>Pending Verification</span>
+                </article>
+
+                <article>
+                    <strong id="sumActive">0</strong>
+                    <span>Active</span>
+                </article>
+
+                <article>
+                    <strong id="sumRestricted">0</strong>
+                    <span>Restricted</span>
+                </article>
+            </div>
+
+            <div class="sum-directory-panel">
+
+                <div class="sum-directory-heading">
+                    <div>
+                        <h3>School Account Directory</h3>
+                        <p>School-scoped account records</p>
+                    </div>
+
+                    <span id="sumRecordCount">0 RECORDS</span>
+                </div>
+
+                <div class="sum-toolbar">
+
+                    <input
+                        id="sumSearch"
+                        type="search"
+                        placeholder="Search name or username..."
+                        aria-label="Search school accounts">
+
+                    <select id="sumRoleFilter"
+                        aria-label="Filter by role">
+                        <option value="ALL">All roles</option>
+                        <option value="TEACHER">Teachers</option>
+                        <option value="LEARNER">Learners</option>
+                        <option value="PARENT">Parents</option>
+                    </select>
+
+                    <select id="sumStatusFilter"
+                        aria-label="Filter by account status">
+                        <option value="ALL">All statuses</option>
+                        <option value="Active">Active</option>
+                        <option value="Locked">Locked</option>
+                        <option value="Disabled">Disabled</option>
+                    </select>
+
+                    <select id="sumVerificationFilter"
+                        aria-label="Filter by verification">
+                        <option value="ALL">All verification</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="VERIFIED">Verified</option>
+                    </select>
+
+                </div>
+
+                <p id="sumMessage" role="status"></p>
+
+                <div id="sumDirectory" class="sum-directory">
+                    <p>Loading school accounts...</p>
+                </div>
+
+            </div>
+
+        </section>
+    `;
+
+    const directory = container.querySelector("#sumDirectory");
+    const searchInput = container.querySelector("#sumSearch");
+    const roleFilter = container.querySelector("#sumRoleFilter");
+    const statusFilter = container.querySelector("#sumStatusFilter");
+    const verificationFilter =
+        container.querySelector("#sumVerificationFilter");
+
+    let users = [];
+    let loading = false;
+
+    function notify(message, type = "success") {
+
+        if (type === "error") {
+            GSUNotify.error(message);
+        } else {
+            GSUNotify.success(message);
+        }
+    }
+
+    function updateSummary() {
+
+        const count = predicate =>
+            users.filter(predicate).length;
+
+        container.querySelector("#sumTotal").textContent =
+            users.length;
+
+        container.querySelector("#sumPending").textContent =
+            count(user =>
+                user.verificationStatus !== "VERIFIED"
+            );
+
+        container.querySelector("#sumActive").textContent =
+            count(user => user.status === "Active");
+
+        container.querySelector("#sumRestricted").textContent =
+            count(user =>
+                user.status === "Locked" ||
+                user.status === "Disabled"
+            );
+    }
+
+    function createActionButton(label, action, username) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.textContent = label;
+        button.dataset.action = action;
+        button.dataset.username = username;
+
+        return button;
+    }
+
+    function renderDirectory() {
+
+        const query = searchInput.value.trim().toLowerCase();
+        const selectedRole = roleFilter.value;
+        const selectedStatus = statusFilter.value;
+        const selectedVerification = verificationFilter.value;
+
+        const filtered = users.filter(user => {
+
+            const matchesSearch =
+                user.fullName.toLowerCase().includes(query) ||
+                user.username.toLowerCase().includes(query);
+
+            const matchesRole =
+                selectedRole === "ALL" ||
+                user.role === selectedRole;
+
+            const matchesStatus =
+                selectedStatus === "ALL" ||
+                user.status === selectedStatus;
+
+            const matchesVerification =
+                selectedVerification === "ALL" ||
+                user.verificationStatus === selectedVerification;
+
+            return (
+                matchesSearch &&
+                matchesRole &&
+                matchesStatus &&
+                matchesVerification
+            );
+        });
+
+        directory.replaceChildren();
+
+        container.querySelector("#sumRecordCount").textContent =
+            filtered.length + " RECORDS";
+
+        if (!filtered.length) {
+
+            const empty = document.createElement("p");
+            empty.textContent = users.length
+                ? "No accounts match the selected filters."
+                : "No school accounts were returned.";
+
+            directory.appendChild(empty);
+            return;
+        }
+
+        filtered.forEach(user => {
+
+            const record = document.createElement("article");
+            record.className = "sum-user-record";
+
+            const identity = document.createElement("div");
+            identity.className = "sum-user-identity";
+
+            const name = document.createElement("strong");
+            name.textContent = user.fullName || "Unnamed user";
+
+            const username = document.createElement("small");
+            username.textContent = user.username;
+
+            identity.append(name, username);
+
+            const role = document.createElement("span");
+            role.className = "sum-user-role";
+            role.textContent = user.role;
+
+            const status = document.createElement("span");
+            status.className = "sum-user-status";
+            status.textContent = user.status || "Unknown";
+
+            const verification = document.createElement("span");
+            verification.className =
+                "sum-user-verification " +
+                (
+                    user.verificationStatus === "VERIFIED"
+                        ? "verified"
+                        : "pending"
+                );
+
+            verification.textContent =
+                user.verificationStatus === "VERIFIED"
+                    ? "Verified"
+                    : "Pending verification";
+
+            const actions = document.createElement("div");
+            actions.className = "sum-user-actions";
+
+            if (user.verificationStatus !== "VERIFIED") {
+                actions.appendChild(
+                    createActionButton(
+                        "Verify",
+                        "verify",
+                        user.username
+                    )
+                );
+            }
+
+            actions.appendChild(
+                createActionButton(
+                    "Reset Password",
+                    "reset",
+                    user.username
+                )
+            );
+
+            if (user.status === "Active") {
+
+                actions.appendChild(
+                    createActionButton(
+                        "Lock",
+                        "lock",
+                        user.username
+                    )
+                );
+
+                actions.appendChild(
+                    createActionButton(
+                        "Disable",
+                        "disable",
+                        user.username
+                    )
+                );
+
+            } else {
+
+                actions.appendChild(
+                    createActionButton(
+                        "Activate",
+                        "activate",
+                        user.username
+                    )
+                );
+            }
+
+            record.append(
+                identity,
+                role,
+                status,
+                verification,
+                actions
+            );
+
+            directory.appendChild(record);
+        });
+    }
+
+    async function loadUsers() {
+
+        if (loading) return;
+
+        loading = true;
+
+        directory.textContent = "Loading school accounts...";
+
+        try {
+
+            const result = await userManagementRequest(
+                "getSchoolManagedUsers"
+            );
+
+            if (!result.success) {
+                throw new Error(
+                    result.message || "Unable to load school accounts."
+                );
+            }
+
+            users = (result.users || []).map(user => ({
+                username: String(user.username || ""),
+                fullName: String(user.fullName || ""),
+                role: String(user.role || ""),
+                status: String(user.status || ""),
+                verificationStatus:
+                    String(user.verificationStatus || "").toUpperCase()
+            }));
+
+            updateSummary();
+            renderDirectory();
+
+        } catch (error) {
+
+            directory.textContent = error.message;
+
+            notify(error.message, "error");
+
+        } finally {
+
+            loading = false;
+        }
+    }
+
+    async function performAction(button) {
+
+        const action = button.dataset.action;
+        const username = button.dataset.username;
+
+        if (!action || !username) return;
+
+        const actionDetails = {
+            verify: {
+                question: "Verify account " + username + "?",
+                endpoint: "verifyManagedUserAccount",
+                data: {}
+            },
+            reset: {
+                question: "Reset the password for " + username + "?",
+                endpoint: "resetSchoolManagedUserPassword",
+                data: {}
+            },
+            lock: {
+                question: "Lock account " + username + "?",
+                endpoint: "updateSchoolManagedUserStatus",
+                data: { status: "Locked" }
+            },
+            disable: {
+                question: "Disable account " + username + "?",
+                endpoint: "updateSchoolManagedUserStatus",
+                data: { status: "Disabled" }
+            },
+            activate: {
+                question: "Restore access for " + username + "?",
+                endpoint: "updateSchoolManagedUserStatus",
+                data: { status: "Active" }
+            }
+        };
+
+        const selected = actionDetails[action];
+
+        if (!selected) return;
+
+        if (!confirm(selected.question)) return;
+
+        button.disabled = true;
+
+        try {
+
+            const result = await userManagementRequest(
+                selected.endpoint,
+                {
+                    username: username,
+                    ...selected.data
+                }
+            );
+
+            if (!result.success) {
+                throw new Error(
+                    result.message || "The operation failed."
+                );
+            }
+
+            if (action === "reset") {
+
+                const temporaryPassword =
+                    result.temporaryPassword ||
+                    result.tempPassword ||
+                    "";
+
+                notify(
+                    temporaryPassword
+                        ? "Password reset. Temporary password: " +
+                          temporaryPassword
+                        : result.message || "Password reset successfully."
+                );
+
+            } else {
+
+                notify(
+                    result.message || "Account updated successfully."
+                );
+            }
+
+            await loadUsers();
+
+        } catch (error) {
+
+            notify(error.message, "error");
+
+        } finally {
+
+            button.disabled = false;
+        }
+    }
+
+    directory.addEventListener("click", event => {
+
+        const button = event.target.closest("[data-action]");
+
+        if (!button || !directory.contains(button)) return;
+
+        performAction(button);
+    });
+
+    searchInput.addEventListener("input", renderDirectory);
+    roleFilter.addEventListener("change", renderDirectory);
+    statusFilter.addEventListener("change", renderDirectory);
+    verificationFilter.addEventListener("change", renderDirectory);
+
+    container.querySelector("#sumRefresh")
+        .addEventListener("click", loadUsers);
+
+    loadUsers();
+}
+
+
 function renderUserManagementModule(container) {
     container.innerHTML = `
         <div class="user-management-module">
