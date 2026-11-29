@@ -1821,9 +1821,56 @@ function buildSidebar(menuItems) {
     closeItem.appendChild(closeLink);
     sidebar.appendChild(closeItem);
 
-    // Role-specific navigation
+    // Role-specific navigation with expandable workspaces
+    const currentRole = sessionStorage.getItem("userRole");
+
+    const identitySubmenus = {
+        ICT_ADMIN: [
+            {
+                label: "Identity Overview",
+                target: ".aegis-hero"
+            },
+            {
+                label: "User Management",
+                target: ".aegis-workspace"
+            },
+            {
+                label: "Roles & Permissions",
+                target: "#aegisRoleFilters"
+            },
+            {
+                label: "Authentication & Security",
+                target: ".aegis-integrity-centre"
+            },
+            {
+                label: "Access & Audit",
+                target: ".aegis-integrity-centre"
+            }
+        ],
+
+        SCHOOL_ADMIN: [
+            {
+                label: "Account Overview",
+                target: ".sum-summary"
+            },
+            {
+                label: "Account Directory",
+                target: ".sum-directory-panel"
+            },
+            {
+                label: "Verification & Access",
+                target: ".sum-directory-panel",
+                verification: "PENDING"
+            }
+        ]
+    };
+
     menuItems.forEach(function(item) {
         const li = document.createElement("li");
+        const hasIdentityDropdown =
+            item[2] === "identity_access_management" &&
+            identitySubmenus[currentRole];
+
         const link = document.createElement("a");
 
         link.href =
@@ -1841,25 +1888,144 @@ function buildSidebar(menuItems) {
 
         link.append(icon, label);
 
-        link.addEventListener("click", function(event) {
-            event.preventDefault();
+        if (hasIdentityDropdown) {
+            const arrow = document.createElement("span");
 
-            sidebar.querySelectorAll("a").forEach(menuLink => {
-                menuLink.classList.remove("active");
+            arrow.className = "sidebar-submenu-arrow";
+            arrow.textContent = "▾";
+            arrow.style.marginLeft = "auto";
+            arrow.style.fontSize = "13px";
+            arrow.style.transition = "transform 0.2s ease";
+
+            link.appendChild(arrow);
+            link.setAttribute("aria-haspopup", "true");
+            link.setAttribute("aria-expanded", "false");
+
+            const submenu = document.createElement("ul");
+
+            submenu.className = "sidebar-submenu";
+            submenu.hidden = true;
+            submenu.style.listStyle = "none";
+            submenu.style.margin = "0";
+            submenu.style.padding = "4px 0 8px 14px";
+            submenu.style.background = "rgba(48, 57, 68, 0.55)";
+            submenu.style.borderLeft = "2px solid #38BDF8";
+            submenu.style.marginLeft = "20px";
+
+            identitySubmenus[currentRole].forEach(function(subItem) {
+                const childLi = document.createElement("li");
+                const childLink = document.createElement("a");
+
+                childLink.href =
+                    "#workspace-" +
+                    subItem.label
+                        .toLowerCase()
+                        .replace(/[^a-z0-9]+/g, "-");
+
+                childLink.className = "sidebar-submenu-link";
+                childLink.textContent = subItem.label;
+                childLink.style.minHeight = "38px";
+                childLink.style.padding = "9px 10px";
+                childLink.style.fontSize = "11px";
+                childLink.style.fontWeight = "600";
+                childLink.style.whiteSpace = "normal";
+                childLink.style.lineHeight = "1.35";
+
+                childLink.addEventListener("click", function(event) {
+                    event.preventDefault();
+
+                    sidebar.querySelectorAll("a").forEach(menuLink => {
+                        menuLink.classList.remove("active");
+                    });
+
+                    link.classList.add("active");
+                    childLink.classList.add("active");
+
+                    const workspaceItem = [
+                        item[0],
+                        subItem.label,
+                        item[2]
+                    ];
+
+                    showModulePage(workspaceItem);
+
+                    if (
+                        currentRole === "SCHOOL_ADMIN" &&
+                        subItem.verification
+                    ) {
+                        const verificationFilter =
+                            document.getElementById("sumVerificationFilter");
+
+                        if (verificationFilter) {
+                            verificationFilter.value =
+                                subItem.verification;
+
+                            verificationFilter.dispatchEvent(
+                                new Event("change", { bubbles: true })
+                            );
+                        }
+                    }
+
+                    const target =
+                        document.querySelector(subItem.target);
+
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start"
+                        });
+                    }
+
+                    closeSidebar();
+                });
+
+                childLi.appendChild(childLink);
+                submenu.appendChild(childLi);
             });
 
-            link.classList.add("active");
+            link.addEventListener("click", function(event) {
+                event.preventDefault();
 
-            if (item[2] === "dashboard_overview") {
-                showDashboardOverview();
-            } else {
-                showModulePage(item);
-            }
+                const willOpen = submenu.hidden;
 
-            closeSidebar();
-        });
+                submenu.hidden = !willOpen;
 
-        li.appendChild(link);
+                link.setAttribute(
+                    "aria-expanded",
+                    String(willOpen)
+                );
+
+                arrow.style.transform =
+                    willOpen ? "rotate(180deg)" : "rotate(0deg)";
+
+                li.classList.toggle("submenu-open", willOpen);
+            });
+
+            li.appendChild(link);
+            li.appendChild(submenu);
+
+        } else {
+            link.addEventListener("click", function(event) {
+                event.preventDefault();
+
+                sidebar.querySelectorAll("a").forEach(menuLink => {
+                    menuLink.classList.remove("active");
+                });
+
+                link.classList.add("active");
+
+                if (item[2] === "dashboard_overview") {
+                    showDashboardOverview();
+                } else {
+                    showModulePage(item);
+                }
+
+                closeSidebar();
+            });
+
+            li.appendChild(link);
+        }
+
         sidebar.appendChild(li);
 
         if (quickIcons) {
@@ -1873,13 +2039,14 @@ function buildSidebar(menuItems) {
             iconButton.setAttribute("aria-disabled", "true");
 
             iconButton.addEventListener("click", function() {
-                if (!iconButton.disabled) link.click();
+                if (!iconButton.disabled) {
+                    link.click();
+                }
             });
 
             quickIcons.appendChild(iconButton);
         }
     });
-}
 /* UNLINKED CONTROLS — SHAKE INSTEAD OF POPUPS */
 
 document.addEventListener("click", function (event) {
