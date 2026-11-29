@@ -1772,12 +1772,20 @@ function buildSidebar(menuItems) {
 
         content.appendChild(moduleView);
 
-        if (
-            item[2] === "identity_access_management" &&
-            sessionStorage.getItem("userRole") === "ICT_ADMIN"
-        ) {
-            renderUserManagementWorkspace(moduleView);
-            return;
+        if (item[2] === "identity_access_management") {
+
+            const currentRole =
+                sessionStorage.getItem("userRole");
+
+            if (currentRole === "ICT_ADMIN") {
+                renderUserManagementWorkspace(moduleView);
+                return;
+            }
+
+            if (currentRole === "SCHOOL_ADMIN") {
+                renderSchoolUserManagementWorkspace(moduleView);
+                return;
+            }
         }
 
         /* Keep workspace content without another generic title */
