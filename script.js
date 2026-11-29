@@ -1362,27 +1362,30 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         sidebar.addEventListener("click", function (event) {
-    const link = event.target.closest("a");
+            const link = event.target.closest("a");
 
-    if (!link) return;
+            if (!link) return;
 
-    if (link.classList.contains("sidebar-close-link")) return;
-    if (link.textContent.trim().includes("Logout")) return;
+            if (link.classList.contains("sidebar-close-link")) return;
+            if (link.textContent.trim().includes("Logout")) return;
 
-    if (link.getAttribute("href") === "#") {
-        event.preventDefault();
+            // Keep the sidebar open when a dropdown parent is toggled.
+            if (link.getAttribute("aria-haspopup") === "true") return;
 
-        link.classList.remove("unlinked-shake");
-        void link.offsetWidth;
-        link.classList.add("unlinked-shake");
+            if (link.getAttribute("href") === "#") {
+                event.preventDefault();
 
-        return;
-    }
+                link.classList.remove("unlinked-shake");
+                void link.offsetWidth;
+                link.classList.add("unlinked-shake");
 
-    if (window.matchMedia("(max-width: 768px)").matches) {
-        setMenuOpen(false);
-    }
-});
+                return;
+            }
+
+            if (window.matchMedia("(max-width: 768px)").matches) {
+                setMenuOpen(false);
+            }
+        });
     }
 
     function setMenuOpen(open) {
