@@ -2154,37 +2154,11 @@ function buildSidebar(menuItems) {
                     const workspaceItem = [
                         item[0],
                         subItem.label,
-                        item[2]
+                        item[2],
+                        subItem.id
                     ];
 
                     showModulePage(workspaceItem);
-
-                    if (
-                        currentRole === "SCHOOL_ADMIN" &&
-                        subItem.verification
-                    ) {
-                        const verificationFilter =
-                            document.getElementById("sumVerificationFilter");
-
-                        if (verificationFilter) {
-                            verificationFilter.value =
-                                subItem.verification;
-
-                            verificationFilter.dispatchEvent(
-                                new Event("change", { bubbles: true })
-                            );
-                        }
-                    }
-
-                    const target =
-                        document.querySelector(subItem.target);
-
-                    if (target) {
-                        target.scrollIntoView({
-                            behavior: "smooth",
-                            block: "start"
-                        });
-                    }
 
                     closeSidebar();
                 });
