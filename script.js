@@ -1952,7 +1952,7 @@ function buildSidebar(menuItems) {
     }
 
 
-    function showModulePage(item) {
+   function showModulePage(item) {
 
         const oldView =
             document.getElementById("dashboardModuleView");
@@ -1993,217 +1993,17 @@ function buildSidebar(menuItems) {
         const currentRole =
             sessionStorage.getItem("userRole");
 
-        function setWorkspaceElementVisible(element, visible) {
+        if (item[2] === "identity_access_management") {
 
-            if (!element) return;
-
-            element.hidden = false;
-            element.style.removeProperty("display");
-        }
-
-        if (
-            item[2] === "identity_access_management" &&
-            currentRole === "ICT_ADMIN"
-        ) {
-
-            const workspaceId = item[3];
-
-            if (workspaceId === "identity_overview") {
-                renderIdentityOverviewWorkspace(moduleView);
+            if (currentRole === "ICT_ADMIN") {
+                renderUserManagementWorkspace(moduleView);
                 return;
             }
 
-            renderUserManagementWorkspace(moduleView);
-
-            const hero =
-                moduleView.querySelector(".aegis-hero");
-
-            const workspace =
-                moduleView.querySelector(".aegis-workspace");
-
-            if (!workspace) return;
-
-            setWorkspaceElementVisible(hero, false);
-
-            const sectionHeadings =
-                workspace.querySelectorAll(
-                    ":scope > .aegis-section-heading"
-                );
-
-            const accountPanels =
-                workspace.querySelectorAll(
-                    ":scope > .aegis-panel"
-                );
-
-            const integrityCentre =
-                workspace.querySelector(
-                    ":scope > .aegis-integrity-centre"
-                );
-
-            const notice =
-                workspace.querySelector("#aegisNotice");
-
-            sectionHeadings.forEach((element, index) => {
-                setWorkspaceElementVisible(
-                    element,
-                    workspaceId === "user_management"
-                        ? index < 2
-                        : index === 2
-                );
-            });
-
-            accountPanels.forEach((element, index) => {
-                setWorkspaceElementVisible(
-                    element,
-                    workspaceId === "user_management" &&
-                    index < 2
-                );
-            });
-
-            const showIntegrity =
-                [
-                    "roles_permissions",
-                    "authentication_security",
-                    "access_audit"
-                ].includes(workspaceId);
-
-            setWorkspaceElementVisible(
-                integrityCentre,
-                showIntegrity
-            );
-
-            setWorkspaceElementVisible(
-                notice,
-                workspaceId === "user_management"
-            );
-
-            if (showIntegrity) {
-
-                const allowedCards = {
-                    roles_permissions: ["roles"],
-                    authentication_security: [
-                        "access",
-                        "alerts"
-                    ],
-                    access_audit: ["incidents"]
-                };
-
-                const allowed =
-                    allowedCards[workspaceId] || [];
-
-                integrityCentre
-                    .querySelectorAll("[data-integrity]")
-                    .forEach(card => {
-                        setWorkspaceElementVisible(
-                            card,
-                            allowed.includes(card.dataset.integrity)
-                        );
-                    });
-
-                const detail =
-                    integrityCentre.querySelector(
-                        "#aegisIntegrityDetail"
-                    );
-
-                setWorkspaceElementVisible(detail, false);
-            }
-
-            return;
-        }
-
-        if (
-            item[2] === "identity_access_management" &&
-            currentRole === "SCHOOL_ADMIN"
-        ) {
-
-            renderSchoolUserManagementWorkspace(moduleView);
-
-            const workspaceId = item[3];
-
-            const header =
-                moduleView.querySelector(".sum-header");
-
-            const summary =
-                moduleView.querySelector(".sum-summary");
-
-            const directory =
-                moduleView.querySelector(".sum-directory-panel");
-
-            const headingText =
-                header?.querySelector("h2");
-
-            const description =
-                header?.querySelector("p");
-
-            const verificationFilter =
-                moduleView.querySelector("#sumVerificationFilter");
-
-            if (workspaceId === "account_overview") {
-
-                if (headingText) {
-                    headingText.textContent = "Account Overview";
-                }
-
-                if (description) {
-                    description.textContent =
-                        "School-wide account totals and verification status.";
-                }
-
-                setWorkspaceElementVisible(summary, true);
-                setWorkspaceElementVisible(directory, false);
-
+            if (currentRole === "SCHOOL_ADMIN") {
+                renderSchoolUserManagementWorkspace(moduleView);
                 return;
             }
-
-            if (workspaceId === "account_directory") {
-
-                if (headingText) {
-                    headingText.textContent = "Account Directory";
-                }
-
-                if (description) {
-                    description.textContent =
-                        "Browse and manage the school's authorised account directory.";
-                }
-
-                setWorkspaceElementVisible(summary, false);
-                setWorkspaceElementVisible(directory, true);
-
-                if (verificationFilter) {
-                    verificationFilter.value = "ALL";
-                    verificationFilter.dispatchEvent(
-                        new Event("change", { bubbles: true })
-                    );
-                }
-
-                return;
-            }
-
-            if (workspaceId === "verification_access") {
-
-                if (headingText) {
-                    headingText.textContent = "Verification & Access";
-                }
-
-                if (description) {
-                    description.textContent =
-                        "Review pending account verification and permitted access actions.";
-                }
-
-                setWorkspaceElementVisible(summary, false);
-                setWorkspaceElementVisible(directory, true);
-
-                if (verificationFilter) {
-                    verificationFilter.value = "PENDING";
-                    verificationFilter.dispatchEvent(
-                        new Event("change", { bubbles: true })
-                    );
-                }
-
-                return;
-            }
-
-            return;
         }
 
         const moduleMessage = document.createElement("p");
