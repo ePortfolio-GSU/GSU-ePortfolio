@@ -4485,10 +4485,28 @@ function renderUserManagementWorkspace(root) {
 
         integrityDetail.hidden = false;
 
-        integrityDetail.scrollIntoView({
-            behavior: "smooth",
-            block: "start"
-        });
+        const dashboardMain =
+            root.closest(".dashboard-main");
+
+        if (dashboardMain) {
+
+            const detailPosition =
+                integrityDetail.getBoundingClientRect();
+
+            const mainPosition =
+                dashboardMain.getBoundingClientRect();
+
+            const targetScrollTop =
+                dashboardMain.scrollTop +
+                detailPosition.top -
+                mainPosition.top -
+                20;
+
+            dashboardMain.scrollTo({
+                top: Math.max(0, targetScrollTop),
+                behavior: "smooth"
+            });
+        }
     }
 
 
