@@ -1551,7 +1551,7 @@ overflow-wrap: anywhere;
     position: absolute;
     top: 0;
     right: auto;
-    bottom: 0;
+    bottom: 43.2px;
     left: 0;
 
     width: 250px;
@@ -1591,6 +1591,13 @@ overflow-wrap: anywhere;
 
     /* Above quick icons, below Menu/Close and footer */
     z-index: 30;
+}
+
+/* Match the mobile footer height exactly */
+@media (max-width: 768px) {
+    .dashboard-page .dashboard-sidebar {
+        bottom: 37.6px;
+    }
 }
 /* Sidebar open state */
 .dashboard-page .dashboard-sidebar.active {
