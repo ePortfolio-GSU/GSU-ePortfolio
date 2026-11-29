@@ -6178,61 +6178,71 @@ body:has(.login-card) footer {
 
 /* SIDEBAR — ACCESSIBLE SINGLE-LINE LABELS */
 
-.dashboard-page #sidebarMenu > li > a:not(.sidebar-close-link) {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    align-items: center;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-}
+/* Compact laptop and desktop navigation only */
+@media (min-width: 769px) {
 
-.dashboard-page #sidebarMenu > li > a:not(.sidebar-close-link) .sidebar-item-label {
-    display: block !important;
-    flex: 1 1 auto !important;
-    min-width: 0 !important;
-    font-size: 15px !important;
-    font-weight: 600;
-    line-height: 1.3 !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-}
+    .dashboard-page #sidebarMenu > li {
+        min-height: 34px !important;
+    }
 
-/* SIDEBAR — UNIFIED ICON DECORATION AND DIMENSIONS */
+    .dashboard-page #sidebarMenu > li > a:not(.sidebar-close-link) {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 8px !important;
+        min-height: 34px !important;
+        padding: 4px 10px !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        line-height: 1.1 !important;
+    }
 
-.dashboard-page #sidebarMenu > li > a:not(.sidebar-close-link) .sidebar-item-icon {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    flex: 0 0 31px !important;
-    width: 31px !important;
-    min-width: 31px !important;
-    height: 31px !important;
-    min-height: 31px !important;
-    padding: 0 !important;
-    border: 1px solid rgba(56, 189, 248, .65) !important;
-    border-radius: 8px !important;
-    background: linear-gradient(145deg, #5B1826, #303944) !important;
-    color: #FFFFFF !important;
-    box-shadow:
-        0 3px 7px rgba(0, 0, 0, .2),
-        inset 0 1px 2px rgba(255, 255, 255, .1) !important;
-    box-sizing: border-box !important;
-    transition: background .2s ease, border-color .2s ease;
-}
+    .dashboard-page #sidebarMenu > li > a:not(.sidebar-close-link) .sidebar-item-label {
+        display: block !important;
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        line-height: 1.1 !important;
+        white-space: nowrap !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
 
-.dashboard-page #sidebarMenu > li > a:not(.sidebar-close-link):hover .sidebar-item-icon,
-.dashboard-page #sidebarMenu > li > a:not(.sidebar-close-link).active .sidebar-item-icon {
-    border-color: #38BDF8 !important;
-}
+    /* Smaller module icon containers */
+    .dashboard-page #sidebarMenu > li > a:not(.sidebar-close-link) .sidebar-item-icon {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 0 0 25px !important;
+        width: 25px !important;
+        min-width: 25px !important;
+        height: 25px !important;
+        min-height: 25px !important;
+        padding: 0 !important;
+        border: 1px solid rgba(56, 189, 248, .65) !important;
+        border-radius: 7px !important;
+        background: linear-gradient(145deg, #5B1826, #303944) !important;
+        color: #FFFFFF !important;
+        box-shadow:
+            0 2px 5px rgba(0, 0, 0, .2),
+            inset 0 1px 2px rgba(255, 255, 255, .1) !important;
+        box-sizing: border-box !important;
+    }
 
-.dashboard-page #sidebarMenu > li > a:not(.sidebar-close-link) .sidebar-item-icon svg {
-    display: block !important;
-    width: 20px !important;
-    height: 20px !important;
-    min-width: 20px !important;
-    min-height: 20px !important;
-    flex: 0 0 20px !important;
+    .dashboard-page #sidebarMenu > li > a:not(.sidebar-close-link):hover .sidebar-item-icon,
+    .dashboard-page #sidebarMenu > li > a:not(.sidebar-close-link).active .sidebar-item-icon {
+        border-color: #38BDF8 !important;
+    }
+
+    .dashboard-page #sidebarMenu > li > a:not(.sidebar-close-link) .sidebar-item-icon svg {
+        display: block !important;
+        width: 16px !important;
+        height: 16px !important;
+        min-width: 16px !important;
+        min-height: 16px !important;
+        flex: 0 0 16px !important;
+    }
 }
 /* GSU DASHBOARD — SCHOOL BRANDING */
 
