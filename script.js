@@ -1725,7 +1725,56 @@ function buildSidebar(menuItems) {
     ].filter(Boolean);
 
     function closeSidebar() {
-        setMenuOpen(false);
+
+        const sidebar =
+            document.getElementById("dashboardSidebar");
+
+        const menuToggle =
+            document.getElementById("menuToggle");
+
+        if (!sidebar) return;
+
+        sidebar.classList.remove("active");
+
+        if (menuToggle) {
+            menuToggle.setAttribute("aria-expanded", "false");
+            menuToggle.setAttribute(
+                "aria-label",
+                "Open navigation menu"
+            );
+            menuToggle.textContent = "☰ Menu";
+        }
+
+        sidebar.querySelectorAll(".sidebar-submenu")
+            .forEach(submenu => {
+                submenu.hidden = true;
+            });
+
+        sidebar.querySelectorAll(
+            'a[aria-haspopup="true"]'
+        ).forEach(link => {
+            link.setAttribute("aria-expanded", "false");
+
+            const arrow =
+                link.querySelector(".sidebar-submenu-arrow");
+
+            if (arrow) {
+                arrow.style.transform = "rotate(0deg)";
+            }
+
+            const parent = link.closest("li");
+
+            if (parent) {
+                parent.classList.remove("submenu-open");
+            }
+        });
+
+        document.querySelectorAll(
+            "#sidebarQuickIcons button"
+        ).forEach(button => {
+            button.disabled = true;
+            button.setAttribute("aria-disabled", "true");
+        });
     }
 
     function showDashboardOverview() {
