@@ -2038,17 +2038,10 @@ function buildSidebar(menuItems) {
     closeItem.appendChild(closeLink);
     sidebar.appendChild(closeItem);
 
-    // Role-specific navigation with independent workspace identifiers.
-    const currentRole = sessionStorage.getItem("userRole");
-
-    const identitySubmenus = {};
-
+    // Independent role-specific sidebar navigation.
     menuItems.forEach(function(item) {
-        const li = document.createElement("li");
-        const hasIdentityDropdown =
-            item[2] === "identity_access_management" &&
-            identitySubmenus[currentRole];
 
+        const li = document.createElement("li");
         const link = document.createElement("a");
 
         link.href =
@@ -2066,118 +2059,25 @@ function buildSidebar(menuItems) {
 
         link.append(icon, label);
 
-        if (hasIdentityDropdown) {
-            const arrow = document.createElement("span");
+        link.addEventListener("click", function(event) {
+            event.preventDefault();
 
-            arrow.className = "sidebar-submenu-arrow";
-            arrow.textContent = "▾";
-            arrow.style.marginLeft = "auto";
-            arrow.style.fontSize = "13px";
-            arrow.style.transition = "transform 0.2s ease";
-
-            link.appendChild(arrow);
-            link.setAttribute("aria-haspopup", "true");
-            link.setAttribute("aria-expanded", "false");
-
-            const submenu = document.createElement("ul");
-
-            submenu.className = "sidebar-submenu";
-            submenu.hidden = true;
-            submenu.style.listStyle = "none";
-            submenu.style.margin = "0";
-            submenu.style.padding = "4px 0 8px 14px";
-            submenu.style.background = "rgba(48, 57, 68, 0.55)";
-            submenu.style.borderLeft = "2px solid #38BDF8";
-            submenu.style.marginLeft = "20px";
-
-            identitySubmenus[currentRole].forEach(function(subItem) {
-                const childLi = document.createElement("li");
-                const childLink = document.createElement("a");
-
-                childLink.href =
-                    "#workspace-" +
-                    subItem.label
-                        .toLowerCase()
-                        .replace(/[^a-z0-9]+/g, "-");
-
-                childLink.className = "sidebar-submenu-link";
-                childLink.textContent = subItem.label;
-                childLink.style.minHeight = "38px";
-                childLink.style.padding = "9px 10px";
-                childLink.style.fontSize = "11px";
-                childLink.style.fontWeight = "600";
-                childLink.style.whiteSpace = "normal";
-                childLink.style.lineHeight = "1.35";
-
-                childLink.addEventListener("click", function(event) {
-                    event.preventDefault();
-
-                    sidebar.querySelectorAll("a").forEach(menuLink => {
-                        menuLink.classList.remove("active");
-                    });
-
-                    link.classList.add("active");
-                    childLink.classList.add("active");
-
-                    const workspaceItem = [
-                        item[0],
-                        subItem.label,
-                        item[2],
-                        subItem.id
-                    ];
-
-                    showModulePage(workspaceItem);
-
-                    closeSidebar();
-                });
-
-                childLi.appendChild(childLink);
-                submenu.appendChild(childLi);
+            sidebar.querySelectorAll("a").forEach(menuLink => {
+                menuLink.classList.remove("active");
             });
 
-            link.addEventListener("click", function(event) {
-                event.preventDefault();
+            link.classList.add("active");
 
-                const willOpen = submenu.hidden;
+            if (item[2] === "dashboard_overview") {
+                showDashboardOverview();
+            } else {
+                showModulePage(item);
+            }
 
-                submenu.hidden = !willOpen;
+            closeSidebar();
+        });
 
-                link.setAttribute(
-                    "aria-expanded",
-                    String(willOpen)
-                );
-
-                arrow.style.transform =
-                    willOpen ? "rotate(180deg)" : "rotate(0deg)";
-
-                li.classList.toggle("submenu-open", willOpen);
-            });
-
-            li.appendChild(link);
-            li.appendChild(submenu);
-
-        } else {
-            link.addEventListener("click", function(event) {
-                event.preventDefault();
-
-                sidebar.querySelectorAll("a").forEach(menuLink => {
-                    menuLink.classList.remove("active");
-                });
-
-                link.classList.add("active");
-
-                if (item[2] === "dashboard_overview") {
-                    showDashboardOverview();
-                } else {
-                    showModulePage(item);
-                }
-
-                closeSidebar();
-            });
-
-            li.appendChild(link);
-        }
-
+        li.appendChild(link);
         sidebar.appendChild(li);
 
         if (quickIcons) {
