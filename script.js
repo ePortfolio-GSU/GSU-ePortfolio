@@ -1735,7 +1735,200 @@ function buildSidebar(menuItems) {
         }
     }
 
+    function renderIdentityOverviewWorkspace(root) {
+
+        const API_URL =
+            "https://script.google.com/macros/s/AKfycbwcYc2v0rRVF_AFDtluOVFCTja89vOH0HBtcI9rLGs0PCd7D3YpI5K4EVrb7XKaH_AL/exec";
+
+        const sessionToken =
+            sessionStorage.getItem("sessionToken");
+
+        root.innerHTML = `
+            <div class="aegis-user-management">
+
+                <section class="aegis-hero">
+
+                    <div class="aegis-brand-row">
+                        <div class="aegis-brand">
+                            <span class="aegis-brand-icon"
+                                aria-hidden="true">◇</span>
+
+                            <div>
+                                <strong>GSU AEGIS</strong>
+                                <small>IDENTITY OVERVIEW</small>
+                            </div>
+                        </div>
+
+                        <span class="aegis-session-badge">
+                            ● ADMIN SESSION
+                        </span>
+                    </div>
+
+                    <div class="aegis-hero-heading">
+                        <div>
+                            <span>ICT ADMINISTRATION / IDENTITY CONTROL</span>
+                            <p>
+                                Institutional identity statistics and
+                                account-status overview.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="aegis-stat-grid">
+
+                        <div class="aegis-stat">
+                            <strong id="aegisOverviewTotal">—</strong>
+                            <small>TOTAL USERS</small>
+                        </div>
+
+                        <div class="aegis-stat">
+                            <strong id="aegisOverviewActive">—</strong>
+                            <small>ACTIVE USERS</small>
+                        </div>
+
+                        <div class="aegis-stat">
+                            <strong id="aegisOverviewLocked">—</strong>
+                            <small>LOCKED USERS</small>
+                        </div>
+
+                        <div class="aegis-stat">
+                            <strong id="aegisOverviewDisabled">—</strong>
+                            <small>DISABLED USERS</small>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section class="aegis-panel"
+                    style="margin-top:20px;">
+
+                    <div class="aegis-directory-heading">
+                        <div>
+                            <h3>Identity Statistics</h3>
+                            <small>
+                                Live account totals from the identity service.
+                            </small>
+                        </div>
+
+                        <button type="button"
+                            id="aegisOverviewRefresh">
+                            Refresh
+                        </button>
+                    </div>
+
+                    <p id="aegisOverviewStatus"
+                        role="status"
+                        aria-live="polite">
+                        Retrieving identity statistics...
+                    </p>
+
+                </section>
+
+            </div>
+        `;
+
+        const total =
+            root.querySelector("#aegisOverviewTotal");
+
+        const active =
+            root.querySelector("#aegisOverviewActive");
+
+        const locked =
+            root.querySelector("#aegisOverviewLocked");
+
+        const disabled =
+            root.querySelector("#aegisOverviewDisabled");
+
+        const status =
+            root.querySelector("#aegisOverviewStatus");
+
+        const refreshButton =
+            root.querySelector("#aegisOverviewRefresh");
+
+        async function loadIdentityOverview() {
+
+            if (!sessionToken) {
+                status.textContent =
+                    "Your administrator session is missing. Sign in again.";
+                return;
+            }
+
+            refreshButton.disabled = true;
+            refreshButton.textContent = "Loading...";
+
+            status.textContent =
+                "Retrieving identity statistics...";
+
+            try {
+
+                const response = await fetch(API_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "text/plain;charset=UTF-8"
+                    },
+                    body: JSON.stringify({
+                        action: "getManagedUsers",
+                        sessionToken
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(
+                        "The identity service is unavailable."
+                    );
+                }
+
+                const result = await response.json();
+
+                if (
+                    !result ||
+                    result.success !== true ||
+                    !Array.isArray(result.users)
+                ) {
+                    throw new Error(
+                        result?.message ||
+                        "The identity service returned an invalid response."
+                    );
+                }
+
+                const users = result.users;
+
+                const count = accountStatus =>
+                    users.filter(user =>
+                        user.status === accountStatus
+                    ).length;
+
+                total.textContent = users.length;
+                active.textContent = count("Active");
+                locked.textContent = count("Locked");
+                disabled.textContent = count("Disabled");
+
+                status.textContent =
+                    "Identity statistics updated successfully.";
+
+            } catch (error) {
+
+                status.textContent = error.message;
+
+            } finally {
+
+                refreshButton.disabled = false;
+                refreshButton.textContent = "Refresh";
+            }
+        }
+
+        refreshButton.addEventListener(
+            "click",
+            loadIdentityOverview
+        );
+
+        loadIdentityOverview();
+    }
+
+
     function showModulePage(item) {
+
         const oldView =
             document.getElementById("dashboardModuleView");
 
@@ -1750,16 +1943,12 @@ function buildSidebar(menuItems) {
             );
         });
 
-        /* Display the current location in the breadcrumb */
-
         const breadcrumb =
             document.getElementById("dashboardBreadcrumb");
 
         if (breadcrumb) {
             breadcrumb.textContent = "Home / " + item[1];
         }
-
-        /* Keep the redundant dashboard heading hidden */
 
         const heading =
             document.getElementById("dashboardHeading");
@@ -1770,30 +1959,40 @@ function buildSidebar(menuItems) {
         }
 
         const moduleView = document.createElement("section");
+
         moduleView.id = "dashboardModuleView";
         moduleView.className = "dashboard-module-view";
 
         content.appendChild(moduleView);
 
-        if (item[2] === "identity_access_management") {
+        const currentRole =
+            sessionStorage.getItem("userRole");
 
-            const currentRole =
-                sessionStorage.getItem("userRole");
+        if (
+            item[2] === "identity_access_management" &&
+            currentRole === "ICT_ADMIN"
+        ) {
 
-            if (currentRole === "ICT_ADMIN") {
-                renderUserManagementWorkspace(moduleView);
+            if (item[3] === "identity_overview") {
+                renderIdentityOverviewWorkspace(moduleView);
                 return;
             }
 
-            if (currentRole === "SCHOOL_ADMIN") {
-                renderSchoolUserManagementWorkspace(moduleView);
-                return;
-            }
+            renderUserManagementWorkspace(moduleView);
+            return;
         }
 
-        /* Keep workspace content without another generic title */
+        if (
+            item[2] === "identity_access_management" &&
+            currentRole === "SCHOOL_ADMIN"
+        ) {
+
+            renderSchoolUserManagementWorkspace(moduleView);
+            return;
+        }
 
         const moduleMessage = document.createElement("p");
+
         moduleMessage.textContent =
             "The " + item[1] + " workspace is being prepared.";
 
