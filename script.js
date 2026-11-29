@@ -1389,31 +1389,72 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function setMenuOpen(open) {
-    const sidebar = document.getElementById("dashboardSidebar");
-    const menuToggle = document.getElementById("menuToggle");
 
-    if (!sidebar || !menuToggle) return;
+        const sidebar =
+            document.getElementById("dashboardSidebar");
 
-    sidebar.classList.toggle("active", open);
+        const menuToggle =
+            document.getElementById("menuToggle");
 
-    menuToggle.setAttribute("aria-expanded", String(open));
-    menuToggle.setAttribute(
-        "aria-label",
-        "Toggle navigation menu"
-    );
+        if (!sidebar || !menuToggle) return;
 
-    // Keep the Menu button unchanged on the navigation rail.
-    menuToggle.textContent = "☰ Menu";
+        sidebar.classList.toggle("active", open);
 
-    const quickIcons = document.querySelectorAll(
-        "#sidebarQuickIcons button"
-    );
+        menuToggle.setAttribute(
+            "aria-expanded",
+            String(open)
+        );
 
-    quickIcons.forEach(function (button) {
-        button.disabled = !open;
-        button.setAttribute("aria-disabled", String(!open));
-    });
-}
+        menuToggle.setAttribute(
+            "aria-label",
+            open
+                ? "Close navigation menu"
+                : "Open navigation menu"
+        );
+
+        menuToggle.textContent = "☰ Menu";
+
+        // Always collapse expanded dropdowns when the sidebar closes.
+        if (!open) {
+
+            sidebar.querySelectorAll(".sidebar-submenu")
+                .forEach(submenu => {
+                    submenu.hidden = true;
+                });
+
+            sidebar.querySelectorAll(
+                'a[aria-haspopup="true"]'
+            ).forEach(link => {
+
+                link.setAttribute("aria-expanded", "false");
+
+                const arrow =
+                    link.querySelector(".sidebar-submenu-arrow");
+
+                if (arrow) {
+                    arrow.style.transform = "rotate(0deg)";
+                }
+
+                const parent = link.closest("li");
+
+                if (parent) {
+                    parent.classList.remove("submenu-open");
+                }
+            });
+        }
+
+        const quickIcons = document.querySelectorAll(
+            "#sidebarQuickIcons button"
+        );
+
+        quickIcons.forEach(function (button) {
+            button.disabled = !open;
+            button.setAttribute(
+                "aria-disabled",
+                String(!open)
+            );
+        });
+    }
 
     if (profileBtn && profileMenu) {
         profileBtn.addEventListener("click", function (event) {
