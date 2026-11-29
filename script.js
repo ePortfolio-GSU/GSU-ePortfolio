@@ -1824,28 +1824,33 @@ function buildSidebar(menuItems) {
     closeItem.appendChild(closeLink);
     sidebar.appendChild(closeItem);
 
-    // Role-specific navigation with expandable workspaces
+    // Role-specific navigation with independent workspace identifiers.
     const currentRole = sessionStorage.getItem("userRole");
 
     const identitySubmenus = {
         ICT_ADMIN: [
             {
+                id: "identity_overview",
                 label: "Identity Overview",
                 target: ".aegis-hero"
             },
             {
+                id: "user_management",
                 label: "User Management",
                 target: ".aegis-workspace"
             },
             {
+                id: "roles_permissions",
                 label: "Roles & Permissions",
                 target: "#aegisRoleFilters"
             },
             {
+                id: "authentication_security",
                 label: "Authentication & Security",
                 target: ".aegis-integrity-centre"
             },
             {
+                id: "access_audit",
                 label: "Access & Audit",
                 target: ".aegis-integrity-centre"
             }
@@ -1853,14 +1858,17 @@ function buildSidebar(menuItems) {
 
         SCHOOL_ADMIN: [
             {
+                id: "account_overview",
                 label: "Account Overview",
                 target: ".sum-summary"
             },
             {
+                id: "account_directory",
                 label: "Account Directory",
                 target: ".sum-directory-panel"
             },
             {
+                id: "verification_access",
                 label: "Verification & Access",
                 target: ".sum-directory-panel",
                 verification: "PENDING"
