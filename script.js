@@ -2047,6 +2047,7 @@ function buildSidebar(menuItems) {
             quickIcons.appendChild(iconButton);
         }
     });
+}
 /* UNLINKED CONTROLS — SHAKE INSTEAD OF POPUPS */
 
 document.addEventListener("click", function (event) {
