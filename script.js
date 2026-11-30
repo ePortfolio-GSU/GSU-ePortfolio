@@ -3693,6 +3693,9 @@ function renderUserManagementWorkspace(root) {
 
         const status = root.querySelector("#aegisStatusFilter").value;
 
+        const verificationFilter =
+            root.querySelector("#aegisVerificationFilter").value;
+
         const filtered = managedUsers.filter(user => {
 
             const matchesSearch =
@@ -3705,7 +3708,18 @@ function renderUserManagementWorkspace(root) {
             const matchesStatus =
                 status === "ALL" || user.status === status;
 
-            return matchesSearch && matchesRole && matchesStatus;
+            const matchesVerification =
+                verificationFilter === "ALL" ||
+                String(user.verificationStatus || "")
+                    .trim()
+                    .toUpperCase() === verificationFilter;
+
+            return (
+                matchesSearch &&
+                matchesRole &&
+                matchesStatus &&
+                matchesVerification
+            );
         });
 
         root.querySelector("#aegisRecordCount").textContent =
