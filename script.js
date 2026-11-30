@@ -1550,35 +1550,106 @@ function startSessionPresenceHeartbeat() {
 
 // Check session and load the correct role
 function initializeDashboard() {
-    const user = sessionStorage.getItem("loggedUser");
-    const role = sessionStorage.getItem("userRole");
+    const params = new URLSearchParams(window.location.search);
 
-    if (!user || !role || !DASHBOARD_ROLES[role]) {
+    const isAegisPreview =
+        params.get("aegisPreview") === "1";
+
+    const user = sessionStorage.getItem("loggedUser");
+    const sessionRole = sessionStorage.getItem("userRole");
+
+    // AEGIS PREVIEW MODE — isolated from the active ICT session.
+    if (isAegisPreview) {
+        const previewRole = params.get("role");
+
+        if (
+            !user ||
+            sessionRole !== "ICT_ADMIN" ||
+            !DASHBOARD_ROLES[previewRole]
+        ) {
+            document.body.innerHTML =
+                "<main style='padding:24px;font-family:Arial,sans-serif'>" +
+                "<h2>Preview unavailable</h2>" +
+                "<p>An authenticated ICT Administrator session is required.</p>" +
+                "</main>";
+
+            return;
+        }
+
+        document.body.classList.add(
+            "aegis-dashboard-preview-mode"
+        );
+
+        const currentUser =
+            document.getElementById("currentUser");
+
+        if (currentUser) {
+            currentUser.textContent =
+                "PREVIEW · " + previewRole.replace("_", " ");
+        }
+
+        [
+            "notificationBtn",
+            "profileBtn",
+            "myProfileBtn",
+            "logoutBtn"
+        ].forEach(id => {
+            const control = document.getElementById(id);
+
+            if (control) {
+                control.disabled = true;
+
+                control.setAttribute(
+                    "aria-disabled",
+                    "true"
+                );
+
+                control.title =
+                    "Unavailable in dashboard preview";
+            }
+        });
+
+        loadDashboard(previewRole);
+
+        return;
+    }
+
+    // NORMAL DASHBOARD SESSION.
+    if (
+        !user ||
+        !sessionRole ||
+        !DASHBOARD_ROLES[sessionRole]
+    ) {
         sessionStorage.clear();
 
         sessionStorage.setItem(
             "gsuPendingNotification",
             JSON.stringify({
                 type: "error",
-                message: "Your session is invalid or has expired. Please log in again."
+                message:
+                    "Your session is invalid or has expired. Please log in again."
             })
         );
 
         window.location.replace("index.html");
+
         return;
     }
 
-    const currentUser = document.getElementById("currentUser");
+    const currentUser =
+        document.getElementById("currentUser");
 
     if (currentUser) {
-        const firstName = user.trim().split(/\s+/)[0];
+        const firstName =
+            user.trim().split(/\s+/)[0];
 
-        currentUser.textContent = "Hi, " + firstName;
+        currentUser.textContent =
+            "Hi, " + firstName;
     }
 
     startSessionPresenceHeartbeat();
 
-    loadDashboard(role);
+    loadDashboard(sessionRole);
 }
 // Generate the shared dashboard for the assigned role
 async function loadDashboard(role) {
