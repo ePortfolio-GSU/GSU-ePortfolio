@@ -5661,68 +5661,29 @@ function renderDashboardGovernanceWorkspace(root) {
 
     function renderPreview() {
 
-        const role =
+        const roleSelect =
             panel.querySelector(
                 "#aegisGovernancePreviewRole"
-            ).value;
-
-        const allowed =
-            new Set(rolePolicies[role] || []);
-
-        const menu =
-            getEffectiveDashboardMenu(role, allowed);
-
-        const previewTitle =
-            panel.querySelector(
-                "#aegisGovernancePreviewTitle"
             );
 
-        const previewList =
+        const frame =
             panel.querySelector(
-                "#aegisGovernancePreviewList"
+                "#aegisGovernanceDashboardFrame"
             );
 
-        previewTitle.textContent =
-            DASHBOARD_ROLES[role].title;
+        if (!roleSelect || !frame) return;
 
-        previewList.replaceChildren();
+        const role = roleSelect.value;
 
-        menu.forEach(item => {
+        if (!DASHBOARD_ROLES[role]) return;
 
-            const row = document.createElement("div");
+        // Unique URL forces a fresh dashboard document load.
+        const nextSource =
+            "MasterDashboard.html?aegisPreview=1&role=" +
+            encodeURIComponent(role) +
+            "&refresh=" + Date.now();
 
-            row.className =
-                "aegis-governance-preview-item";
-
-            const icon = document.createElement("span");
-
-            icon.textContent = "◆";
-
-            const label = document.createElement("strong");
-
-            label.textContent = item[1];
-
-            const status = document.createElement("small");
-
-            status.textContent =
-                item[2] === "dashboard_overview"
-                    ? "DEFAULT"
-                    : "ENABLED";
-
-            row.append(icon, label, status);
-
-            previewList.appendChild(row);
-        });
-
-        if (!menu.length) {
-
-            const empty = document.createElement("p");
-
-            empty.textContent =
-                "No dashboard modules are currently available.";
-
-            previewList.appendChild(empty);
-        }
+        frame.setAttribute("src", nextSource);
     }
 
 
