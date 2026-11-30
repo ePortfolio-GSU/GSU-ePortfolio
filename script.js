@@ -2108,6 +2108,7 @@ function buildSidebar(menuItems) {
 
             if (currentRole === "ICT_ADMIN") {
                 renderUserManagementWorkspace(moduleView);
+                renderDashboardGovernanceWorkspace(moduleView);
                 return;
             }
 
