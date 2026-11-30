@@ -3352,6 +3352,17 @@ function renderUserManagementWorkspace(root) {
                         <option value="Disabled">Disabled</option>
                     </select>
 
+                    <div class="aegis-filter-heading">
+                        FILTER BY VERIFICATION
+                    </div>
+
+                    <select id="aegisVerificationFilter"
+                        class="aegis-status-filter">
+                        <option value="ALL">All verification states</option>
+                        <option value="PENDING">Pending verification</option>
+                        <option value="VERIFIED">Verified</option>
+                    </select>
+
                     <div class="aegis-directory-heading">
                         <div>
                             <h3>Account Records</h3>
