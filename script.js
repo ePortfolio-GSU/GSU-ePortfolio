@@ -5468,18 +5468,18 @@ function renderDashboardGovernanceWorkspace(root) {
             class="aegis-governance-content"
             hidden>
 
-            <div class="aegis-governance-panel">
+            <div class="aegis-governance-panel aegis-dashboard-preview-panel">
 
-                <h3>Role Dashboard Preview</h3>
+                <h3>Live Dashboard Mockup</h3>
 
                 <p>
-                    Inspect the actual role-specific sidebar
-                    using the current dashboard definitions
-                    and saved access permissions.
+                    Preview the actual GSU dashboard with its real
+                    layout, branding, role navigation, academic
+                    command centre and dashboard features.
                 </p>
 
                 <label for="aegisGovernancePreviewRole">
-                    Select role to preview
+                    Select dashboard role
                 </label>
 
                 <select id="aegisGovernancePreviewRole">
@@ -5506,26 +5506,34 @@ function renderDashboardGovernanceWorkspace(root) {
 
                 </select>
 
-                <div class="aegis-governance-preview-shell">
+                <div class="aegis-governance-preview-shell aegis-live-dashboard-shell">
 
                     <div class="aegis-governance-preview-heading">
-                        <strong id="aegisGovernancePreviewTitle">
-                            Dashboard Preview
+
+                        <strong>
+                            GSU Embakasi Academy — Dashboard Preview
                         </strong>
 
                         <small>
-                            ROLE SIDEBAR STRUCTURE
+                            LIVE SOURCE · READ-ONLY PREVIEW
                         </small>
+
                     </div>
 
-                    <div id="aegisGovernancePreviewList"></div>
+                    <iframe
+                        id="aegisGovernanceDashboardFrame"
+                        title="GSU role dashboard preview"
+                        loading="lazy"
+                        referrerpolicy="same-origin">
+                    </iframe>
 
                 </div>
 
                 <p class="aegis-governance-note">
-                    This preview displays the actual configured
-                    role navigation. It does not impersonate
-                    another user or change the active ICT session.
+                    This preview loads the actual MasterDashboard page
+                    and its stylesheet. Role selection uses the saved
+                    dashboard permissions. Navigation is simulated;
+                    live account and data-changing actions are disabled.
                 </p>
 
             </div>
