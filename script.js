@@ -1663,6 +1663,10 @@ async function loadDashboard(role) {
         return;
     }
 
+    const isAegisPreview =
+        new URLSearchParams(window.location.search)
+            .get("aegisPreview") === "1";
+
     const heading =
         document.getElementById("dashboardHeading");
 
@@ -1672,13 +1676,29 @@ async function loadDashboard(role) {
     const welcomeMessage =
         document.getElementById("welcomeMessage");
 
-    if (heading) heading.textContent = config.title;
+    if (heading) {
+        heading.textContent = config.title;
+    }
+
+    // Keep the real ICT identity untouched.
+    // Give each preview its own role-specific display identity.
+    const previewIdentities = {
+        ICT_ADMIN: "ICT Administrator",
+        SCHOOL_ADMIN: "School Administrator",
+        TEACHER: "Teacher",
+        LEARNER: "Learner",
+        PARENT: "Parent / Guardian"
+    };
 
     const loggedUser =
         sessionStorage.getItem("loggedUser") || "";
 
-    const firstName =
+    const actualFirstName =
         loggedUser.trim().split(/\s+/)[0];
+
+    const displayName = isAegisPreview
+        ? previewIdentities[role]
+        : actualFirstName;
 
     if (welcomeHeading) {
 
@@ -1695,25 +1715,22 @@ async function loadDashboard(role) {
         }
 
         welcomeHeading.textContent =
-            greeting + ", " + firstName.toUpperCase();
+            greeting + ", " + displayName.toUpperCase();
     }
 
     if (welcomeMessage) {
         welcomeMessage.textContent =
-            getRoleWelcomeMessage(role, firstName);
+            getRoleWelcomeMessage(role, displayName);
     }
 
     try {
-
-        const isAegisPreview =
-            new URLSearchParams(window.location.search)
-                .get("aegisPreview") === "1";
 
         let allowedModules;
 
         if (isAegisPreview) {
 
-            // Read the selected role's policy using the ICT session.
+            // Read the selected role's saved policy
+            // using the authenticated ICT session.
             const accessResult =
                 await userManagementRequest(
                     "getDashboardAccessConfig"
@@ -1772,12 +1789,16 @@ async function loadDashboard(role) {
         const sidebar =
             document.getElementById("sidebarMenu");
 
-        if (sidebar) sidebar.replaceChildren();
+        if (sidebar) {
+            sidebar.replaceChildren();
+        }
 
         const quickIcons =
             document.getElementById("sidebarQuickIcons");
 
-        if (quickIcons) quickIcons.replaceChildren();
+        if (quickIcons) {
+            quickIcons.replaceChildren();
+        }
 
         if (typeof GSUNotify !== "undefined") {
             GSUNotify.error(
@@ -1792,7 +1813,6 @@ async function loadDashboard(role) {
         );
     }
 }
-
 
 function buildSidebar(menuItems) {
     const sidebar = document.getElementById("sidebarMenu");
