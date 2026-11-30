@@ -3614,21 +3614,66 @@ function renderUserManagementWorkspace(root) {
 
     function updateCounters() {
 
-        const count = status =>
-            managedUsers.filter(user => user.status === status).length;
+    const countStatus = status =>
+        managedUsers.filter(user =>
+            String(user.status || "").trim().toLowerCase() ===
+            status.toLowerCase()
+        ).length;
 
-        root.querySelector("#aegisTotal").textContent =
-            managedUsers.length;
+    const countVerification = status =>
+        managedUsers.filter(user =>
+            String(user.verificationStatus || "")
+                .trim()
+                .toUpperCase() === status
+        ).length;
 
-        root.querySelector("#aegisActive").textContent =
-            count("Active");
+    const statGrid = root.querySelector(".aegis-stat-grid");
 
-        root.querySelector("#aegisLocked").textContent =
-            count("Locked");
-
-        root.querySelector("#aegisDisabled").textContent =
-            count("Disabled");
+    if (!statGrid) {
+        return;
     }
+
+    /*
+     * Add lifecycle indicators once.
+     * Existing account-status indicators remain unchanged.
+     */
+    if (!root.querySelector("#aegisPendingVerification")) {
+
+        statGrid.insertAdjacentHTML("beforeend", `
+            <div class="aegis-stat aegis-lifecycle-stat">
+                <span aria-hidden="true">◷</span>
+                <strong id="aegisPendingVerification">—</strong>
+                <small>PENDING VERIFICATION</small>
+            </div>
+
+            <div class="aegis-stat aegis-lifecycle-stat">
+                <span aria-hidden="true">✓</span>
+                <strong id="aegisVerified">—</strong>
+                <small>VERIFIED ACCOUNTS</small>
+            </div>
+        `);
+    }
+
+    const counters = {
+        aegisTotal: managedUsers.length,
+        aegisActive: countStatus("Active"),
+        aegisLocked: countStatus("Locked"),
+        aegisDisabled: countStatus("Disabled"),
+        aegisPendingVerification:
+            countVerification("PENDING"),
+        aegisVerified:
+            countVerification("VERIFIED")
+    };
+
+    Object.entries(counters).forEach(([id, value]) => {
+
+        const element = root.querySelector("#" + id);
+
+        if (element) {
+            element.textContent = value;
+        }
+    });
+}
 
     function renderDirectory() {
 
