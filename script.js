@@ -3798,6 +3798,14 @@ function renderUserManagementWorkspace(root) {
                                     <td>
                                         <div class="aegis-row-actions">
 
+                                            ${verification === "PENDING" ? `
+                                                <button type="button"
+                                                    data-action="verify"
+                                                    data-username="${escapeHTML(user.username)}">
+                                                    Verify
+                                                </button>
+                                            ` : ""}
+
                                             <button type="button"
                                                 data-action="reset"
                                                 data-username="${escapeHTML(user.username)}">
@@ -3831,6 +3839,49 @@ function renderUserManagementWorkspace(root) {
                 </table>
             </div>
         `;
+
+        directory.querySelectorAll('[data-action="verify"]')
+            .forEach(button => {
+
+                button.addEventListener("click", async event => {
+
+                    event.stopPropagation();
+
+                    const username = button.dataset.username;
+
+                    if (!username) return;
+
+                    if (!confirm(
+                        "Verify the identity of " + username + "?"
+                    )) return;
+
+                    button.disabled = true;
+                    button.textContent = "Verifying...";
+
+                    try {
+
+                        const result = await apiRequest(
+                            "verifyManagedUserAccount",
+                            { username }
+                        );
+
+                        showNotice(
+                            result.message ||
+                            "Account verified successfully.",
+                            "success"
+                        );
+
+                        await loadUsers();
+
+                    } catch (error) {
+
+                        showNotice(error.message, "error");
+
+                        button.disabled = false;
+                        button.textContent = "Verify";
+                    }
+                });
+            });
     }
     async function loadUsers() {
         directory.innerHTML = `
