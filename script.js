@@ -1581,7 +1581,8 @@ function initializeDashboard() {
     loadDashboard(role);
 }
 // Generate the shared dashboard for the assigned role
-function loadDashboard(role) {
+async function loadDashboard(role) {
+
     const config = DASHBOARD_ROLES[role];
 
     if (!config) {
@@ -1591,16 +1592,25 @@ function loadDashboard(role) {
         return;
     }
 
-    const heading = document.getElementById("dashboardHeading");
-    const welcomeHeading = document.getElementById("welcomeHeading");
-    const welcomeMessage = document.getElementById("welcomeMessage");
+    const heading =
+        document.getElementById("dashboardHeading");
+
+    const welcomeHeading =
+        document.getElementById("welcomeHeading");
+
+    const welcomeMessage =
+        document.getElementById("welcomeMessage");
 
     if (heading) heading.textContent = config.title;
 
-    const loggedUser = sessionStorage.getItem("loggedUser") || "";
-    const firstName = loggedUser.trim().split(/\s+/)[0];
+    const loggedUser =
+        sessionStorage.getItem("loggedUser") || "";
+
+    const firstName =
+        loggedUser.trim().split(/\s+/)[0];
 
     if (welcomeHeading) {
+
         const currentHour = new Date().getHours();
 
         let greeting;
@@ -1622,8 +1632,60 @@ function loadDashboard(role) {
             getRoleWelcomeMessage(role, firstName);
     }
 
-    buildSidebar(config.menu);
-    renderSessionProgressCard(role);
+    try {
+
+        const accessResult =
+            await userManagementRequest(
+                "getMyDashboardAccess"
+            );
+
+        if (
+            !accessResult ||
+            accessResult.success !== true ||
+            !Array.isArray(accessResult.allowedModules)
+        ) {
+            throw new Error(
+                accessResult?.message ||
+                "Dashboard permissions could not be verified."
+            );
+        }
+
+        const allowedModules =
+            new Set(accessResult.allowedModules);
+
+        const menu = getEffectiveDashboardMenu(
+            role,
+            allowedModules
+        );
+
+        buildSidebar(menu);
+
+        renderSessionProgressCard(role);
+
+    } catch (error) {
+
+        const sidebar =
+            document.getElementById("sidebarMenu");
+
+        if (sidebar) sidebar.replaceChildren();
+
+        const quickIcons =
+            document.getElementById("sidebarQuickIcons");
+
+        if (quickIcons) quickIcons.replaceChildren();
+
+        if (typeof GSUNotify !== "undefined") {
+            GSUNotify.error(
+                "Dashboard access could not be verified. " +
+                "Please contact the ICT Administrator."
+            );
+        }
+
+        console.error(
+            "Dashboard access verification failed:",
+            error
+        );
+    }
 }
 
 
@@ -5025,4 +5087,822 @@ function renderUserManagementWorkspace(root) {
 
     loadAccountIntegrity();
 
+}
+/************************************************
+ * GSU AEGIS
+ * MASTER DASHBOARD MODULE CATALOGUE
+ ************************************************/
+
+const DASHBOARD_MODULE_CATALOG = [
+
+    ["users", "Identity & Access Management",
+        "identity_access_management"],
+
+    ["building-2", "Institutional Management",
+        "institutional_management"],
+
+    ["graduation-cap", "Academic Operations",
+        "academic_operations"],
+
+    ["book-open", "Digital Learning Centre",
+        "digital_learning_centre"],
+
+    ["chart-no-axes-combined", "Academic Intelligence (AAARS)",
+        "academic_intelligence"],
+
+    ["folder-kanban", "Portfolio & Project Studio",
+        "portfolio_project_studio"],
+
+    ["vote", "Electoral Management (GSEC)",
+        "electoral_management"],
+
+    ["users-round", "Student Affairs",
+        "student_affairs"],
+
+    ["trophy", "Co-Curricular Activities",
+        "co_curricular_activities"],
+
+    ["wallet", "Financial Management",
+        "financial_management"],
+
+    ["messages-square", "Communications Centre",
+        "communications_centre"],
+
+    ["shield-check", "Security & Compliance",
+        "security_compliance"],
+
+    ["compass", "System Intelligence",
+        "platform_intelligence_navigation"],
+
+    ["settings", "System Settings",
+        "system_settings"],
+
+    ["database-backup", "Data Protection & Recovery",
+        "data_protection_recovery"],
+
+    ["life-buoy", "Digital Support Centre",
+        "digital_support"]
+];
+
+
+/************************************************
+ * BUILD EFFECTIVE ROLE DASHBOARD MENU
+ ************************************************/
+
+function getEffectiveDashboardMenu(
+    role,
+    allowedModules
+) {
+
+    const config = DASHBOARD_ROLES[role];
+
+    if (!config) return [];
+
+    const menu = config.menu.filter(item =>
+        item[2] === "dashboard_overview" ||
+        allowedModules.has(item[2])
+    );
+
+    const existingKeys = new Set(
+        menu.map(item => item[2])
+    );
+
+    DASHBOARD_MODULE_CATALOG.forEach(item => {
+
+        if (
+            allowedModules.has(item[2]) &&
+            !existingKeys.has(item[2])
+        ) {
+            menu.push(item);
+        }
+    });
+
+    return menu;
+}
+
+
+/************************************************
+ * AEGIS — DASHBOARD ACCESS CONTROL & PREVIEW
+ ************************************************/
+
+function renderDashboardGovernanceWorkspace(root) {
+
+    if (
+        root.querySelector("#aegisDashboardGovernance")
+    ) return;
+
+    const panel = document.createElement("section");
+
+    panel.id = "aegisDashboardGovernance";
+    panel.className = "aegis-governance";
+
+    panel.innerHTML = `
+
+        <div class="aegis-governance-header">
+
+            <div>
+                <span>GSU AEGIS / DASHBOARD GOVERNANCE</span>
+                <h2>Dashboard Access Control</h2>
+
+                <p>
+                    Configure role-based module access,
+                    individual exceptions and inspect
+                    the role dashboard navigation.
+                </p>
+            </div>
+
+            <span class="aegis-governance-status">
+                ICT CONTROL
+            </span>
+
+        </div>
+
+
+        <div class="aegis-governance-tabs">
+
+            <button type="button"
+                class="active"
+                data-governance-tab="access">
+                Access Control
+            </button>
+
+            <button type="button"
+                data-governance-tab="preview">
+                Dashboard Preview
+            </button>
+
+        </div>
+
+
+        <div id="aegisGovernanceAccess"
+            class="aegis-governance-content">
+
+            <div class="aegis-governance-panel">
+
+                <h3>Role-Based Module Allocation</h3>
+
+                <p>
+                    Select a role and control the modules
+                    available to its dashboard.
+                </p>
+
+                <label for="aegisGovernanceRole">
+                    Select dashboard role
+                </label>
+
+                <select id="aegisGovernanceRole">
+
+                    <option value="ICT_ADMIN">
+                        ICT Administrator
+                    </option>
+
+                    <option value="SCHOOL_ADMIN">
+                        School Administrator
+                    </option>
+
+                    <option value="TEACHER">
+                        Teacher
+                    </option>
+
+                    <option value="LEARNER">
+                        Learner
+                    </option>
+
+                    <option value="PARENT">
+                        Parent / Guardian
+                    </option>
+
+                </select>
+
+                <div id="aegisGovernanceRoleModules">
+                    Loading module permissions...
+                </div>
+
+            </div>
+
+
+            <div class="aegis-governance-panel">
+
+                <h3>Individual Access Exceptions</h3>
+
+                <p>
+                    Grant or deny a specific module
+                    for an individual account.
+                </p>
+
+                <label for="aegisGovernanceUser">
+                    Select account
+                </label>
+
+                <select id="aegisGovernanceUser">
+                    <option value="">Loading accounts...</option>
+                </select>
+
+                <label for="aegisGovernanceModule">
+                    Select module
+                </label>
+
+                <select id="aegisGovernanceModule"></select>
+
+                <label for="aegisGovernanceDecision">
+                    Permission
+                </label>
+
+                <select id="aegisGovernanceDecision">
+                    <option value="ALLOW">Allow access</option>
+                    <option value="DENY">Deny access</option>
+                </select>
+
+                <button type="button"
+                    id="aegisGovernanceAddOverride">
+                    Add Individual Exception
+                </button>
+
+                <div id="aegisGovernanceOverrides"></div>
+
+            </div>
+
+
+            <button type="button"
+                id="aegisGovernanceSave">
+                Save Access Configuration
+            </button>
+
+            <p id="aegisGovernanceMessage"
+                role="status"
+                aria-live="polite"></p>
+
+        </div>
+
+
+        <div id="aegisGovernancePreview"
+            class="aegis-governance-content"
+            hidden>
+
+            <div class="aegis-governance-panel">
+
+                <h3>Role Dashboard Preview</h3>
+
+                <p>
+                    Inspect the actual role-specific sidebar
+                    using the current dashboard definitions
+                    and saved access permissions.
+                </p>
+
+                <label for="aegisGovernancePreviewRole">
+                    Select role to preview
+                </label>
+
+                <select id="aegisGovernancePreviewRole">
+
+                    <option value="ICT_ADMIN">
+                        ICT Administrator
+                    </option>
+
+                    <option value="SCHOOL_ADMIN">
+                        School Administrator
+                    </option>
+
+                    <option value="TEACHER">
+                        Teacher
+                    </option>
+
+                    <option value="LEARNER">
+                        Learner
+                    </option>
+
+                    <option value="PARENT">
+                        Parent / Guardian
+                    </option>
+
+                </select>
+
+                <div class="aegis-governance-preview-shell">
+
+                    <div class="aegis-governance-preview-heading">
+                        <strong id="aegisGovernancePreviewTitle">
+                            Dashboard Preview
+                        </strong>
+
+                        <small>
+                            ROLE SIDEBAR STRUCTURE
+                        </small>
+                    </div>
+
+                    <div id="aegisGovernancePreviewList"></div>
+
+                </div>
+
+                <p class="aegis-governance-note">
+                    This preview displays the actual configured
+                    role navigation. It does not impersonate
+                    another user or change the active ICT session.
+                </p>
+
+            </div>
+
+        </div>
+
+    `;
+
+    root.appendChild(panel);
+
+
+    const roles = Object.keys(DASHBOARD_ROLES);
+
+    let rolePolicies = {};
+    let overrides = [];
+    let managedUsers = [];
+
+    const roleSelect =
+        panel.querySelector("#aegisGovernanceRole");
+
+    const moduleContainer =
+        panel.querySelector("#aegisGovernanceRoleModules");
+
+    const userSelect =
+        panel.querySelector("#aegisGovernanceUser");
+
+    const moduleSelect =
+        panel.querySelector("#aegisGovernanceModule");
+
+    const decisionSelect =
+        panel.querySelector("#aegisGovernanceDecision");
+
+    const overrideContainer =
+        panel.querySelector("#aegisGovernanceOverrides");
+
+    const message =
+        panel.querySelector("#aegisGovernanceMessage");
+
+
+    function notify(text, error = false) {
+
+        message.textContent = text;
+
+        message.classList.toggle(
+            "is-error",
+            error
+        );
+    }
+
+
+    function getModuleLabel(moduleKey) {
+
+        const item = DASHBOARD_MODULE_CATALOG.find(
+            entry => entry[2] === moduleKey
+        );
+
+        return item ? item[1] : moduleKey;
+    }
+
+
+    function renderRoleModules() {
+
+        const role = roleSelect.value;
+
+        const allowed =
+            new Set(rolePolicies[role] || []);
+
+        moduleContainer.replaceChildren();
+
+        if (role === "ICT_ADMIN") {
+
+            const notice = document.createElement("p");
+
+            notice.textContent =
+                "ICT Administrator access is protected and cannot be restricted.";
+
+            moduleContainer.appendChild(notice);
+        }
+
+        DASHBOARD_MODULE_CATALOG.forEach(item => {
+
+            const row = document.createElement("label");
+
+            row.className =
+                "aegis-governance-module-row";
+
+            const checkbox = document.createElement("input");
+
+            checkbox.type = "checkbox";
+            checkbox.dataset.moduleKey = item[2];
+            checkbox.checked = allowed.has(item[2]);
+
+            checkbox.disabled = role === "ICT_ADMIN";
+
+            const title = document.createElement("span");
+            title.textContent = item[1];
+
+            row.append(checkbox, title);
+
+            moduleContainer.appendChild(row);
+        });
+    }
+
+
+    function renderUserOptions() {
+
+        userSelect.replaceChildren();
+
+        const placeholder = document.createElement("option");
+
+        placeholder.value = "";
+        placeholder.textContent = "Select an account";
+
+        userSelect.appendChild(placeholder);
+
+        managedUsers
+            .filter(user => user.role !== "ICT_ADMIN")
+            .forEach(user => {
+
+                const option = document.createElement("option");
+
+                option.value = user.username;
+
+                option.textContent =
+                    user.fullName +
+                    " (" + user.username + ")";
+
+                userSelect.appendChild(option);
+            });
+    }
+
+
+    function renderModuleOptions() {
+
+        moduleSelect.replaceChildren();
+
+        DASHBOARD_MODULE_CATALOG.forEach(item => {
+
+            const option = document.createElement("option");
+
+            option.value = item[2];
+            option.textContent = item[1];
+
+            moduleSelect.appendChild(option);
+        });
+    }
+
+
+    function renderOverrides() {
+
+        overrideContainer.replaceChildren();
+
+        const heading = document.createElement("h4");
+
+        heading.textContent =
+            "Configured Individual Exceptions";
+
+        overrideContainer.appendChild(heading);
+
+        if (!overrides.length) {
+
+            const empty = document.createElement("p");
+
+            empty.textContent =
+                "No individual exceptions configured.";
+
+            overrideContainer.appendChild(empty);
+            return;
+        }
+
+        overrides.forEach((item, index) => {
+
+            const row = document.createElement("div");
+
+            row.className =
+                "aegis-governance-override-row";
+
+            const details = document.createElement("span");
+
+            details.textContent =
+                item.username + " — " +
+                getModuleLabel(item.moduleKey) + " — " +
+                (item.allowed ? "ALLOWED" : "DENIED");
+
+            const remove = document.createElement("button");
+
+            remove.type = "button";
+            remove.textContent = "Remove";
+
+            remove.addEventListener("click", () => {
+
+                overrides.splice(index, 1);
+
+                renderOverrides();
+
+            });
+
+            row.append(details, remove);
+
+            overrideContainer.appendChild(row);
+        });
+    }
+
+
+    function renderPreview() {
+
+        const role =
+            panel.querySelector(
+                "#aegisGovernancePreviewRole"
+            ).value;
+
+        const allowed =
+            new Set(rolePolicies[role] || []);
+
+        const menu =
+            getEffectiveDashboardMenu(role, allowed);
+
+        const previewTitle =
+            panel.querySelector(
+                "#aegisGovernancePreviewTitle"
+            );
+
+        const previewList =
+            panel.querySelector(
+                "#aegisGovernancePreviewList"
+            );
+
+        previewTitle.textContent =
+            DASHBOARD_ROLES[role].title;
+
+        previewList.replaceChildren();
+
+        menu.forEach(item => {
+
+            const row = document.createElement("div");
+
+            row.className =
+                "aegis-governance-preview-item";
+
+            const icon = document.createElement("span");
+
+            icon.textContent = "◆";
+
+            const label = document.createElement("strong");
+
+            label.textContent = item[1];
+
+            const status = document.createElement("small");
+
+            status.textContent =
+                item[2] === "dashboard_overview"
+                    ? "DEFAULT"
+                    : "ENABLED";
+
+            row.append(icon, label, status);
+
+            previewList.appendChild(row);
+        });
+
+        if (!menu.length) {
+
+            const empty = document.createElement("p");
+
+            empty.textContent =
+                "No dashboard modules are currently available.";
+
+            previewList.appendChild(empty);
+        }
+    }
+
+
+    async function loadGovernanceData() {
+
+        notify("Loading dashboard access configuration...");
+
+        try {
+
+            const results = await Promise.all([
+
+                userManagementRequest(
+                    "getDashboardAccessConfig"
+                ),
+
+                userManagementRequest(
+                    "getManagedUsers"
+                )
+
+            ]);
+
+            const configResult = results[0];
+            const usersResult = results[1];
+
+            if (
+                !configResult.success ||
+                !usersResult.success
+            ) {
+                throw new Error(
+                    configResult.message ||
+                    usersResult.message ||
+                    "Unable to load dashboard governance data."
+                );
+            }
+
+            rolePolicies = configResult.rolePolicies || {};
+
+            overrides = configResult.overrides || [];
+
+            managedUsers = usersResult.users || [];
+
+            renderRoleModules();
+            renderUserOptions();
+            renderModuleOptions();
+            renderOverrides();
+            renderPreview();
+
+            notify(
+                "Dashboard access configuration loaded."
+            );
+
+        } catch (error) {
+
+            notify(error.message, true);
+        }
+    }
+
+
+    roleSelect.addEventListener(
+        "change",
+        renderRoleModules
+    );
+
+
+    panel.querySelector(
+        "#aegisGovernancePreviewRole"
+    ).addEventListener(
+        "change",
+        renderPreview
+    );
+
+
+    panel.querySelectorAll(
+        "[data-governance-tab]"
+    ).forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            panel.querySelectorAll(
+                "[data-governance-tab]"
+            ).forEach(tab => {
+                tab.classList.remove("active");
+            });
+
+            button.classList.add("active");
+
+            const showAccess =
+                button.dataset.governanceTab === "access";
+
+            panel.querySelector(
+                "#aegisGovernanceAccess"
+            ).hidden = !showAccess;
+
+            panel.querySelector(
+                "#aegisGovernancePreview"
+            ).hidden = showAccess;
+        });
+    });
+
+
+    userSelect.addEventListener(
+        "change",
+        renderModuleOptions
+    );
+
+
+    panel.querySelector(
+        "#aegisGovernanceAddOverride"
+    ).addEventListener("click", () => {
+
+        const username = userSelect.value;
+
+        if (!username) {
+            notify("Select an account first.", true);
+            return;
+        }
+
+        const selectedUser = managedUsers.find(
+            user => user.username === username
+        );
+
+        if (
+            !selectedUser ||
+            selectedUser.role === "ICT_ADMIN"
+        ) {
+            notify(
+                "This account cannot receive an individual restriction.",
+                true
+            );
+            return;
+        }
+
+        const moduleKey = moduleSelect.value;
+
+        const allowed =
+            decisionSelect.value === "ALLOW";
+
+        const existingIndex = overrides.findIndex(item =>
+            item.username.toLowerCase() ===
+                username.toLowerCase() &&
+            item.moduleKey === moduleKey
+        );
+
+        const entry = {
+            username: username,
+            role: selectedUser.role,
+            moduleKey: moduleKey,
+            allowed: allowed
+        };
+
+        if (existingIndex >= 0) {
+            overrides[existingIndex] = entry;
+        } else {
+            overrides.push(entry);
+        }
+
+        renderOverrides();
+
+        notify(
+            "Individual exception added. Save to apply it."
+        );
+    });
+
+
+    panel.querySelector(
+        "#aegisGovernanceSave"
+    ).addEventListener("click", async buttonEvent => {
+
+        const button = buttonEvent.currentTarget;
+
+        const selectedRole = roleSelect.value;
+
+        if (selectedRole !== "ICT_ADMIN") {
+
+            rolePolicies[selectedRole] = Array.from(
+                moduleContainer.querySelectorAll(
+                    "input[data-module-key]"
+                )
+            )
+            .filter(checkbox => checkbox.checked)
+            .map(checkbox => checkbox.dataset.moduleKey);
+        }
+
+        const policies = [];
+
+        roles.forEach(role => {
+
+            DASHBOARD_MODULE_CATALOG.forEach(item => {
+
+                policies.push({
+                    role: role,
+                    moduleKey: item[2],
+                    allowed: (
+                        rolePolicies[role] || []
+                    ).includes(item[2])
+                });
+            });
+        });
+
+        button.disabled = true;
+        button.textContent = "Saving...";
+
+        try {
+
+            const result = await userManagementRequest(
+                "saveDashboardAccessConfig",
+                {
+                    policies: policies,
+                    overrides: overrides
+                }
+            );
+
+            if (!result.success) {
+                throw new Error(
+                    result.message ||
+                    "Unable to save dashboard permissions."
+                );
+            }
+
+            notify(
+                result.message ||
+                "Dashboard permissions saved successfully."
+            );
+
+            await loadGovernanceData();
+
+        } catch (error) {
+
+            notify(error.message, true);
+
+        } finally {
+
+            button.disabled = false;
+            button.textContent =
+                "Save Access Configuration";
+        }
+    });
+
+
+    loadGovernanceData();
 }
