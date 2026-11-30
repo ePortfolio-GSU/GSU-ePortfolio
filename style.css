@@ -6165,15 +6165,33 @@ body:has(.login-card) footer {
         animation-duration: .01ms !important;
     }
 }
-/* QUICK STRIP — SVG ICON SIZE */
+/* QUICK STRIP — MATCH LAPTOP SIDEBAR ICON DIMENSIONS */
 
-.dashboard-page .sidebar-quick-icons button svg {
-    display: block;
-    width: 20px !important;
-    height: 20px !important;
-    min-width: 20px;
-    min-height: 20px;
-    flex: 0 0 20px;
+@media (min-width: 769px) {
+
+    .dashboard-page .sidebar-quick-icons {
+        gap: 9px !important;
+    }
+
+    .dashboard-page .sidebar-quick-icons button {
+        flex: 0 0 25px !important;
+        width: 25px !important;
+        min-width: 25px !important;
+        height: 25px !important;
+        min-height: 25px !important;
+        padding: 0 !important;
+        border-radius: 7px !important;
+        box-sizing: border-box !important;
+    }
+
+    .dashboard-page .sidebar-quick-icons button svg {
+        display: block !important;
+        width: 16px !important;
+        height: 16px !important;
+        min-width: 16px !important;
+        min-height: 16px !important;
+        flex: 0 0 16px !important;
+    }
 }
 
 /* SIDEBAR — ACCESSIBLE SINGLE-LINE LABELS */
