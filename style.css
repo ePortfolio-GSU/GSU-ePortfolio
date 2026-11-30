@@ -6918,3 +6918,266 @@ body.dashboard-page .dashboard-content {
         flex: 1 1 auto;
     }
 }
+/************************************************
+ * GSU AEGIS — DASHBOARD GOVERNANCE
+ ************************************************/
+
+.aegis-governance {
+    margin-top: 26px;
+    padding: 22px;
+    border: 1px solid #d8dee7;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #263445;
+}
+
+.aegis-governance-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.aegis-governance-header > div > span {
+    color: #8b4b3f;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.aegis-governance-header h2 {
+    margin: 7px 0;
+    color: #442b32;
+    font-size: 22px;
+}
+
+.aegis-governance-header p,
+.aegis-governance-panel > p {
+    color: #6c7785;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.aegis-governance-status {
+    padding: 8px 12px;
+    border-radius: 20px;
+    background: #edf4f8;
+    color: #315c70;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .7px;
+}
+
+.aegis-governance-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #e1e5eb;
+}
+
+.aegis-governance-tabs button {
+    padding: 11px 15px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: #647181;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.aegis-governance-tabs button.active {
+    border-bottom-color: #8b4b3f;
+    color: #542f36;
+}
+
+.aegis-governance-content {
+    display: grid;
+    gap: 18px;
+}
+
+.aegis-governance-content[hidden] {
+    display: none !important;
+}
+
+.aegis-governance-panel {
+    padding: 18px;
+    border: 1px solid #e0e5eb;
+    border-radius: 13px;
+    background: #fbfcfd;
+}
+
+.aegis-governance-panel h3 {
+    margin: 0 0 8px;
+    color: #442b32;
+    font-size: 17px;
+}
+
+.aegis-governance-panel h4 {
+    margin: 18px 0 10px;
+    color: #442b32;
+    font-size: 13px;
+}
+
+.aegis-governance-panel label:not(.aegis-governance-module-row) {
+    display: block;
+    margin: 14px 0 6px;
+    color: #526171;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.aegis-governance-panel select {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid #d3dae3;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #263445;
+}
+
+.aegis-governance-module-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 43px;
+    padding: 9px 11px;
+    border-bottom: 1px solid #e8ebef;
+    color: #364454;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.aegis-governance-module-row input {
+    width: 17px;
+    height: 17px;
+    accent-color: #75433f;
+}
+
+.aegis-governance-panel button,
+#aegisGovernanceSave {
+    min-height: 40px;
+    margin-top: 13px;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: #603c40;
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.aegis-governance-panel button:disabled,
+#aegisGovernanceSave:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.aegis-governance-override-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid #e8ebef;
+    font-size: 12px;
+}
+
+.aegis-governance-override-row button {
+    flex: 0 0 auto;
+    min-height: 32px;
+    margin: 0;
+    padding: 6px 10px;
+    background: #edf0f4;
+    color: #4a5867;
+}
+
+#aegisGovernanceMessage {
+    margin: 0;
+    color: #286447;
+    font-size: 12px;
+}
+
+#aegisGovernanceMessage.is-error {
+    color: #a33333;
+}
+
+.aegis-governance-preview-shell {
+    overflow: hidden;
+    margin-top: 18px;
+    border: 1px solid #dce2e9;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.aegis-governance-preview-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 16px;
+    background: #4b3037;
+    color: #ffffff;
+}
+
+.aegis-governance-preview-heading small {
+    color: #e3d6d8;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.aegis-governance-preview-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 47px;
+    padding: 11px 15px;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.aegis-governance-preview-item > span {
+    color: #8b4b3f;
+    font-size: 10px;
+}
+
+.aegis-governance-preview-item strong {
+    flex: 1;
+    color: #394655;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.aegis-governance-preview-item small {
+    color: #52816a;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.aegis-governance-note {
+    margin-top: 15px;
+    color: #738090;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+
+    .aegis-governance {
+        padding: 13px;
+    }
+
+    .aegis-governance-panel {
+        padding: 13px;
+    }
+
+    .aegis-governance-override-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .aegis-governance-override-row button {
+        width: 100%;
+    }
+}
