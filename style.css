@@ -7244,3 +7244,159 @@ body.dashboard-page .dashboard-content {
     }
 
 }
+/************************************************
+ * GSU AEGIS — COMPACT INTERFACE REFINEMENT
+ ************************************************/
+
+.aegis-user-management {
+    font-size: 12px;
+}
+
+.aegis-hero {
+    padding: 18px;
+    border-radius: 15px;
+}
+
+.aegis-brand-icon {
+    width: 36px;
+    height: 36px;
+}
+
+.aegis-brand strong {
+    font-size: 14px;
+}
+
+.aegis-brand small {
+    font-size: 10px;
+}
+
+.aegis-hero-heading {
+    gap: 10px;
+}
+
+.aegis-fingerprint {
+    font-size: 48px;
+}
+
+.aegis-fingerprint svg {
+    width: 48px;
+    height: 48px;
+}
+
+.aegis-stat-grid {
+    gap: 9px;
+}
+
+.aegis-stat {
+    padding: 11px;
+    border-radius: 10px;
+}
+
+.aegis-stat strong {
+    margin: 6px 0 3px;
+    font-size: 22px;
+}
+
+.aegis-stat small {
+    font-size: 8px;
+}
+
+.aegis-stat > span,
+.aegis-stat-icon {
+    width: 22px;
+    height: 22px;
+}
+
+.aegis-stat > span svg {
+    width: 22px;
+    height: 22px;
+}
+
+.aegis-workspace {
+    gap: 12px;
+    margin-top: 15px;
+}
+
+.aegis-section-heading h3 {
+    font-size: 16px;
+}
+
+.aegis-section-number {
+    font-size: 20px;
+}
+
+.aegis-panel {
+    padding: 15px;
+    border-radius: 13px;
+}
+
+.aegis-create-heading h3,
+.aegis-directory-heading h3 {
+    font-size: 14px;
+}
+
+.aegis-operation-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+}
+
+.aegis-integrity-centre {
+    gap: 11px;
+    padding: 13px;
+    border-radius: 12px;
+}
+
+.aegis-integrity-hero {
+    gap: 10px;
+    padding: 12px;
+}
+
+.aegis-integrity-hero-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 22px;
+}
+
+.aegis-integrity-hero p {
+    font-size: 10px;
+}
+
+.aegis-integrity-row {
+    padding: 10px 0;
+}
+
+.aegis-footer-panel {
+    padding: 14px;
+}
+
+@media (max-width: 600px) {
+
+    .aegis-hero {
+        padding: 14px;
+    }
+
+    .aegis-stat-grid {
+        gap: 7px;
+    }
+
+    .aegis-stat {
+        padding: 9px;
+    }
+
+    .aegis-stat strong {
+        font-size: 19px;
+    }
+
+    .aegis-panel {
+        padding: 12px;
+    }
+
+    .aegis-integrity-centre {
+        padding: 10px;
+    }
+
+    .aegis-integrity-hero {
+        padding: 10px;
+    }
+}
