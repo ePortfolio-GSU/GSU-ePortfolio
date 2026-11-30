@@ -1634,24 +1634,58 @@ async function loadDashboard(role) {
 
     try {
 
-        const accessResult =
-            await userManagementRequest(
-                "getMyDashboardAccess"
+        const isAegisPreview =
+            new URLSearchParams(window.location.search)
+                .get("aegisPreview") === "1";
+
+        let allowedModules;
+
+        if (isAegisPreview) {
+
+            // Read the selected role's policy using the ICT session.
+            const accessResult =
+                await userManagementRequest(
+                    "getDashboardAccessConfig"
+                );
+
+            if (
+                !accessResult ||
+                accessResult.success !== true ||
+                !accessResult.rolePolicies
+            ) {
+                throw new Error(
+                    accessResult?.message ||
+                    "Role dashboard permissions could not be loaded."
+                );
+            }
+
+            allowedModules = new Set(
+                accessResult.rolePolicies[role] || []
             );
 
-        if (
-            !accessResult ||
-            accessResult.success !== true ||
-            !Array.isArray(accessResult.allowedModules)
-        ) {
-            throw new Error(
-                accessResult?.message ||
-                "Dashboard permissions could not be verified."
+        } else {
+
+            // Normal users retain their own server-verified permissions.
+            const accessResult =
+                await userManagementRequest(
+                    "getMyDashboardAccess"
+                );
+
+            if (
+                !accessResult ||
+                accessResult.success !== true ||
+                !Array.isArray(accessResult.allowedModules)
+            ) {
+                throw new Error(
+                    accessResult?.message ||
+                    "Dashboard permissions could not be verified."
+                );
+            }
+
+            allowedModules = new Set(
+                accessResult.allowedModules
             );
         }
-
-        const allowedModules =
-            new Set(accessResult.allowedModules);
 
         const menu = getEffectiveDashboardMenu(
             role,
