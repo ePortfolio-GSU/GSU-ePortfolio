@@ -4012,6 +4012,9 @@ function renderUserManagementWorkspace(root) {
     root.querySelector("#aegisStatusFilter")
         .addEventListener("change", renderDirectory);
 
+    root.querySelector("#aegisVerificationFilter")
+        .addEventListener("change", renderDirectory);
+
     root.querySelector("#aegisRoleFilters")
         .addEventListener("click", event => {
 
