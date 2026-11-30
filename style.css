@@ -7181,3 +7181,66 @@ body.dashboard-page .dashboard-content {
         width: 100%;
     }
 }
+/************************************************
+ * GSU AEGIS — LIVE ROLE DASHBOARD PREVIEW
+ ************************************************/
+
+.aegis-dashboard-preview-panel {
+    min-width: 0;
+}
+
+.aegis-live-dashboard-shell {
+    overflow: hidden;
+    background: #eef1f5;
+    border-radius: 12px;
+}
+
+.aegis-live-dashboard-shell iframe {
+    display: block;
+    width: 100%;
+    height: 760px;
+    min-height: 620px;
+    border: 0;
+    background: #F4F6F9;
+}
+
+.aegis-preview-module-notice {
+    margin: 18px 0;
+    padding: 20px;
+    border: 1px solid #d9e2eb;
+    border-left: 4px solid #38BDF8;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #303944;
+}
+
+.aegis-preview-module-notice strong {
+    display: block;
+    margin-bottom: 7px;
+    color: #5B1826;
+    font-size: 16px;
+}
+
+.aegis-preview-module-notice p {
+    margin: 0;
+    color: #65717d;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.aegis-dashboard-preview-mode
+#notificationBtn:disabled,
+.aegis-dashboard-preview-mode
+#profileBtn:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+
+    .aegis-live-dashboard-shell iframe {
+        height: 720px;
+        min-height: 620px;
+    }
+
+}
