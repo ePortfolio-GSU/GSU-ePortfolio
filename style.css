@@ -7245,111 +7245,110 @@ body.dashboard-page .dashboard-content {
 
 }
 /************************************************
- * GSU AEGIS — IDENTITY CONTROL CARD ONLY
+ * GSU AEGIS — FULL-WIDTH, LOW-HEIGHT IDENTITY CARD
  ************************************************/
 
-/* Only the circled maroon card */
+/* Preserve full available horizontal width */
 .aegis-user-management > .aegis-hero {
-    width: min(100%, 980px);
-    margin: 0 auto;
-    padding: 16px;
-    border-radius: 15px;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 11px 15px 10px !important;
+    border-radius: 13px;
 }
 
-/* Compact the card heading */
+/* Compact header without shrinking readable text */
 .aegis-user-management > .aegis-hero .aegis-brand-icon {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
 }
 
 .aegis-user-management > .aegis-hero .aegis-brand-row {
-    gap: 10px;
+    gap: 9px;
 }
 
 .aegis-user-management > .aegis-hero .aegis-hero-heading {
+    min-height: 0 !important;
     gap: 8px;
-    margin: 13px 0 14px;
+    margin: 8px 0 9px !important;
+}
+
+.aegis-user-management > .aegis-hero .aegis-hero-heading p {
+    margin-top: 3px;
+    line-height: 1.4;
 }
 
 .aegis-user-management > .aegis-hero .aegis-fingerprint,
 .aegis-user-management > .aegis-hero .aegis-fingerprint svg {
-    width: 30px;
-    height: 30px;
+    width: 27px;
+    height: 27px;
 }
 
-/* Only the six statistic subcards */
+/* All six subcards in one horizontal row */
 .aegis-user-management > .aegis-hero .aegis-stat-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+    width: 100%;
+    margin: 0;
 }
 
 .aegis-user-management > .aegis-hero .aegis-stat {
     min-width: 0;
-    min-height: 88px;
-    padding: 10px;
-    border-radius: 10px;
+    min-height: 70px !important;
+    height: auto;
+    padding: 7px 9px !important;
+    border-radius: 8px;
 }
 
 .aegis-user-management > .aegis-hero .aegis-stat > span,
 .aegis-user-management > .aegis-hero .aegis-stat-icon {
-    width: 21px;
-    height: 21px;
+    width: 20px;
+    height: 20px;
 }
 
 .aegis-user-management > .aegis-hero .aegis-stat > span svg {
-    width: 21px;
-    height: 21px;
+    width: 20px;
+    height: 20px;
 }
 
 .aegis-user-management > .aegis-hero .aegis-stat strong {
-    margin: 5px 0 3px;
-    font-size: 24px;
-    line-height: 1.15;
+    margin: 3px 0 2px !important;
+    font-size: 22px;
+    line-height: 1.1;
 }
 
 .aegis-user-management > .aegis-hero .aegis-stat small {
-    font-size: 10px;
-    line-height: 1.3;
-    letter-spacing: .3px;
+    display: block;
+    font-size: 9px;
+    line-height: 1.25;
+    letter-spacing: .2px;
+    overflow-wrap: anywhere;
 }
 
-/* Preserve the original two-column mobile arrangement */
+/* Retain a practical layout on smaller screens */
 @media (max-width: 760px) {
 
     .aegis-user-management > .aegis-hero {
-        width: 100%;
-        padding: 13px;
-        border-radius: 13px;
-    }
-
-    .aegis-user-management > .aegis-hero .aegis-hero-heading {
-        margin: 10px 0 11px;
-        gap: 6px;
+        width: 100% !important;
+        padding: 11px !important;
     }
 
     .aegis-user-management > .aegis-hero .aegis-stat-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 7px;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 7px !important;
     }
 
     .aegis-user-management > .aegis-hero .aegis-stat {
-        min-height: 84px;
-        padding: 9px;
-        border-radius: 9px;
+        min-height: 76px !important;
+        padding: 8px !important;
     }
 
     .aegis-user-management > .aegis-hero .aegis-stat strong {
-        margin: 4px 0 3px;
-        font-size: 23px;
+        font-size: 22px;
     }
 
     .aegis-user-management > .aegis-hero .aegis-stat small {
         font-size: 10px;
-    }
-
-    .aegis-user-management > .aegis-hero .aegis-fingerprint,
-    .aegis-user-management > .aegis-hero .aegis-fingerprint svg {
-        width: 26px;
-        height: 26px;
     }
 }
