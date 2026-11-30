@@ -7245,164 +7245,223 @@ body.dashboard-page .dashboard-content {
 
 }
 /************************************************
- * GSU AEGIS — ULTRA COMPACT INTERFACE
+ * GSU AEGIS — COMPACT CARD DIMENSIONS
  ************************************************/
 
 .aegis-user-management {
-    font-size: 10px;
+    width: 100% !important;
+    max-width: 100% !important;
+    font-size: 9px !important;
 }
 
-.aegis-hero {
-    padding: 9px;
-    border-radius: 8px;
+.aegis-user-management .aegis-hero {
+    padding: 8px !important;
+    border-radius: 7px !important;
 }
 
-.aegis-brand-icon {
-    width: 25px;
-    height: 25px;
+.aegis-user-management .aegis-brand-icon {
+    width: 22px !important;
+    height: 22px !important;
+    border-radius: 6px !important;
+    font-size: 15px !important;
 }
 
-.aegis-brand strong {
-    font-size: 11px;
+.aegis-user-management .aegis-brand strong {
+    font-size: 10px !important;
 }
 
-.aegis-brand small {
-    font-size: 8px;
+.aegis-user-management .aegis-brand small {
+    font-size: 7px !important;
 }
 
-.aegis-hero-heading {
-    gap: 5px;
+.aegis-user-management .aegis-session-badge {
+    padding: 4px 6px !important;
+    font-size: 7px !important;
 }
 
-.aegis-fingerprint {
-    font-size: 30px;
+.aegis-user-management .aegis-hero-heading {
+    gap: 4px !important;
+    margin: 9px 0 8px !important;
 }
 
-.aegis-fingerprint svg {
-    width: 30px;
-    height: 30px;
+.aegis-user-management .aegis-hero-heading h2 {
+    margin: 4px 0 !important;
+    font-size: 17px !important;
 }
 
-.aegis-stat-grid {
-    gap: 5px;
+.aegis-user-management .aegis-hero-heading p {
+    font-size: 9px !important;
+    line-height: 1.35 !important;
 }
 
-.aegis-stat {
-    padding: 6px;
-    border-radius: 7px;
+.aegis-user-management .aegis-fingerprint,
+.aegis-user-management .aegis-fingerprint svg {
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 24px !important;
 }
 
-.aegis-stat strong {
-    margin: 3px 0 2px;
-    font-size: 16px;
+/* All six statistic cards */
+
+.aegis-user-management .aegis-stat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 5px !important;
 }
 
-.aegis-stat small {
-    font-size: 6px;
-    letter-spacing: .3px;
+.aegis-user-management .aegis-stat {
+    min-width: 0 !important;
+    padding: 6px !important;
+    border-radius: 6px !important;
 }
 
-.aegis-stat > span,
-.aegis-stat-icon {
-    width: 16px;
-    height: 16px;
+.aegis-user-management .aegis-stat strong {
+    margin: 3px 0 2px !important;
+    font-size: 15px !important;
+    line-height: 1.1 !important;
 }
 
-.aegis-stat > span svg {
-    width: 16px;
-    height: 16px;
+.aegis-user-management .aegis-stat small {
+    font-size: 6px !important;
+    letter-spacing: 0 !important;
 }
 
-.aegis-workspace {
-    gap: 6px;
-    margin-top: 8px;
+.aegis-user-management .aegis-stat > span,
+.aegis-user-management .aegis-stat-icon {
+    width: 15px !important;
+    height: 15px !important;
 }
 
-.aegis-section-heading h3 {
-    font-size: 12px;
+.aegis-user-management .aegis-stat > span svg {
+    width: 15px !important;
+    height: 15px !important;
 }
 
-.aegis-section-number {
-    font-size: 15px;
+/* Main workspace cards */
+
+.aegis-user-management .aegis-workspace {
+    gap: 7px !important;
+    margin-top: 8px !important;
 }
 
-.aegis-panel {
-    padding: 8px;
-    border-radius: 8px;
+.aegis-user-management .aegis-section-heading {
+    padding: 2px 1px 0 !important;
 }
 
-.aegis-create-heading h3,
-.aegis-directory-heading h3 {
-    font-size: 11px;
+.aegis-user-management .aegis-section-heading h3 {
+    font-size: 11px !important;
 }
 
-.aegis-operation-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 6px;
+.aegis-user-management .aegis-section-number {
+    font-size: 13px !important;
 }
 
-.aegis-integrity-centre {
-    gap: 6px;
-    padding: 7px;
-    border-radius: 7px;
+.aegis-user-management .aegis-panel {
+    min-width: 0 !important;
+    padding: 7px !important;
+    border-radius: 7px !important;
 }
 
-.aegis-integrity-hero {
-    gap: 5px;
-    padding: 7px;
+.aegis-user-management .aegis-create-heading h3,
+.aegis-user-management .aegis-directory-heading h3 {
+    font-size: 10px !important;
 }
 
-.aegis-integrity-hero-icon {
-    width: 24px;
-    height: 24px;
-    font-size: 15px;
+.aegis-user-management .aegis-operation-icon {
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 5px !important;
+    font-size: 15px !important;
 }
 
-.aegis-integrity-hero p {
-    font-size: 8px;
+.aegis-user-management .aegis-integrity-centre {
+    gap: 5px !important;
+    padding: 6px !important;
+    border-radius: 6px !important;
 }
 
-.aegis-integrity-row {
-    padding: 5px 0;
+.aegis-user-management .aegis-integrity-hero {
+    gap: 5px !important;
+    padding: 6px !important;
+    border-radius: 6px !important;
 }
 
-.aegis-footer-panel {
-    padding: 7px;
-    border-radius: 7px;
+.aegis-user-management .aegis-integrity-hero-icon {
+    width: 21px !important;
+    height: 21px !important;
+    font-size: 13px !important;
 }
+
+.aegis-user-management .aegis-integrity-hero p {
+    font-size: 8px !important;
+    line-height: 1.35 !important;
+}
+
+.aegis-user-management .aegis-integrity-row {
+    padding: 4px 0 !important;
+}
+
+.aegis-user-management .aegis-integrity-card {
+    gap: 6px !important;
+    padding: 7px !important;
+    border-radius: 6px !important;
+}
+
+.aegis-user-management .aegis-integrity-card-icon {
+    width: 22px !important;
+    height: 22px !important;
+}
+
+.aegis-user-management .aegis-integrity-card-number {
+    font-size: 15px !important;
+}
+
+.aegis-user-management .aegis-footer-panel {
+    padding: 6px !important;
+    border-radius: 6px !important;
+}
+
+.aegis-user-management .aegis-create-button {
+    gap: 6px !important;
+    margin: 7px 0 !important;
+    padding: 8px !important;
+    border-radius: 6px !important;
+}
+
+.aegis-user-management .aegis-create-button strong {
+    font-size: 9px !important;
+}
+
+.aegis-user-management .aegis-create-button small {
+    font-size: 7px !important;
+}
+
+.aegis-user-management .aegis-notice {
+    padding: 7px !important;
+    font-size: 9px !important;
+}
+
+/* Phone layout */
 
 @media (max-width: 600px) {
 
-    .aegis-hero {
-        padding: 8px;
+    .aegis-user-management .aegis-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 5px !important;
     }
 
-    .aegis-stat-grid {
-        gap: 4px;
+    .aegis-user-management .aegis-stat {
+        padding: 6px !important;
     }
 
-    .aegis-stat {
-        padding: 5px;
+    .aegis-user-management .aegis-panel {
+        padding: 7px !important;
     }
 
-    .aegis-stat strong {
-        font-size: 15px;
+    .aegis-user-management .aegis-integrity-grid {
+        gap: 5px !important;
     }
 
-    .aegis-panel {
-        padding: 7px;
-    }
-
-    .aegis-integrity-centre {
-        padding: 6px;
-    }
-
-    .aegis-integrity-hero {
-        padding: 6px;
-    }
-
-    .aegis-footer-panel {
-        padding: 6px;
+    .aegis-user-management .aegis-integrity-card {
+        padding: 6px !important;
     }
 }
