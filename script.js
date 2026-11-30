@@ -2135,6 +2135,29 @@ function buildSidebar(menuItems) {
 
         content.appendChild(moduleView);
 
+        // Preview navigation must never execute live workspace actions.
+        const isAegisPreview =
+            new URLSearchParams(window.location.search)
+                .get("aegisPreview") === "1";
+
+        if (isAegisPreview) {
+
+            const previewNotice =
+                document.createElement("div");
+
+            previewNotice.className =
+                "aegis-preview-module-notice";
+
+            previewNotice.innerHTML =
+                "<strong>Dashboard module preview</strong>" +
+                "<p>This is a read-only navigation preview. " +
+                "Live records, account controls and write actions " +
+                "are not executed here.</p>";
+
+            moduleView.appendChild(previewNotice);
+            return;
+        }
+
         const currentRole =
             sessionStorage.getItem("userRole");
 
