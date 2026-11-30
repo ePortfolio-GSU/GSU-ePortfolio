@@ -3866,20 +3866,17 @@ function renderUserManagementWorkspace(root) {
                 <span class="aegis-stat-icon aegis-pending-icon"
                     aria-hidden="true">
                     <svg xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    width="28"
-    height="28"
-    fill="#2563EB"
-    role="img"
-    aria-label="Verified">
-    <path d="M12 2.2a2.1 2.1 0 0 1 1.48.61l1.12 1.12a2.1 2.1 0 0 0 1.49.62h1.58a2.1 2.1 0 0 1 2.1 2.1v1.58a2.1 2.1 0 0 0 .61 1.49l1.12 1.12a2.1 2.1 0 0 1 0 2.96l-1.12 1.12a2.1 2.1 0 0 0-.61 1.49v1.58a2.1 2.1 0 0 1-2.1 2.1h-1.58a2.1 2.1 0 0 0-1.49.61l-1.12 1.12a2.1 2.1 0 0 1-2.96 0l-1.12-1.12a2.1 2.1 0 0 0-1.49-.61H6.34a2.1 2.1 0 0 1-2.1-2.1v-1.58a2.1 2.1 0 0 0-.62-1.49L2.5 13.5a2.1 2.1 0 0 1 0-2.96l1.12-1.12a2.1 2.1 0 0 0 .62-1.49V6.35a2.1 2.1 0 0 1 2.1-2.1h1.58a2.1 2.1 0 0 0 1.49-.62l1.12-1.12A2.1 2.1 0 0 1 12 2.2z"/>
-    <path d="m7.8 12.2 2.8 2.8 5.8-5.8"
-        fill="none"
-        stroke="#FFFFFF"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"/>
-</svg>
+                        viewBox="0 0 24 24"
+                        width="28"
+                        height="28"
+                        fill="none"
+                        stroke="#38BDF8"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7v5l3 2"/>
+                    </svg>
                 </span>
 
                 <strong id="aegisPendingVerification">—</strong>
@@ -3893,13 +3890,16 @@ function renderUserManagementWorkspace(root) {
                         viewBox="0 0 24 24"
                         width="28"
                         height="28"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/>
-                        <path d="m8.5 12 2.5 2.5 5-5"/>
+                        fill="#2563EB"
+                        role="img"
+                        aria-label="Verified">
+                        <path d="M12 2.2a2.1 2.1 0 0 1 1.48.61l1.12 1.12a2.1 2.1 0 0 0 1.49.62h1.58a2.1 2.1 0 0 1 2.1 2.1v1.58a2.1 2.1 0 0 0 .61 1.49l1.12 1.12a2.1 2.1 0 0 1 0 2.96l-1.12 1.12a2.1 2.1 0 0 0-.61 1.49v1.58a2.1 2.1 0 0 1-2.1 2.1h-1.58a2.1 2.1 0 0 0-1.49.61l-1.12 1.12a2.1 2.1 0 0 1-2.96 0l-1.12-1.12a2.1 2.1 0 0 0-1.49-.61H6.34a2.1 2.1 0 0 1-2.1-2.1v-1.58a2.1 2.1 0 0 0-.62-1.49L2.5 13.5a2.1 2.1 0 0 1 0-2.96l1.12-1.12a2.1 2.1 0 0 0 .62-1.49V6.35a2.1 2.1 0 0 1 2.1-2.1h1.58a2.1 2.1 0 0 0 1.49-.62l1.12-1.12A2.1 2.1 0 0 1 12 2.2z"/>
+                        <path d="m7.8 12.2 2.8 2.8 5.8-5.8"
+                            fill="none"
+                            stroke="#FFFFFF"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"/>
                     </svg>
                 </span>
 
