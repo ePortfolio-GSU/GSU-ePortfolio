@@ -1270,10 +1270,11 @@ async function loadSessionEvents() {
 
         if (remaining > 0) {
             renderCountdown(
-                upcomingTime,
-                "Starts in",
-                formatCountdown(upcomingTarget)
-            );
+    upcomingTime,
+    "Starts in",
+    formatCountdown(upcomingTarget),
+    "#FACC15"
+);
         } else {
             upcomingTime.textContent = "— — — —";
 
