@@ -3419,12 +3419,133 @@ function renderUserManagementModule(container) {
 
     searchInput.addEventListener("input", renderUsers);
 
-    container.querySelector("#umRefresh").addEventListener(
-        "click",
-        loadUsers
-    );
+container.querySelector("#umRefresh").addEventListener(
+    "click",
+    loadUsers
+);
 
-    loadUsers();
+function getFilteredUsers() {
+    const query = searchInput.value.trim().toLowerCase();
+
+    return users.filter(user =>
+        user.fullName.toLowerCase().includes(query) ||
+        user.username.toLowerCase().includes(query) ||
+        user.role.toLowerCase().includes(query)
+    );
+}
+
+function downloadUsers() {
+    const records = getFilteredUsers();
+
+    if (!records.length) {
+        showMessage("There are no user records to download.", true);
+        return;
+    }
+
+    const columns = [
+        ["Full Name", "fullName"],
+        ["Username", "username"],
+        ["Role", "role"],
+        ["Status", "status"]
+    ];
+
+    const csv = [
+        columns.map(([heading]) => `"${heading}"`).join(","),
+        ...records.map(user =>
+            columns.map(([, key]) =>
+                `"${String(user[key] || "").replace(/"/g, '""')}"`
+            ).join(",")
+        )
+    ].join("\r\n");
+
+    const blob = new Blob(["\uFEFF" + csv], {
+        type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "GSU-System-Users.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+}
+
+function printUsers() {
+    const records = getFilteredUsers();
+
+    if (!records.length) {
+        showMessage("There are no user records to print.", true);
+        return;
+    }
+
+    const printWindow = window.open("", "_blank");
+
+    if (!printWindow) {
+        showMessage("Allow pop-ups to print the user report.", true);
+        return;
+    }
+
+    const rows = records.map(user => `
+        <tr>
+            <td>${escapeHTML(user.fullName || "Unnamed user")}</td>
+            <td>${escapeHTML(user.username)}</td>
+            <td>${escapeHTML(user.role)}</td>
+            <td>${escapeHTML(user.status)}</td>
+        </tr>
+    `).join("");
+
+    printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>GSU System Users</title>
+            <style>
+                body { font-family: Arial, sans-serif; padding: 24px; }
+                h2 { text-align: center; }
+                table { width: 100%; border-collapse: collapse; }
+                th, td { border: 1px solid #999; padding: 9px; text-align: left; }
+                th { background: #eee; }
+                @media print { body { padding: 0; } }
+            </style>
+        </head>
+        <body>
+            <h2>GSU EMBakasi Academy — System Users</h2>
+            <p>Total records: ${records.length}</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+            <script>
+                window.onload = () => {
+                    window.focus();
+                    window.print();
+                };
+            <\/script>
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+}
+
+container.querySelector("#umDownload")
+    .addEventListener("click", downloadUsers);
+
+container.querySelector("#umPrint")
+    .addEventListener("click", printUsers);
+
+loadUsers();
 }
 /************************************************
  * GSU AEGIS
