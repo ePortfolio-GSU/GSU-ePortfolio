@@ -1208,57 +1208,83 @@ async function loadSessionEvents() {
 
         // Refresh both countdown displays every second.
         function updateSessionEventCountdowns() {
-            const now = Date.now();
+    const now = Date.now();
 
-            const ongoingTarget =
-                window.sessionOngoingCountdownTarget;
+    const ongoingTarget =
+        window.sessionOngoingCountdownTarget;
 
-            const upcomingTarget =
-                window.sessionUpcomingCountdownTarget;
+    const upcomingTarget =
+        window.sessionUpcomingCountdownTarget;
 
-            let refreshRequired = false;
+    let refreshRequired = false;
 
-            if (ongoingTarget) {
-                const remaining = ongoingTarget - now;
+    // Make the entire timer section bold.
+    ongoingTime.style.fontWeight = "700";
+    upcomingTime.style.fontWeight = "700";
 
-                if (remaining > 0) {
-                    const ongoingPrefix = isAcademicHoliday
-                        ? "Resumes in"
-                        : "Ends in";
+    // Style only the introductory label.
+    function renderCountdown(element, labelText, countdownText) {
+        const label = document.createElement("span");
+        label.textContent = labelText;
+        label.style.color = "#38BDF8";
 
-                    ongoingTime.textContent =
-                        `${ongoingPrefix} ${formatCountdown(ongoingTarget)}`;
-                } else {
-                    ongoingTime.textContent = "— — — —";
+        const countdown = document.createElement("span");
+        countdown.textContent = countdownText;
 
-                    window.sessionOngoingCountdownTarget = null;
-                    refreshRequired = true;
-                }
-            } else if (isAcademicHoliday) {
-                ongoingTime.textContent = "— — — —";
-            }
+        element.replaceChildren(
+            label,
+            document.createTextNode(" "),
+            countdown
+        );
+    }
 
-            if (upcomingTarget) {
-                const remaining = upcomingTarget - now;
+    if (ongoingTarget) {
+        const remaining = ongoingTarget - now;
 
-                if (remaining > 0) {
-                    upcomingTime.textContent =
-                        `Starts in ${formatCountdown(upcomingTarget)}`;
-                } else {
-                    upcomingTime.textContent = "— — — —";
+        if (remaining > 0) {
+            const ongoingPrefix = isAcademicHoliday
+                ? "Resumes in"
+                : "Ends in";
 
-                    window.sessionUpcomingCountdownTarget = null;
-                    refreshRequired = true;
-                }
-            }
+            renderCountdown(
+                ongoingTime,
+                ongoingPrefix,
+                formatCountdown(ongoingTarget)
+            );
+        } else {
+            ongoingTime.textContent = "— — — —";
 
-            updateSessionClock();
-
-            // Reload calendar data when a countdown expires.
-            if (refreshRequired) {
-                loadSessionEvents();
-            }
+            window.sessionOngoingCountdownTarget = null;
+            refreshRequired = true;
         }
+    } else if (isAcademicHoliday) {
+        ongoingTime.textContent = "— — — —";
+    }
+
+    if (upcomingTarget) {
+        const remaining = upcomingTarget - now;
+
+        if (remaining > 0) {
+            renderCountdown(
+                upcomingTime,
+                "Starts in",
+                formatCountdown(upcomingTarget)
+            );
+        } else {
+            upcomingTime.textContent = "— — — —";
+
+            window.sessionUpcomingCountdownTarget = null;
+            refreshRequired = true;
+        }
+    }
+
+    updateSessionClock();
+
+    // Reload calendar data when a countdown expires.
+    if (refreshRequired) {
+        loadSessionEvents();
+    }
+}
 
         updateSessionEventCountdowns();
 
