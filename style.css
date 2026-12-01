@@ -3840,6 +3840,39 @@ body:has(.login-card) footer {
     gap: 14px;
 }
 
+.aegis-directory-title {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+}
+
+.aegis-directory-tools {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.aegis-export-button {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--aegis-border);
+    border-radius: 9px;
+    background: var(--aegis-surface);
+    color: var(--aegis-maroon);
+    cursor: pointer;
+}
+
+.aegis-export-button svg {
+    width: 19px;
+    height: 19px;
+}
+
 .aegis-brand {
     justify-content: flex-start;
 }
