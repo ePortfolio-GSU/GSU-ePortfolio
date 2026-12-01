@@ -1104,21 +1104,22 @@ async function loadSessionEvents() {
             now < term.end
         ) || null;
 
-        // Identify the most recently completed term.
-        const previousTerm = academicTerms
-            .filter(term => term.end <= now)
-            .sort((a, b) => b.end - a.end)[0] || null;
-
-        // Identify the next academic term.
+        // Identify the next academic term, if configured.
         const nextAcademicTerm = academicTerms
             .filter(term => term.start > now)
             .sort((a, b) => a.start - b.start)[0] || null;
 
-        // A holiday exists only between two academic terms.
+        // Identify active overriding activities.
+        // Any active non-term activity takes priority over a term.
+        const overridingActivity = ongoingActivities.find(activity =>
+            String(activity.recordType || "").toUpperCase() !== "TERM"
+        ) || null;
+
+        // Holiday applies whenever neither a term nor an
+        // overriding activity is currently active.
         const isAcademicHoliday = Boolean(
             !activeCalendarTerm &&
-            previousTerm &&
-            nextAcademicTerm
+            !overridingActivity
         );
 
         window.sessionActiveAcademicTerm = activeCalendarTerm
@@ -1128,15 +1129,15 @@ async function loadSessionEvents() {
             }
             : null;
 
-        // During a holiday, HOLIDAY becomes the current activity.
-        const ongoingActivity = isAcademicHoliday
-            ? null
-            : ongoingActivities[0] || null;
+        // Determine the current activity using the required priority.
+        const ongoingActivity = overridingActivity ||
+            activeCalendarTerm ||
+            null;
 
         // During a holiday, the next academic term takes priority
-        // over ordinary future events in the upcoming section.
+        // in UPCOMING when its dates have been configured.
         const upcomingActivity = isAcademicHoliday
-            ? nextAcademicTerm
+            ? nextAcademicTerm || upcomingActivities[0] || null
             : upcomingActivities[0] || null;
 
         // Refresh the week display using the live academic term.
@@ -1169,16 +1170,24 @@ async function loadSessionEvents() {
         if (isAcademicHoliday) {
             ongoingTitle.textContent = "HOLIDAY";
 
-            // Holiday countdown targets the next academic term.
+            // Only create a holiday countdown when the next
+            // academic term has a valid configured start timestamp.
             window.sessionOngoingCountdownTarget =
-                nextAcademicTerm.start.getTime();
+                nextAcademicTerm
+                    ? nextAcademicTerm.start.getTime()
+                    : null;
+
+            if (!window.sessionOngoingCountdownTarget) {
+                ongoingTime.textContent = "— — — —";
+            }
         } else if (ongoingActivity) {
             ongoingTitle.textContent = ongoingActivity.title;
 
             window.sessionOngoingCountdownTarget =
                 ongoingActivity.end.getTime();
         } else {
-            ongoingTitle.textContent = "No ongoing activity";
+            // Defensive fallback: ONGOING must never be empty.
+            ongoingTitle.textContent = "HOLIDAY";
             ongoingTime.textContent = "— — — —";
 
             window.sessionOngoingCountdownTarget = null;
@@ -1225,6 +1234,8 @@ async function loadSessionEvents() {
                     window.sessionOngoingCountdownTarget = null;
                     refreshRequired = true;
                 }
+            } else if (isAcademicHoliday) {
+                ongoingTime.textContent = "— — — —";
             }
 
             if (upcomingTarget) {
@@ -1243,7 +1254,7 @@ async function loadSessionEvents() {
 
             updateSessionClock();
 
-            // Reload calendar data exactly when a countdown expires.
+            // Reload calendar data when a countdown expires.
             if (refreshRequired) {
                 loadSessionEvents();
             }
@@ -1251,11 +1262,10 @@ async function loadSessionEvents() {
 
         updateSessionEventCountdowns();
 
-        // Keep the countdown running during holidays too.
+        // Keep countdowns running only when there is a target.
         if (
-            ongoingActivity ||
-            upcomingActivity ||
-            isAcademicHoliday
+            window.sessionOngoingCountdownTarget ||
+            window.sessionUpcomingCountdownTarget
         ) {
             window.sessionEventCountdownTimer = setInterval(
                 updateSessionEventCountdowns,
