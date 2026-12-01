@@ -1811,6 +1811,11 @@ async function loadDashboard(role) {
             "Dashboard access verification failed:",
             error
         );
+
+    } finally {
+
+        hideGSUSystemLoader();
+
     }
 }
 
