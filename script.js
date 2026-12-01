@@ -768,6 +768,7 @@ function getAcademicTermStatus(term) {
 
 
 function getAcademicTermWeek() {
+    const now = Date.now();
     const todayString = getNairobiDateString();
     const todayParts = todayString.split("-").map(Number);
 
@@ -779,27 +780,41 @@ function getAcademicTermWeek() {
 
     const configuredTerms = (
         ACADEMIC_SESSION_CONFIG.terms || []
-    ).filter(term =>
-        term.startDate &&
-        term.endDate &&
-        parseSessionDate(term.startDate) &&
-        parseSessionDate(term.endDate) &&
-        term.endDate >= term.startDate
+    )
+        .filter(term =>
+            term.startDate &&
+            term.endDate &&
+            term.endDate >= term.startDate
+        )
+        .map(term => ({
+            ...term,
+            startTime: Number.isFinite(term.startTime)
+                ? term.startTime
+                : parseAcademicTermBoundary(
+                    term.startDate
+                )?.getTime(),
+            endTime: Number.isFinite(term.endTime)
+                ? term.endTime
+                : parseAcademicTermBoundary(
+                    term.endDate,
+                    true
+                )?.getTime()
+        }))
+        .filter(term =>
+            Number.isFinite(term.startTime) &&
+            Number.isFinite(term.endTime) &&
+            term.endTime >= term.startTime
+        );
+
+    if (!configuredTerms.length) {
+        return "DATES PENDING";
+    }
+
+    const activeTerm = configuredTerms.find(term =>
+        now >= term.startTime &&
+        now < term.endTime
     );
 
-    // The live School Calendar term takes priority.
-    const liveTerm = window.sessionActiveAcademicTerm;
-
-    const activeTerm = liveTerm &&
-        todayString >= liveTerm.startDate &&
-        todayString <= liveTerm.endDate
-            ? liveTerm
-            : configuredTerms.find(term =>
-                todayString >= term.startDate &&
-                todayString <= term.endDate
-            );
-
-    // Never display HOLIDAY while an academic term is active.
     if (activeTerm) {
         const startParts = activeTerm.startDate
             .split("-").map(Number);
@@ -850,32 +865,24 @@ function getAcademicTermWeek() {
         return `WEEK ${weekNumber} OF ${totalWeeks}`;
     }
 
-    // No valid term dates means the calendar is not ready.
-    if (!configuredTerms.length) {
-        return "DATES PENDING";
-    }
-
     const completedTerms = configuredTerms.filter(term =>
-        todayString > term.endDate
+        now >= term.endTime
     );
 
     const upcomingTerms = configuredTerms.filter(term =>
-        todayString < term.startDate
+        now < term.startTime
     );
 
-    // A holiday is recognised only after a term has ended.
     if (completedTerms.length) {
         return "HOLIDAY";
     }
 
-    // Before the first term begins, do not call it a holiday.
     if (upcomingTerms.length) {
         return "UPCOMING";
     }
 
     return "DATES PENDING";
 }
-
 
 // =====================================================
 // EVENT DATE HELPERS
