@@ -3855,9 +3855,10 @@ function renderUserManagementWorkspace(root) {
                     </select>
 
                     <div class="aegis-directory-heading">
-                        <div>
+                        <div class="aegis-directory-title">
                             <h3>Account Records</h3>
                             <small>Existing USERS database</small>
+                            <span id="aegisRecordCount">0 RECORDS</span>
                         </div>
 
                         <div class="aegis-directory-tools">
@@ -3897,8 +3898,6 @@ function renderUserManagementWorkspace(root) {
                                     <path d="M17 11h.01"/>
                                 </svg>
                             </button>
-
-                            <span id="aegisRecordCount">0 RECORDS</span>
                         </div>
                     </div>
 
