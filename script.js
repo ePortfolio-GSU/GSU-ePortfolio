@@ -4982,9 +4982,455 @@ function renderUserManagementWorkspace(root) {
     root.querySelector("#aegisAccountsPrint")
         .addEventListener("click", printAccountRecords);
 
-    root.querySelector("#aegisSearch")
-        .addEventListener("input", renderDirectory);
+    // ACCOUNT RECORD EXPORT FORMAT CONTROLS
 
+    const exportTools = root.querySelector(".aegis-directory-tools");
+
+    if (exportTools && !root.querySelector("#aegisExportFormatPanel")) {
+        exportTools.insertAdjacentHTML("beforebegin", `
+            <div id="aegisExportFormatPanel"
+                style="
+                    display:grid;
+                    grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+                    gap:10px;
+                    width:100%;
+                    margin:12px 0;
+                    padding:14px;
+                    background:#f3f4f6;
+                    border:1px solid #d5d8dc;
+                    border-radius:10px;
+                ">
+
+                <label style="font-size:12px;font-weight:700;color:#54212b;">
+                    DOCUMENT TYPE
+                    <select id="aegisExportType"
+                        style="display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #c8cbd0;border-radius:6px;background:white;">
+                        <option value="paper">Paper / PDF</option>
+                        <option value="spreadsheet">Spreadsheet</option>
+                        <option value="document">Document</option>
+                        <option value="webdata">Web / Data</option>
+                    </select>
+                </label>
+
+                <label style="font-size:12px;font-weight:700;color:#54212b;">
+                    PAGE SIZE
+                    <select id="aegisExportSize"
+                        style="display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #c8cbd0;border-radius:6px;background:white;">
+                        <option value="A3">A3</option>
+                        <option value="A4" selected>A4</option>
+                        <option value="A5">A5</option>
+                        <option value="A6">A6</option>
+                        <option value="Letter">Letter</option>
+                        <option value="Legal">Legal</option>
+                        <option value="Executive">Executive</option>
+                    </select>
+                </label>
+
+                <label style="font-size:12px;font-weight:700;color:#54212b;">
+                    ORIENTATION
+                    <select id="aegisExportOrientation"
+                        style="display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #c8cbd0;border-radius:6px;background:white;">
+                        <option value="portrait">Portrait</option>
+                        <option value="landscape" selected>Landscape</option>
+                    </select>
+                </label>
+
+                <label style="font-size:12px;font-weight:700;color:#54212b;">
+                    FILE FORMAT
+                    <select id="aegisExportFileFormat"
+                        style="display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #c8cbd0;border-radius:6px;background:white;">
+                    </select>
+                </label>
+            </div>
+        `);
+
+        const typeSelect = root.querySelector("#aegisExportType");
+        const formatSelect = root.querySelector("#aegisExportFileFormat");
+        const sizeSelect = root.querySelector("#aegisExportSize");
+        const orientationSelect = root.querySelector("#aegisExportOrientation");
+
+        const formatOptions = {
+            paper: [
+                ["pdf", "PDF Document (.pdf)"]
+            ],
+            spreadsheet: [
+                ["csv", "CSV Spreadsheet (.csv)"],
+                ["tsv", "Tab-separated Spreadsheet (.tsv)"],
+                ["spreadsheetml", "Excel XML Spreadsheet (.xml)"]
+            ],
+            document: [
+                ["rtf", "Rich Text Format (.rtf)"],
+                ["html", "HTML Document (.html)"],
+                ["txt", "Plain Text (.txt)"]
+            ],
+            webdata: [
+                ["json", "JSON Data (.json)"],
+                ["xml", "XML Data (.xml)"],
+                ["html", "HTML Document (.html)"],
+                ["txt", "Plain Text (.txt)"]
+            ]
+        };
+
+        function updateExportFormats() {
+            const options = formatOptions[typeSelect.value];
+
+            formatSelect.innerHTML = options.map(option =>
+                `<option value="${option[0]}">${option[1]}</option>`
+            ).join("");
+
+            const isPaper = typeSelect.value === "paper";
+
+            sizeSelect.disabled = !isPaper;
+            orientationSelect.disabled = !isPaper;
+
+            sizeSelect.style.opacity = isPaper ? "1" : "0.55";
+            orientationSelect.style.opacity = isPaper ? "1" : "0.55";
+        }
+
+        typeSelect.addEventListener("change", updateExportFormats);
+        updateExportFormats();
+    }
+
+    function getSelectedExportSettings() {
+        return {
+            type: root.querySelector("#aegisExportType").value,
+            format: root.querySelector("#aegisExportFileFormat").value,
+            size: root.querySelector("#aegisExportSize").value,
+            orientation: root.querySelector("#aegisExportOrientation").value
+        };
+    }
+
+    function buildAccountExportTable(records) {
+        const rows = getAccountExportRows(records);
+        const headers = Object.keys(rows[0]);
+
+        const escape = value =>
+            String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]);
+
+        const tableRows = rows.map(record => `
+            <tr>
+                ${headers.map(header =>
+                    `<td>${escape(record[header])}</td>`
+                ).join("")}
+            </tr>
+        `).join("");
+
+        return { rows, headers, tableRows, escape };
+    }
+
+    function downloadAccountRecords() {
+        const records = getFilteredAccountRecords();
+
+        if (!records.length) {
+            showNotice("There are no account records to download.", "warning");
+            return;
+        }
+
+        const settings = getSelectedExportSettings();
+        const data = buildAccountExportTable(records);
+        const { rows, headers, escape } = data;
+
+        if (settings.format === "pdf") {
+            printAccountRecords();
+            return;
+        }
+
+        let content = "";
+        let mimeType = "text/plain;charset=utf-8";
+        let extension = settings.format;
+
+        if (settings.format === "csv" || settings.format === "tsv") {
+            const separator = settings.format === "csv" ? "," : "\t";
+
+            content = [
+                headers.join(separator),
+                ...rows.map(record =>
+                    headers.map(header => {
+                        const value = String(record[header] ?? "");
+                        return `"${value.replace(/"/g, '""')}"`;
+                    }).join(separator)
+                )
+            ].join("\r\n");
+
+            mimeType = "text/csv;charset=utf-8";
+        }
+
+        else if (settings.format === "spreadsheetml") {
+            const xmlRows = rows.map(record => `
+                <Row>
+                    ${headers.map(header => `
+                        <Cell>
+                            <Data ss:Type="String">${escape(record[header])}</Data>
+                        </Cell>
+                    `).join("")}
+                </Row>
+            `).join("");
+
+            content = `<?xml version="1.0"?>
+                <?mso-application progid="Excel.Sheet"?>
+                <Workbook
+                    xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+                    xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+                    <Worksheet ss:Name="Account Records">
+                        <Table>
+                            <Row>
+                                ${headers.map(header => `
+                                    <Cell>
+                                        <Data ss:Type="String">${escape(header)}</Data>
+                                    </Cell>
+                                `).join("")}
+                            </Row>
+                            ${xmlRows}
+                        </Table>
+                    </Worksheet>
+                </Workbook>`;
+
+            mimeType = "application/xml;charset=utf-8";
+            extension = "xml";
+        }
+
+        else if (settings.format === "json") {
+            content = JSON.stringify(rows, null, 4);
+            mimeType = "application/json;charset=utf-8";
+        }
+
+        else if (settings.format === "xml") {
+            content = `<?xml version="1.0" encoding="UTF-8"?>
+                <accountRecords>
+                    ${rows.map(record => `
+                        <record>
+                            ${headers.map(header => `
+                                <${header.replace(/[^a-zA-Z0-9]/g, "")}>${escape(record[header])}</${header.replace(/[^a-zA-Z0-9]/g, "")}>
+                            `).join("")}
+                        </record>
+                    `).join("")}
+                </accountRecords>`;
+
+            mimeType = "application/xml;charset=utf-8";
+        }
+
+        else if (settings.format === "rtf") {
+            const rtfEscape = value =>
+                String(value ?? "")
+                    .replace(/\\/g, "\\\\")
+                    .replace(/[{}]/g, "\\$&")
+                    .replace(/\r?\n/g, "\\line ");
+
+            content = [
+                "{\\rtf1\\ansi\\deff0",
+                "{\\fonttbl{\\f0 Arial;}}",
+                "\\f0\\fs20",
+                "\\b GSU EMBAKASI ACADEMY\\b0\\par",
+                "ACCOUNT RECORDS REGISTER\\par",
+                `Generated: ${rtfEscape(new Date().toLocaleString())}\\par\\par`,
+                "\\b " + headers.map(rtfEscape).join("\\tab ") + "\\b0\\par",
+                ...rows.map(record =>
+                    headers.map(header => rtfEscape(record[header])).join("\\tab ") + "\\par"
+                ),
+                "}"
+            ].join("\n");
+
+            mimeType = "application/rtf;charset=utf-8";
+        }
+
+        else if (settings.format === "html") {
+            content = `<!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <title>GSU Account Records</title>
+                </head>
+                <body>
+                    <h2>GSU EMBAKASI ACADEMY</h2>
+                    <p>ACCOUNT RECORDS REGISTER</p>
+                    <table border="1" cellspacing="0" cellpadding="7">
+                        <thead>
+                            <tr>${headers.map(header => `<th>${escape(header)}</th>`).join("")}</tr>
+                        </thead>
+                        <tbody>${data.tableRows}</tbody>
+                    </table>
+                </body>
+                </html>`;
+
+            mimeType = "text/html;charset=utf-8";
+        }
+
+        else {
+            content = [
+                "GSU EMBAKASI ACADEMY",
+                "ACCOUNT RECORDS REGISTER",
+                `Generated: ${new Date().toLocaleString()}`,
+                "",
+                headers.join(" | "),
+                ...rows.map(record =>
+                    headers.map(header => record[header]).join(" | ")
+                )
+            ].join("\r\n");
+
+            extension = "txt";
+        }
+
+        const blob = new Blob(["\uFEFF", content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = `GSU-Account-Records.${extension}`;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+        showNotice("Account records downloaded successfully.", "success");
+    }
+
+    function printAccountRecords() {
+        const records = getFilteredAccountRecords();
+
+        if (!records.length) {
+            showNotice("There are no account records to print.", "warning");
+            return;
+        }
+
+        const settings = getSelectedExportSettings();
+        const data = buildAccountExportTable(records);
+        const { headers, tableRows, escape } = data;
+
+        const printWindow = window.open("", "_blank");
+
+        if (!printWindow) {
+            showNotice("Printing window was blocked. Allow pop-ups and try again.", "warning");
+            return;
+        }
+
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <meta charset="UTF-8">
+                <title>GSU Account Records</title>
+
+                <style>
+                    @page {
+                        size: ${settings.size} ${settings.orientation};
+                        margin: 12mm;
+                    }
+
+                    * { box-sizing: border-box; }
+
+                    body {
+                        font-family: Arial, sans-serif;
+                        color: #292929;
+                        margin: 0;
+                    }
+
+                    body::before {
+                        content: "GSU EMBAKASI ACADEMY   GSU EMBAKASI ACADEMY   GSU EMBAKASI ACADEMY   GSU EMBAKASI ACADEMY";
+                        position: fixed;
+                        top: 50%;
+                        left: -25%;
+                        width: 150%;
+                        transform: rotate(135deg);
+                        text-align: center;
+                        white-space: nowrap;
+                        padding: 13px 0;
+                        border-top: 2px solid rgba(84,33,43,.13);
+                        border-bottom: 2px solid rgba(84,33,43,.13);
+                        background: rgba(84,33,43,.035);
+                        color: rgba(84,33,43,.13);
+                        font-size: 19px;
+                        font-weight: 800;
+                        letter-spacing: 2px;
+                        z-index: 0;
+                        pointer-events: none;
+                    }
+
+                    .report {
+                        position: relative;
+                        z-index: 1;
+                    }
+
+                    h2 {
+                        color: #54212b;
+                        margin: 0 0 5px;
+                    }
+
+                    .subtitle {
+                        color: #666;
+                        font-size: 10px;
+                        margin-bottom: 16px;
+                    }
+
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        font-size: 9px;
+                    }
+
+                    th {
+                        background: #54212b !important;
+                        color: white !important;
+                        padding: 8px 6px;
+                        border: 1px solid #54212b;
+                        text-align: left;
+                        print-color-adjust: exact;
+                        -webkit-print-color-adjust: exact;
+                    }
+
+                    td {
+                        padding: 7px 6px;
+                        border: 1px solid #c9c9c9;
+                        overflow-wrap: anywhere;
+                    }
+
+                    tbody tr:nth-child(even) {
+                        background: #f1f3f5 !important;
+                        print-color-adjust: exact;
+                        -webkit-print-color-adjust: exact;
+                    }
+
+                    thead { display: table-header-group; }
+                    tr { break-inside: avoid; }
+                </style>
+            </head>
+
+            <body>
+                <div class="report">
+                    <h2>GSU EMBAKASI ACADEMY</h2>
+                    <div class="subtitle">
+                        ACCOUNT RECORDS REGISTER |
+                        Generated: ${escape(new Date().toLocaleString())} |
+                        Total records: ${records.length}
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>${headers.map(header => `<th>${escape(header)}</th>`).join("")}</tr>
+                        </thead>
+                        <tbody>${tableRows}</tbody>
+                    </table>
+                </div>
+
+                <script>
+                    window.onload = function() {
+                        window.focus();
+                        window.print();
+                    };
+                <\/script>
+            </body>
+            </html>
+        `);
+
+        printWindow.document.close();
+    }
     root.querySelector("#aegisStatusFilter")
         .addEventListener("change", renderDirectory);
 
