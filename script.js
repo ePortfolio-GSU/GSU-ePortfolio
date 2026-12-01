@@ -4989,22 +4989,11 @@ function renderUserManagementWorkspace(root) {
     if (exportTools && !root.querySelector("#aegisExportFormatPanel")) {
         exportTools.insertAdjacentHTML("beforebegin", `
             <div id="aegisExportFormatPanel"
-                style="
-                    display:grid;
-                    grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
-                    gap:10px;
-                    width:100%;
-                    margin:12px 0;
-                    padding:14px;
-                    background:#f3f4f6;
-                    border:1px solid #d5d8dc;
-                    border-radius:10px;
-                ">
+                style="display:none;">
 
-                <label style="font-size:12px;font-weight:700;color:#54212b;">
+                <label>
                     DOCUMENT TYPE
-                    <select id="aegisExportType"
-                        style="display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #c8cbd0;border-radius:6px;background:white;">
+                    <select id="aegisExportType">
                         <option value="paper">Paper / PDF</option>
                         <option value="spreadsheet">Spreadsheet</option>
                         <option value="document">Document</option>
@@ -5012,10 +5001,9 @@ function renderUserManagementWorkspace(root) {
                     </select>
                 </label>
 
-                <label style="font-size:12px;font-weight:700;color:#54212b;">
+                <label>
                     PAGE SIZE
-                    <select id="aegisExportSize"
-                        style="display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #c8cbd0;border-radius:6px;background:white;">
+                    <select id="aegisExportSize">
                         <option value="A3">A3</option>
                         <option value="A4" selected>A4</option>
                         <option value="A5">A5</option>
@@ -5026,20 +5014,17 @@ function renderUserManagementWorkspace(root) {
                     </select>
                 </label>
 
-                <label style="font-size:12px;font-weight:700;color:#54212b;">
+                <label>
                     ORIENTATION
-                    <select id="aegisExportOrientation"
-                        style="display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #c8cbd0;border-radius:6px;background:white;">
+                    <select id="aegisExportOrientation">
                         <option value="portrait">Portrait</option>
                         <option value="landscape" selected>Landscape</option>
                     </select>
                 </label>
 
-                <label style="font-size:12px;font-weight:700;color:#54212b;">
+                <label>
                     FILE FORMAT
-                    <select id="aegisExportFileFormat"
-                        style="display:block;width:100%;margin-top:6px;padding:10px;border:1px solid #c8cbd0;border-radius:6px;background:white;">
-                    </select>
+                    <select id="aegisExportFileFormat"></select>
                 </label>
             </div>
         `);
@@ -5082,13 +5067,281 @@ function renderUserManagementWorkspace(root) {
 
             sizeSelect.disabled = !isPaper;
             orientationSelect.disabled = !isPaper;
-
-            sizeSelect.style.opacity = isPaper ? "1" : "0.55";
-            orientationSelect.style.opacity = isPaper ? "1" : "0.55";
         }
 
         typeSelect.addEventListener("change", updateExportFormats);
         updateExportFormats();
+
+        function openExportDialog(action) {
+            const existingDialog = root.querySelector("#aegisExportDialog");
+            if (existingDialog) existingDialog.remove();
+
+            const overlay = document.createElement("div");
+            overlay.id = "aegisExportDialog";
+
+            overlay.style.cssText = `
+                position:fixed;
+                inset:0;
+                z-index:99999;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                padding:18px;
+                background:rgba(20,20,25,.68);
+            `;
+
+            const isPrint = action === "print";
+
+            overlay.innerHTML = `
+                <div style="
+                    width:100%;
+                    max-width:480px;
+                    max-height:90vh;
+                    overflow-y:auto;
+                    padding:22px;
+                    background:#fff;
+                    border-radius:14px;
+                    box-shadow:0 18px 55px rgba(0,0,0,.3);
+                    font-family:Arial,sans-serif;
+                ">
+                    <div style="
+                        display:flex;
+                        align-items:center;
+                        justify-content:space-between;
+                        gap:12px;
+                        margin-bottom:8px;
+                    ">
+                        <h3 style="
+                            margin:0;
+                            color:#54212b;
+                            font-size:19px;
+                        ">
+                            ${isPrint ? "Print Account Records" : "Download Account Records"}
+                        </h3>
+
+                        <button type="button"
+                            data-export-close
+                            aria-label="Close"
+                            style="
+                                border:0;
+                                background:transparent;
+                                color:#54212b;
+                                font-size:25px;
+                                cursor:pointer;
+                            ">&times;</button>
+                    </div>
+
+                    <p style="
+                        margin:0 0 18px;
+                        color:#666;
+                        font-size:13px;
+                        line-height:1.5;
+                    ">
+                        ${isPrint
+                            ? "Select your preferred paper size and page orientation."
+                            : "Choose the export category and file format for your account records."}
+                    </p>
+
+                    <div data-export-fields style="
+                        display:grid;
+                        grid-template-columns:1fr;
+                        gap:13px;
+                    "></div>
+
+                    <div style="
+                        display:flex;
+                        justify-content:flex-end;
+                        gap:10px;
+                        margin-top:22px;
+                    ">
+                        <button type="button"
+                            data-export-cancel
+                            style="
+                                padding:11px 17px;
+                                border:1px solid #c8cbd0;
+                                border-radius:7px;
+                                background:#f3f4f6;
+                                color:#444;
+                                font-weight:700;
+                                cursor:pointer;
+                            ">Cancel</button>
+
+                        <button type="button"
+                            data-export-confirm
+                            style="
+                                padding:11px 18px;
+                                border:0;
+                                border-radius:7px;
+                                background:#54212b;
+                                color:#fff;
+                                font-weight:700;
+                                cursor:pointer;
+                            ">
+                            ${isPrint ? "Continue to Print" : "Download"}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            const fields = overlay.querySelector("[data-export-fields]");
+
+            const controls = [
+                ["aegisExportType", "Document type"],
+                ["aegisExportSize", "Page size"],
+                ["aegisExportOrientation", "Orientation"],
+                ["aegisExportFileFormat", "File format"]
+            ];
+
+            controls.forEach(([id, label]) => {
+                if (isPrint && (
+                    id === "aegisExportType" ||
+                    id === "aegisExportFileFormat"
+                )) {
+                    return;
+                }
+
+                const original = root.querySelector(`#${id}`);
+                const wrapper = document.createElement("label");
+
+                wrapper.style.cssText = `
+                    display:block;
+                    color:#54212b;
+                    font-size:12px;
+                    font-weight:700;
+                `;
+
+                wrapper.textContent = label;
+
+                const select = original.cloneNode(true);
+                select.removeAttribute("id");
+                select.style.cssText = `
+                    display:block;
+                    width:100%;
+                    margin-top:6px;
+                    padding:11px;
+                    border:1px solid #c8cbd0;
+                    border-radius:7px;
+                    background:#fff;
+                    color:#292929;
+                    font-size:14px;
+                `;
+
+                select.dataset.originalId = id;
+                select.value = original.value;
+
+                wrapper.appendChild(select);
+                fields.appendChild(wrapper);
+            });
+
+            const modalType = fields.querySelector(
+                '[data-original-id="aegisExportType"]'
+            );
+
+            const modalFormat = fields.querySelector(
+                '[data-original-id="aegisExportFileFormat"]'
+            );
+
+            const modalSize = fields.querySelector(
+                '[data-original-id="aegisExportSize"]'
+            );
+
+            const modalOrientation = fields.querySelector(
+                '[data-original-id="aegisExportOrientation"]'
+            );
+
+            function refreshModalFormats() {
+                if (!modalType || !modalFormat) return;
+
+                const previousFormat = modalFormat.value;
+
+                modalFormat.innerHTML = formatOptions[modalType.value]
+                    .map(option =>
+                        `<option value="${option[0]}">${option[1]}</option>`
+                    ).join("");
+
+                if ([...modalFormat.options].some(option =>
+                    option.value === previousFormat
+                )) {
+                    modalFormat.value = previousFormat;
+                }
+
+                const isPaper = modalType.value === "paper";
+
+                modalSize.disabled = !isPaper;
+                modalOrientation.disabled = !isPaper;
+
+                modalSize.style.opacity = isPaper ? "1" : ".55";
+                modalOrientation.style.opacity = isPaper ? "1" : ".55";
+            }
+
+            if (modalType) {
+                modalType.addEventListener("change", refreshModalFormats);
+                refreshModalFormats();
+            }
+
+            function closeDialog() {
+                overlay.remove();
+            }
+
+            overlay.querySelectorAll(
+                "[data-export-close], [data-export-cancel]"
+            ).forEach(button => {
+                button.addEventListener("click", closeDialog);
+            });
+
+            overlay.addEventListener("click", event => {
+                if (event.target === overlay) closeDialog();
+            });
+
+            overlay.querySelector("[data-export-confirm]")
+                .addEventListener("click", () => {
+                    controls.forEach(([id]) => {
+                        const modalControl = fields.querySelector(
+                            `[data-original-id="${id}"]`
+                        );
+
+                        if (!modalControl) return;
+
+                        const original = root.querySelector(`#${id}`);
+                        original.value = modalControl.value;
+
+                        original.dispatchEvent(
+                            new Event("change", { bubbles: true })
+                        );
+                    });
+
+                    closeDialog();
+
+                    if (action === "print") {
+                        typeSelect.value = "paper";
+                        updateExportFormats();
+                        printAccountRecords();
+                    } else if (
+                        typeSelect.value === "paper" &&
+                        formatSelect.value === "pdf"
+                    ) {
+                        printAccountRecords();
+                    } else {
+                        downloadAccountRecords();
+                    }
+                });
+
+            root.appendChild(overlay);
+        }
+
+        root.querySelector("#aegisAccountsDownload")
+            .addEventListener("click", event => {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                openExportDialog("download");
+            }, true);
+
+        root.querySelector("#aegisAccountsPrint")
+            .addEventListener("click", event => {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                openExportDialog("print");
+            }, true);
     }
 
     function getSelectedExportSettings() {
