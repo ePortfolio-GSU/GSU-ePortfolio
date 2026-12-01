@@ -5316,11 +5316,6 @@ function renderUserManagementWorkspace(root) {
                         typeSelect.value = "paper";
                         updateExportFormats();
                         printAccountRecords();
-                    } else if (
-                        typeSelect.value === "paper" &&
-                        formatSelect.value === "pdf"
-                    ) {
-                        printAccountRecords();
                     } else {
                         downloadAccountRecords();
                     }
