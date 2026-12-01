@@ -6057,3 +6057,29 @@ function renderDashboardGovernanceWorkspace(root) {
 
     loadGovernanceData();
 }
+
+/************************************************
+ * GSU SYSTEM-WIDE LOADING CONTROLLER
+ ************************************************/
+
+function hideGSUSystemLoader() {
+
+    const loader = document.getElementById("gsuSystemLoader");
+
+    if (!loader) return;
+
+    loader.classList.add("gsu-loader-hidden");
+
+    setTimeout(() => {
+        loader.remove();
+    }, 180);
+}
+
+// Login page: hide after the page and its resources finish loading.
+window.addEventListener("load", function () {
+
+    if (!document.body.classList.contains("dashboard-page")) {
+        hideGSUSystemLoader();
+    }
+
+});
