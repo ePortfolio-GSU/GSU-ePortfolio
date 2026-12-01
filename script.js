@@ -1218,10 +1218,12 @@ async function loadSessionEvents() {
 
     let refreshRequired = false;
 
-    // Make the entire timer section bold.
-    ongoingTime.style.fontWeight = "700";
-    upcomingTime.style.fontWeight = "700";
+    // Increase font size and keep the entire timer section bold.
+ongoingTime.style.fontWeight = "700";
+upcomingTime.style.fontWeight = "700";
 
+ongoingTime.style.fontSize = "1.15em";
+upcomingTime.style.fontSize = "1.15em";
     // Style only the introductory label.
     function renderCountdown(element, labelText, countdownText, countdownColor) {
     const label = document.createElement("span");
