@@ -7365,3 +7365,118 @@ body.dashboard-page .dashboard-content {
         overflow-wrap: anywhere;
     }
 }
+/************************************************
+ * GSU SYSTEM-WIDE DIGITAL LOADING EXPERIENCE
+ ************************************************/
+
+.gsu-system-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: rgba(245, 247, 250, 0.58);
+    -webkit-backdrop-filter: blur(9px);
+    backdrop-filter: blur(9px);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 160ms ease, visibility 160ms ease;
+}
+
+.gsu-system-loader.gsu-loader-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.gsu-loader-rings {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gsu-loader-ring {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+    border-style: solid;
+    border-width: 3px;
+    border-top-color: transparent;
+    border-left-color: transparent;
+    will-change: transform;
+}
+
+.gsu-ring-maroon {
+    width: 76px;
+    height: 76px;
+    border-color: #5B1826;
+    border-top-color: transparent;
+    border-left-color: transparent;
+    animation: gsuRotateClockwise 850ms linear infinite;
+}
+
+.gsu-ring-blue {
+    width: 56px;
+    height: 56px;
+    border-color: #38BDF8;
+    border-top-color: transparent;
+    border-right-color: transparent;
+    animation: gsuRotateCounterClockwise 700ms linear infinite;
+}
+
+.gsu-ring-silver {
+    width: 36px;
+    height: 36px;
+    border-color: #AEB7C2;
+    border-bottom-color: transparent;
+    border-left-color: transparent;
+    animation: gsuRotateClockwise 550ms linear infinite;
+}
+
+@keyframes gsuRotateClockwise {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes gsuRotateCounterClockwise {
+    from {
+        transform: rotate(360deg);
+    }
+    to {
+        transform: rotate(0deg);
+    }
+}
+
+.gsu-loader-label {
+    color: #5B1826;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2.2px;
+}
+
+.gsu-loader-caption {
+    color: #596575;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gsu-loader-ring {
+        animation-duration: 2s;
+    }
+
+    .gsu-system-loader {
+        transition-duration: 0ms;
+    }
+}
