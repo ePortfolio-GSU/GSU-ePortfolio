@@ -3859,7 +3859,47 @@ function renderUserManagementWorkspace(root) {
                             <h3>Account Records</h3>
                             <small>Existing USERS database</small>
                         </div>
-                        <span id="aegisRecordCount">0 RECORDS</span>
+
+                        <div class="aegis-directory-tools">
+                            <button type="button"
+                                id="aegisAccountsDownload"
+                                class="aegis-export-button"
+                                aria-label="Download account records"
+                                title="Download account records">
+                                <svg viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M12 3v12"/>
+                                    <path d="m7 10 5 5 5-5"/>
+                                    <path d="M5 17v4h14v-4"/>
+                                </svg>
+                            </button>
+
+                            <button type="button"
+                                id="aegisAccountsPrint"
+                                class="aegis-export-button"
+                                aria-label="Print account records"
+                                title="Print account records">
+                                <svg viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true">
+                                    <path d="M7 8V3h10v5"/>
+                                    <path d="M7 17H5a2 2 0 0 1-2-2v-5
+                                        a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5
+                                        a2 2 0 0 1-2 2h-2"/>
+                                    <path d="M7 14h10v7H7z"/>
+                                    <path d="M17 11h.01"/>
+                                </svg>
+                            </button>
+
+                            <span id="aegisRecordCount">0 RECORDS</span>
+                        </div>
                     </div>
 
                     <div id="aegisDirectory" class="aegis-directory">
