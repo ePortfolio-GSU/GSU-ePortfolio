@@ -1223,20 +1223,24 @@ async function loadSessionEvents() {
     upcomingTime.style.fontWeight = "700";
 
     // Style only the introductory label.
-    function renderCountdown(element, labelText, countdownText) {
-        const label = document.createElement("span");
-        label.textContent = labelText;
-        label.style.color = "#38BDF8";
+    function renderCountdown(element, labelText, countdownText, countdownColor) {
+    const label = document.createElement("span");
+    label.textContent = labelText;
+    label.style.color = "#38BDF8";
 
-        const countdown = document.createElement("span");
-        countdown.textContent = countdownText;
+    const countdown = document.createElement("span");
+    countdown.textContent = countdownText;
 
-        element.replaceChildren(
-            label,
-            document.createTextNode(" "),
-            countdown
-        );
+    if (countdownColor) {
+        countdown.style.color = countdownColor;
     }
+
+    element.replaceChildren(
+        label,
+        document.createTextNode(" "),
+        countdown
+    );
+}
 
     if (ongoingTarget) {
         const remaining = ongoingTarget - now;
