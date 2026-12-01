@@ -538,6 +538,30 @@ function parseSessionDate(value) {
 }
 
 
+function parseAcademicTermBoundary(value, isEnd = false) {
+    if (!value) return null;
+
+    const raw = String(value).trim();
+
+    let date;
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+        date = new Date(
+            `${raw}T${isEnd ? "23:59:59.999" : "00:00:00"}+03:00`
+        );
+    } else if (
+        /^\d{4}-\d{2}-\d{2}T/.test(raw) &&
+        !/(Z|[+-]\d{2}:\d{2})$/i.test(raw)
+    ) {
+        date = new Date(`${raw}+03:00`);
+    } else {
+        date = new Date(raw);
+    }
+
+    return Number.isNaN(date.getTime()) ? null : date;
+}
+
+
 function updateAcademicTermsFromCalendar(records) {
     const currentYear = Number(
         getNairobiDateString().slice(0, 4)
@@ -549,8 +573,6 @@ function updateAcademicTermsFromCalendar(records) {
         "TERM III"
     ];
 
-    // Retrieve all valid academic term records.
-    // Do not exclude terms based on publication status.
     const validTerms = (records || [])
         .filter(record =>
             String(record.recordType || "")
@@ -558,25 +580,30 @@ function updateAcademicTermsFromCalendar(records) {
                 .toUpperCase() === "TERM"
         )
         .map(record => {
-            const start = getSessionEventDate(record.startDate);
-            const end = getSessionEventDate(record.endDate);
+            const start = parseAcademicTermBoundary(
+                record.startDate
+            );
 
-            if (!start || !end) return null;
+            const end = parseAcademicTermBoundary(
+                record.endDate,
+                true
+            );
+
+            if (!start || !end || end < start) return null;
 
             const startDate = getNairobiDateString(start);
             const endDate = getNairobiDateString(end);
 
-            if (endDate < startDate) return null;
-
             return {
                 startDate,
                 endDate,
+                startTime: start.getTime(),
+                endTime: end.getTime(),
                 year: Number(startDate.slice(0, 4))
             };
         })
         .filter(Boolean);
 
-    // Identify the academic year to display.
     const availableYears = [
         ...new Set(validTerms.map(term => term.year))
     ].sort((a, b) => a - b);
@@ -595,15 +622,10 @@ function updateAcademicTermsFromCalendar(records) {
                 : currentYear;
     }
 
-    // Select and arrange available terms chronologically.
     const selectedTerms = validTerms
         .filter(term => term.year === selectedYear)
-        .sort((a, b) =>
-            a.startDate.localeCompare(b.startDate)
-        );
+        .sort((a, b) => a.startTime - b.startTime);
 
-    // Always create exactly three term entries.
-    // Calendar records supply dates, not the term labels.
     const terms = romanLabels.map((label, index) => {
         const calendarTerm = selectedTerms[index];
 
@@ -614,11 +636,16 @@ function updateAcademicTermsFromCalendar(records) {
                 : null,
             endDate: calendarTerm
                 ? calendarTerm.endDate
+                : null,
+            startTime: calendarTerm
+                ? calendarTerm.startTime
+                : null,
+            endTime: calendarTerm
+                ? calendarTerm.endTime
                 : null
         };
     });
 
-    // Update the academic session configuration.
     ACADEMIC_SESSION_CONFIG.academicYear =
         String(selectedYear);
 
@@ -630,7 +657,6 @@ function updateAcademicTermsFromCalendar(records) {
 
     ACADEMIC_SESSION_CONFIG.terms = terms;
 
-    // Refresh the existing LIVE SESSION timeline.
     const timeline = document.querySelector(
         ".session-term-timeline"
     );
@@ -644,7 +670,6 @@ function updateAcademicTermsFromCalendar(records) {
         `).join("");
     }
 
-    // Refresh the academic year displayed on the card.
     const academicYearDisplay = document.querySelector(
         ".session-year-block strong"
     );
@@ -654,7 +679,6 @@ function updateAcademicTermsFromCalendar(records) {
             ACADEMIC_SESSION_CONFIG.academicYear;
     }
 
-    // Recalculate session progress using the loaded academic year.
     const progress = calculateSessionProgress();
 
     const progressDisplay = document.querySelector(
