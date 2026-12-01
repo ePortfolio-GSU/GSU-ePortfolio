@@ -1134,29 +1134,30 @@ async function loadSessionEvents() {
             window.sessionEventCountdownTimer = null;
         }
 
-        // Set the activity titles and countdown targets.
+        // Set activity titles and countdown targets.
         if (ongoingActivity) {
             ongoingTitle.textContent = ongoingActivity.title;
+
             window.sessionOngoingCountdownTarget =
                 ongoingActivity.end.getTime();
         } else {
             ongoingTitle.textContent = "No ongoing activity";
-            ongoingTime.textContent =
-                "No published calendar activity is currently in progress";
+            ongoingTime.textContent = "— — — —";
+
             window.sessionOngoingCountdownTarget = null;
         }
 
         if (upcomingActivity) {
             upcomingTitle.textContent = upcomingActivity.title;
+
             window.sessionUpcomingCountdownTarget =
                 upcomingActivity.start.getTime();
         } else {
             upcomingTitle.textContent = "No upcoming activity";
-            upcomingTime.textContent =
-                "No future published calendar activity scheduled";
+            upcomingTime.textContent = "— — — —";
+
             window.sessionUpcomingCountdownTarget = null;
         }
-
         // Refresh both countdown displays every second.
         function updateSessionEventCountdowns() {
             const ongoingTarget =
