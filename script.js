@@ -4606,60 +4606,187 @@ function renderUserManagementWorkspace(root) {
         });
     }
 
+    function getAccountExportRows(records) {
+
+        return records.map(user => ({
+            "Full Name": user.fullName || "Unnamed user",
+            "Username": user.username || "",
+            "Role": user.role || "",
+            "Class": user.className || "N/A",
+            "Account Status": user.status || "Unknown",
+            "Verification Status":
+                String(user.verificationStatus || "Not recorded")
+                    .replace(/_/g, " "),
+            "Last Login": user.lastLogin || "Never"
+        }));
+    }
+
     function downloadAccountRecords() {
 
         const records = getFilteredAccountRecords();
 
         if (!records.length) {
-            showNotice("There are no account records to download.", "warning");
+            showNotice(
+                "There are no account records to download.",
+                "warning"
+            );
             return;
         }
 
-        const columns = [
-            ["Full Name", "fullName"],
-            ["Username", "username"],
-            ["Role", "role"],
-            ["Account Status", "status"],
-            ["Verification", "verificationStatus"],
-            ["Last Login", "lastLogin"],
-            ["Online Status", "isOnline"]
-        ];
+        const exportRows = getAccountExportRows(records);
+        const headers = Object.keys(exportRows[0]);
 
-        const csvEscape = value =>
-            '"' + String(value ?? "")
-                .replace(/"/g, '""') + '"';
+        const escapeCell = value =>
+            String(value ?? "").replace(/[&<>"']/g, character => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[character]);
 
-        const csv = [
-            columns.map(([label]) => csvEscape(label)).join(","),
-            ...records.map(user =>
-                columns.map(([, key]) => {
-                    const value = key === "isOnline"
-                        ? (user.isOnline ? "Online" : "Offline")
-                        : user[key];
+        const tableRows = exportRows.map(record => `
+            <tr>
+                ${headers.map(header => `
+                    <td>${escapeCell(record[header])}</td>
+                `).join("")}
+            </tr>
+        `).join("");
 
-                    return csvEscape(value);
-                }).join(",")
-            )
-        ].join("\r\n");
+        const spreadsheet = `
+            <!DOCTYPE html>
+            <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                  xmlns:x="urn:schemas-microsoft-com:office:excel"
+                  xmlns="http://www.w3.org/TR/REC-html40">
+
+            <head>
+                <meta charset="UTF-8">
+
+                <!--[if gte mso 9]>
+                <xml>
+                    <x:ExcelWorkbook>
+                        <x:ExcelWorksheets>
+                            <x:ExcelWorksheet>
+                                <x:Name>Account Records</x:Name>
+                                <x:WorksheetOptions>
+                                    <x:PageSetup>
+                                        <x:Layout x:Orientation="Landscape"/>
+                                        <x:PageMargins
+                                            x:Left="0.25"
+                                            x:Right="0.25"
+                                            x:Top="0.50"
+                                            x:Bottom="0.50"/>
+                                        <x:PaperSizeIndex>9</x:PaperSizeIndex>
+                                    </x:PageSetup>
+                                    <x:FitToPage/>
+                                    <x:Print>
+                                        <x:ValidPrinterInfo/>
+                                        <x:PaperSizeIndex>9</x:PaperSizeIndex>
+                                        <x:HorizontalResolution>600</x:HorizontalResolution>
+                                        <x:VerticalResolution>600</x:VerticalResolution>
+                                    </x:Print>
+                                </x:WorksheetOptions>
+                            </x:ExcelWorksheet>
+                        </x:ExcelWorksheets>
+                    </x:ExcelWorkbook>
+                </xml>
+                <![endif]-->
+
+                <style>
+                    @page {
+                        size: A4 landscape;
+                        margin: 12mm;
+                    }
+
+                    body {
+                        font-family: Arial, sans-serif;
+                        color: #292929;
+                    }
+
+                    h2 {
+                        color: #54212b;
+                        margin-bottom: 4px;
+                    }
+
+                    .subtitle {
+                        color: #666;
+                        font-size: 11px;
+                        margin-bottom: 18px;
+                    }
+
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        font-size: 10pt;
+                    }
+
+                    th {
+                        background: #54212b;
+                        color: white;
+                        font-weight: bold;
+                        text-align: left;
+                        padding: 9px;
+                        border: 1px solid #54212b;
+                    }
+
+                    td {
+                        padding: 8px;
+                        border: 1px solid #c9c9c9;
+                    }
+
+                    tr:nth-child(even) {
+                        background: #f1f3f5;
+                    }
+                </style>
+            </head>
+
+            <body>
+                <h2>GSU EMBAKASI ACADEMY</h2>
+
+                <div class="subtitle">
+                    ACCOUNT RECORDS REGISTER |
+                    Generated: ${escapeCell(new Date().toLocaleString())} |
+                    Total records: ${records.length}
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            ${headers.map(header => `
+                                <th>${escapeCell(header)}</th>
+                            `).join("")}
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${tableRows}
+                    </tbody>
+                </table>
+            </body>
+            </html>
+        `;
 
         const blob = new Blob(
-            ["\uFEFF" + csv],
-            { type: "text/csv;charset=utf-8;" }
+            ["\uFEFF", spreadsheet],
+            { type: "application/vnd.ms-excel;charset=utf-8;" }
         );
 
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
 
         link.href = url;
-        link.download = "GSU-Account-Records.csv";
+        link.download = "GSU-Account-Records.xls";
 
         document.body.appendChild(link);
         link.click();
         link.remove();
 
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-        showNotice("Account records downloaded successfully.", "success");
+        showNotice(
+            "Account spreadsheet downloaded successfully.",
+            "success"
+        );
     }
 
     function printAccountRecords() {
@@ -4667,7 +4794,10 @@ function renderUserManagementWorkspace(root) {
         const records = getFilteredAccountRecords();
 
         if (!records.length) {
-            showNotice("There are no account records to print.", "warning");
+            showNotice(
+                "There are no account records to print.",
+                "warning"
+            );
             return;
         }
 
@@ -4681,15 +4811,14 @@ function renderUserManagementWorkspace(root) {
             return;
         }
 
-        const rows = records.map(user => `
+        const exportRows = getAccountExportRows(records);
+        const headers = Object.keys(exportRows[0]);
+
+        const tableRows = exportRows.map(record => `
             <tr>
-                <td>${escapeHTML(user.fullName || "Unnamed user")}</td>
-                <td>${escapeHTML(user.username)}</td>
-                <td>${escapeHTML(user.role)}</td>
-                <td>${escapeHTML(user.status)}</td>
-                <td>${escapeHTML(user.verificationStatus)}</td>
-                <td>${escapeHTML(user.lastLogin || "Never")}</td>
-                <td>${user.isOnline ? "Online" : "Offline"}</td>
+                ${headers.map(header => `
+                    <td>${escapeHTML(record[header])}</td>
+                `).join("")}
             </tr>
         `).join("");
 
@@ -4697,69 +4826,142 @@ function renderUserManagementWorkspace(root) {
             <!DOCTYPE html>
             <html>
             <head>
+                <meta charset="UTF-8">
                 <title>GSU Account Records</title>
+
                 <style>
+                    @page {
+                        size: A4 landscape;
+                        margin: 12mm;
+                    }
+
+                    * {
+                        box-sizing: border-box;
+                    }
+
                     body {
+                        position: relative;
                         font-family: Arial, sans-serif;
-                        padding: 24px;
-                        color: #222;
+                        color: #292929;
+                        margin: 0;
+                        padding: 0;
+                    }
+
+                    body::before {
+                        content:
+                            "GSU EMBAKASI ACADEMY   GSU EMBAKASI ACADEMY   GSU EMBAKASI ACADEMY   GSU EMBAKASI ACADEMY";
+                        position: fixed;
+                        top: 50%;
+                        left: -25%;
+                        width: 150%;
+                        transform: rotate(135deg);
+                        transform-origin: center;
+                        text-align: center;
+                        white-space: nowrap;
+                        padding: 13px 0;
+                        border-top: 2px solid rgba(84, 33, 43, 0.13);
+                        border-bottom: 2px solid rgba(84, 33, 43, 0.13);
+                        background: rgba(84, 33, 43, 0.035);
+                        color: rgba(84, 33, 43, 0.13);
+                        font-size: 19px;
+                        font-weight: 800;
+                        letter-spacing: 2px;
+                        z-index: 0;
+                        pointer-events: none;
+                    }
+
+                    .report {
+                        position: relative;
+                        z-index: 1;
                     }
 
                     h2 {
-                        margin-bottom: 5px;
+                        color: #54212b;
+                        margin: 0 0 4px;
+                        font-size: 21px;
                     }
 
-                    p {
-                        color: #555;
-                        font-size: 12px;
+                    .subtitle {
+                        color: #666;
+                        font-size: 10px;
+                        margin-bottom: 18px;
                     }
 
                     table {
                         width: 100%;
                         border-collapse: collapse;
-                        margin-top: 20px;
-                        font-size: 11px;
-                    }
-
-                    th, td {
-                        border: 1px solid #ccc;
-                        padding: 8px;
-                        text-align: left;
+                        font-size: 9px;
                     }
 
                     th {
-                        background: #eee;
+                        background: #54212b !important;
+                        color: white !important;
+                        padding: 8px 6px;
+                        border: 1px solid #54212b;
+                        text-align: left;
+                        -webkit-print-color-adjust: exact;
+                        print-color-adjust: exact;
+                    }
+
+                    td {
+                        padding: 7px 6px;
+                        border: 1px solid #c9c9c9;
+                        overflow-wrap: anywhere;
+                    }
+
+                    tbody tr:nth-child(even) {
+                        background: #f1f3f5 !important;
+                        -webkit-print-color-adjust: exact;
+                        print-color-adjust: exact;
                     }
 
                     @media print {
-                        body {
-                            padding: 0;
+                        html, body {
+                            width: 100%;
+                            height: 100%;
+                        }
+
+                        body::before {
+                            position: fixed;
+                            print-color-adjust: exact;
+                            -webkit-print-color-adjust: exact;
+                        }
+
+                        thead {
+                            display: table-header-group;
+                        }
+
+                        tr {
+                            page-break-inside: avoid;
                         }
                     }
                 </style>
             </head>
-            <body>
-                <h2>GSU Embakasi Academy</h2>
-                <strong>ACCOUNT RECORDS</strong>
-                <p>
-                    Generated: ${escapeHTML(new Date().toLocaleString())}
-                    | Total records: ${records.length}
-                </p>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Full Name</th>
-                            <th>Username</th>
-                            <th>Role</th>
-                            <th>Status</th>
-                            <th>Verification</th>
-                            <th>Last Login</th>
-                            <th>Online</th>
-                        </tr>
-                    </thead>
-                    <tbody>${rows}</tbody>
-                </table>
+            <body>
+                <div class="report">
+                    <h2>GSU EMBAKASI ACADEMY</h2>
+
+                    <div class="subtitle">
+                        ACCOUNT RECORDS REGISTER |
+                        Generated: ${escapeHTML(new Date().toLocaleString())} |
+                        Total records: ${records.length}
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                ${headers.map(header => `
+                                    <th>${escapeHTML(header)}</th>
+                                `).join("")}
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            ${tableRows}
+                        </tbody>
+                    </table>
+                </div>
 
                 <script>
                     window.onload = function() {
