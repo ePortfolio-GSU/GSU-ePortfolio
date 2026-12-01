@@ -3149,10 +3149,14 @@ function renderUserManagementModule(container) {
 
             <div class="um-users-panel">
                 <div class="um-list-heading">
-                    <h3>Registered Users</h3>
-                    <input id="umSearch" type="search"
-                           placeholder="Search users...">
-                </div>
+    <h3>Registered Users</h3>
+    <input id="umSearch" type="search"
+           placeholder="Search users...">
+    <div class="um-export-actions">
+        <button type="button" id="umDownload">↓ Download</button>
+        <button type="button" id="umPrint">Print</button>
+    </div>
+</div>
 
                 <p id="umMessage" role="status"></p>
 
