@@ -7480,3 +7480,8 @@ body.dashboard-page .dashboard-content {
         transition-duration: 0ms;
     }
 }
+/* Academic Command Centre — Timer Visibility */
+.session-ongoing-section > span,
+.session-upcoming-section > span {
+    color: #FF3B3B;
+}
