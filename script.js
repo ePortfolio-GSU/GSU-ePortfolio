@@ -1168,9 +1168,10 @@ async function loadSessionEvents() {
         // Set the current activity and its countdown.
         if (isAcademicHoliday) {
             ongoingTitle.textContent = "HOLIDAY";
-            ongoingTime.textContent = "— — — —";
 
-            window.sessionOngoingCountdownTarget = null;
+            // Holiday countdown targets the next academic term.
+            window.sessionOngoingCountdownTarget =
+                nextAcademicTerm.start.getTime();
         } else if (ongoingActivity) {
             ongoingTitle.textContent = ongoingActivity.title;
 
@@ -1195,6 +1196,7 @@ async function loadSessionEvents() {
 
             window.sessionUpcomingCountdownTarget = null;
         }
+
         // Refresh both countdown displays every second.
         function updateSessionEventCountdowns() {
             const now = Date.now();
@@ -1211,12 +1213,13 @@ async function loadSessionEvents() {
                 const remaining = ongoingTarget - now;
 
                 if (remaining > 0) {
-                    ongoingTime.textContent =
-                        `Ends in ${formatCountdown(ongoingTarget)}`;
-                } else {
-                    ongoingTitle.textContent =
-                        "No ongoing activity";
+                    const ongoingPrefix = isAcademicHoliday
+                        ? "Resumes in"
+                        : "Ends in";
 
+                    ongoingTime.textContent =
+                        `${ongoingPrefix} ${formatCountdown(ongoingTarget)}`;
+                } else {
                     ongoingTime.textContent = "— — — —";
 
                     window.sessionOngoingCountdownTarget = null;
@@ -1240,6 +1243,7 @@ async function loadSessionEvents() {
 
             updateSessionClock();
 
+            // Reload calendar data exactly when a countdown expires.
             if (refreshRequired) {
                 loadSessionEvents();
             }
@@ -1247,13 +1251,17 @@ async function loadSessionEvents() {
 
         updateSessionEventCountdowns();
 
-        if (ongoingActivity || upcomingActivity) {
+        // Keep the countdown running during holidays too.
+        if (
+            ongoingActivity ||
+            upcomingActivity ||
+            isAcademicHoliday
+        ) {
             window.sessionEventCountdownTimer = setInterval(
                 updateSessionEventCountdowns,
                 1000
             );
         }
-
     } catch (error) {
         console.error("Session events error:", error);
 
