@@ -1335,6 +1335,11 @@ function renderSessionProgressCard(role) {
         window.sessionProgressClock = null;
     }
 
+    window.sessionProgressClock = setInterval(
+        updateSessionClock,
+        1000
+    );
+
     loadSessionEvents();
 
     if (sessionEventsRefreshTimer) {
