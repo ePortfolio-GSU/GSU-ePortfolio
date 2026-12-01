@@ -1160,26 +1160,51 @@ async function loadSessionEvents() {
         }
         // Refresh both countdown displays every second.
         function updateSessionEventCountdowns() {
+            const now = Date.now();
+
             const ongoingTarget =
                 window.sessionOngoingCountdownTarget;
 
             const upcomingTarget =
                 window.sessionUpcomingCountdownTarget;
 
-            if (ongoingTarget) {
-                const remaining = ongoingTarget - Date.now();
+            let refreshRequired = false;
 
-                ongoingTime.textContent = remaining > 0
-                    ? `Ends in ${formatCountdown(ongoingTarget)}`
-                    : "Ending now";
+            if (ongoingTarget) {
+                const remaining = ongoingTarget - now;
+
+                if (remaining > 0) {
+                    ongoingTime.textContent =
+                        `Ends in ${formatCountdown(ongoingTarget)}`;
+                } else {
+                    ongoingTitle.textContent =
+                        "No ongoing activity";
+
+                    ongoingTime.textContent = "— — — —";
+
+                    window.sessionOngoingCountdownTarget = null;
+                    refreshRequired = true;
+                }
             }
 
             if (upcomingTarget) {
-                const remaining = upcomingTarget - Date.now();
+                const remaining = upcomingTarget - now;
 
-                upcomingTime.textContent = remaining > 0
-                    ? `Starts in ${formatCountdown(upcomingTarget)}`
-                    : "Starting now";
+                if (remaining > 0) {
+                    upcomingTime.textContent =
+                        `Starts in ${formatCountdown(upcomingTarget)}`;
+                } else {
+                    upcomingTime.textContent = "— — — —";
+
+                    window.sessionUpcomingCountdownTarget = null;
+                    refreshRequired = true;
+                }
+            }
+
+            updateSessionClock();
+
+            if (refreshRequired) {
+                loadSessionEvents();
             }
         }
 
