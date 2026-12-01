@@ -4569,6 +4569,217 @@ function renderUserManagementWorkspace(root) {
             }
         });
 
+    function getFilteredAccountRecords() {
+
+        const search = root.querySelector("#aegisSearch")
+            .value.trim().toLowerCase();
+
+        const status = root.querySelector("#aegisStatusFilter").value;
+
+        const verificationFilter =
+            root.querySelector("#aegisVerificationFilter").value;
+
+        return managedUsers.filter(user => {
+
+            const matchesSearch =
+                String(user.username || "").toLowerCase().includes(search) ||
+                String(user.fullName || "").toLowerCase().includes(search);
+
+            const matchesRole =
+                selectedRole === "ALL" || user.role === selectedRole;
+
+            const matchesStatus =
+                status === "ALL" || user.status === status;
+
+            const matchesVerification =
+                verificationFilter === "ALL" ||
+                String(user.verificationStatus || "")
+                    .trim()
+                    .toUpperCase() === verificationFilter;
+
+            return (
+                matchesSearch &&
+                matchesRole &&
+                matchesStatus &&
+                matchesVerification
+            );
+        });
+    }
+
+    function downloadAccountRecords() {
+
+        const records = getFilteredAccountRecords();
+
+        if (!records.length) {
+            showNotice("There are no account records to download.", "warning");
+            return;
+        }
+
+        const columns = [
+            ["Full Name", "fullName"],
+            ["Username", "username"],
+            ["Role", "role"],
+            ["Account Status", "status"],
+            ["Verification", "verificationStatus"],
+            ["Last Login", "lastLogin"],
+            ["Online Status", "isOnline"]
+        ];
+
+        const csvEscape = value =>
+            '"' + String(value ?? "")
+                .replace(/"/g, '""') + '"';
+
+        const csv = [
+            columns.map(([label]) => csvEscape(label)).join(","),
+            ...records.map(user =>
+                columns.map(([, key]) => {
+                    const value = key === "isOnline"
+                        ? (user.isOnline ? "Online" : "Offline")
+                        : user[key];
+
+                    return csvEscape(value);
+                }).join(",")
+            )
+        ].join("\r\n");
+
+        const blob = new Blob(
+            ["\uFEFF" + csv],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "GSU-Account-Records.csv";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        URL.revokeObjectURL(url);
+
+        showNotice("Account records downloaded successfully.", "success");
+    }
+
+    function printAccountRecords() {
+
+        const records = getFilteredAccountRecords();
+
+        if (!records.length) {
+            showNotice("There are no account records to print.", "warning");
+            return;
+        }
+
+        const printWindow = window.open("", "_blank");
+
+        if (!printWindow) {
+            showNotice(
+                "Printing window was blocked. Allow pop-ups and try again.",
+                "warning"
+            );
+            return;
+        }
+
+        const rows = records.map(user => `
+            <tr>
+                <td>${escapeHTML(user.fullName || "Unnamed user")}</td>
+                <td>${escapeHTML(user.username)}</td>
+                <td>${escapeHTML(user.role)}</td>
+                <td>${escapeHTML(user.status)}</td>
+                <td>${escapeHTML(user.verificationStatus)}</td>
+                <td>${escapeHTML(user.lastLogin || "Never")}</td>
+                <td>${user.isOnline ? "Online" : "Offline"}</td>
+            </tr>
+        `).join("");
+
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>GSU Account Records</title>
+                <style>
+                    body {
+                        font-family: Arial, sans-serif;
+                        padding: 24px;
+                        color: #222;
+                    }
+
+                    h2 {
+                        margin-bottom: 5px;
+                    }
+
+                    p {
+                        color: #555;
+                        font-size: 12px;
+                    }
+
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-top: 20px;
+                        font-size: 11px;
+                    }
+
+                    th, td {
+                        border: 1px solid #ccc;
+                        padding: 8px;
+                        text-align: left;
+                    }
+
+                    th {
+                        background: #eee;
+                    }
+
+                    @media print {
+                        body {
+                            padding: 0;
+                        }
+                    }
+                </style>
+            </head>
+            <body>
+                <h2>GSU Embakasi Academy</h2>
+                <strong>ACCOUNT RECORDS</strong>
+                <p>
+                    Generated: ${escapeHTML(new Date().toLocaleString())}
+                    | Total records: ${records.length}
+                </p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Full Name</th>
+                            <th>Username</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Verification</th>
+                            <th>Last Login</th>
+                            <th>Online</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+
+                <script>
+                    window.onload = function() {
+                        window.focus();
+                        window.print();
+                    };
+                <\/script>
+            </body>
+            </html>
+        `);
+
+        printWindow.document.close();
+    }
+
+    root.querySelector("#aegisAccountsDownload")
+        .addEventListener("click", downloadAccountRecords);
+
+    root.querySelector("#aegisAccountsPrint")
+        .addEventListener("click", printAccountRecords);
+
     root.querySelector("#aegisSearch")
         .addEventListener("input", renderDirectory);
 
