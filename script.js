@@ -5385,7 +5385,10 @@ function renderUserManagementWorkspace(root) {
         const { rows, headers, escape } = data;
 
         if (settings.format === "pdf") {
-            printAccountRecords();
+            showNotice(
+                "PDF is a print output. Use the independent Print button to print or save as PDF.",
+                "warning"
+            );
             return;
         }
 
