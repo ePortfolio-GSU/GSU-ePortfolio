@@ -5132,9 +5132,69 @@ function renderUserManagementWorkspace(root) {
         // -------------------------------------------------
 
         if (settings.format === "pdf") {
-            blob = createAccountRecordsPDF();
-            mimeType = "application/pdf";
-            extension = "pdf";
+            try {
+                const logo = new Image();
+
+                logo.src = new URL(
+                    "logo.png",
+                    window.location.href
+                ).href;
+
+                await new Promise((resolve, reject) => {
+                    logo.onload = resolve;
+                    logo.onerror = () => reject(
+                        new Error("The school logo could not be loaded.")
+                    );
+                });
+
+                const canvas = document.createElement("canvas");
+                canvas.width = logo.naturalWidth;
+                canvas.height = logo.naturalHeight;
+
+                const context = canvas.getContext("2d");
+
+                if (!context) {
+                    throw new Error(
+                        "Unable to prepare the school logo for PDF."
+                    );
+                }
+
+                context.fillStyle = "#ffffff";
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                context.drawImage(logo, 0, 0);
+
+                const base64 = canvas
+                    .toDataURL("image/jpeg", 0.92)
+                    .split(",")[1];
+
+                const binary = atob(base64);
+                const logoBytes = new Uint8Array(binary.length);
+
+                for (let index = 0; index < binary.length; index++) {
+                    logoBytes[index] = binary.charCodeAt(index);
+                }
+
+                blob = createAccountRecordsPDF({
+                    bytes: logoBytes,
+                    width: canvas.width,
+                    height: canvas.height
+                });
+
+                mimeType = "application/pdf";
+                extension = "pdf";
+
+            } catch (error) {
+                showNotice(
+                    error.message || "Unable to generate the PDF.",
+                    "error"
+                );
+
+                if (previewWindow && !previewWindow.closed) {
+                    previewWindow.close();
+                }
+
+                return;
+            }
         }
 
         else if (
