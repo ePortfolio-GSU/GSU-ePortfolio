@@ -4864,9 +4864,9 @@ function renderUserManagementWorkspace(root) {
                 headers.forEach((header, index) => {
                     const x = margin + index * columnWidth;
 
-                    addText(
+                    addCenteredText(
                         header,
-                        x + padding,
+                        x + columnWidth / 2,
                         bottom + 10,
                         7,
                         true,
