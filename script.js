@@ -4882,6 +4882,18 @@ function renderUserManagementWorkspace(root) {
 
             const pageObjectNumbers = [];
 
+            const scaleValue = settings.scale;
+
+            const scale = (
+                scaleValue === "fit-page" ||
+                scaleValue === "fit-width"
+            )
+                ? 1
+                : Math.max(
+                    0.5,
+                    Math.min(1, Number(scaleValue) / 100 || 1)
+                );
+
             commands.forEach((pageCommands, index) => {
                 const pageObject = 5 + index * 2;
                 const streamObject = pageObject + 1;
@@ -4893,18 +4905,6 @@ function renderUserManagementWorkspace(root) {
                     `/MediaBox [0 0 ${pageWidth} ${pageHeight}] ` +
                     `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> ` +
                     `/Contents ${streamObject} 0 R >>`;
-
-                const scaleValue = settings.scale;
-
-                const scale = (
-                    scaleValue === "fit-page" ||
-                    scaleValue === "fit-width"
-                )
-                    ? 1
-                    : Math.max(
-                        0.5,
-                        Math.min(1, Number(scaleValue) / 100 || 1)
-                    );
 
                 const offsetX = (pageWidth * (1 - scale)) / 2;
                 const offsetY = (pageHeight * (1 - scale)) / 2;
@@ -4919,6 +4919,7 @@ function renderUserManagementWorkspace(root) {
                 objects[streamObject] =
                     `<< /Length ${scaledPageCommands.length} >>\n` +
                     `stream\n${scaledPageCommands}\nendstream`;
+            });
 
             objects[2] =
                 `<< /Type /Pages /Kids [${pageObjectNumbers.join(" ")}] ` +
