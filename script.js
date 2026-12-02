@@ -4621,174 +4621,556 @@ function renderUserManagementWorkspace(root) {
         }));
     }
 
-    function downloadAccountRecords() {
-
+    async function downloadAccountRecords() {
         const records = getFilteredAccountRecords();
 
         if (!records.length) {
-            showNotice(
-                "There are no account records to download.",
-                "warning"
-            );
+            showNotice("There are no account records to download.", "warning");
             return;
         }
 
-        const exportRows = getAccountExportRows(records);
-        const headers = Object.keys(exportRows[0]);
+        const settings = getSelectedExportSettings();
+        const data = buildAccountExportTable(records);
+        const { rows, headers, escape } = data;
 
-        const escapeCell = value =>
-            String(value ?? "").replace(/[&<>"']/g, character => ({
-                "&": "&amp;",
-                "<": "&lt;",
-                ">": "&gt;",
-                '"': "&quot;",
-                "'": "&#39;"
-            })[character]);
+        const generatedAt = new Date().toLocaleString();
+        const filename = "GSU-Account-Records";
+        let content = "";
+        let mimeType = "text/plain;charset=utf-8";
+        let extension = settings.format;
 
-        const tableRows = exportRows.map(record => `
-            <tr>
+        // -------------------------------------------------
+        // PDF GENERATOR — creates a genuine PDF file.
+        // Page dimensions follow the selected paper settings.
+        // -------------------------------------------------
+
+        function createAccountRecordsPDF() {
+            const dimensions = {
+                A3: [841.89, 1190.55],
+                A4: [595.28, 841.89],
+                A5: [419.53, 595.28],
+                A6: [297.64, 419.53],
+                Letter: [612, 792],
+                Legal: [612, 1008],
+                Executive: [522, 756]
+            };
+
+            let [pageWidth, pageHeight] =
+                dimensions[settings.size] || dimensions.A4;
+
+            if (settings.orientation === "landscape") {
+                [pageWidth, pageHeight] = [pageHeight, pageWidth];
+            }
+
+            const margin = 34;
+            const usableWidth = pageWidth - margin * 2;
+            const lineHeight = 12;
+
+            const pdfText = value => {
+                let text = String(value ?? "");
+
+                if (text.normalize) {
+                    text = text.normalize("NFKD");
+                }
+
+                return text
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .replace(/[–—]/g, "-")
+                    .replace(/[‘’]/g, "'")
+                    .replace(/[“”]/g, '"')
+                    .replace(/…/g, "...")
+                    .replace(/[^\x20-\x7E]/g, "?");
+            };
+
+            const pdfEscape = value =>
+                pdfText(value)
+                    .replace(/\\/g, "\\\\")
+                    .replace(/\(/g, "\\(")
+                    .replace(/\)/g, "\\)");
+
+            const wrapText = (value, maxCharacters) => {
+                const words = pdfText(value).split(/\s+/);
+                const lines = [];
+                let line = "";
+
+                words.forEach(word => {
+                    while (word.length > maxCharacters) {
+                        if (line) {
+                            lines.push(line);
+                            line = "";
+                        }
+
+                        lines.push(word.slice(0, maxCharacters));
+                        word = word.slice(maxCharacters);
+                    }
+
+                    const candidate = line
+                        ? line + " " + word
+                        : word;
+
+                    if (candidate.length > maxCharacters && line) {
+                        lines.push(line);
+                        line = word;
+                    } else {
+                        line = candidate;
+                    }
+                });
+
+                if (line) lines.push(line);
+
+                return lines.length ? lines : [""];
+            };
+
+            const commands = [];
+            let currentPage = [];
+            let y = pageHeight - margin;
+
+            function addText(text, x, fontSize = 9, bold = false) {
+                currentPage.push(
+                    `BT /${bold ? "F2" : "F1"} ${fontSize} Tf ` +
+                    `${x.toFixed(2)} ${y.toFixed(2)} Td ` +
+                    `(${pdfEscape(text)}) Tj ET`
+                );
+            }
+
+            function startPage() {
+                currentPage = [];
+                y = pageHeight - margin;
+
+                // Institutional watermark.
+                currentPage.push(
+                    "q 0.94 g BT /F2 23 Tf " +
+                    "0.72 0.72 -0.72 0.72 " +
+                    `${(pageWidth * 0.25).toFixed(2)} ` +
+                    `${(pageHeight * 0.43).toFixed(2)} cm ` +
+                    "(GSU EMBAKASI ACADEMY) Tj ET Q"
+                );
+
+                addText("GSU EMBAKASI ACADEMY", margin, 17, true);
+                y -= 21;
+
+                addText("ACCOUNT RECORDS REGISTER", margin, 11, true);
+                y -= 15;
+
+                addText(
+                    `Generated: ${generatedAt} | Total records: ${records.length}`,
+                    margin,
+                    8
+                );
+
+                y -= 22;
+
+                currentPage.push(
+                    `0.33 0.13 0.17 rg ` +
+                    `${margin} ${(y - 3).toFixed(2)} ` +
+                    `${usableWidth} 17 re f`
+                );
+
+                addText("ACCOUNT RECORD DETAILS", margin + 7, 9, true);
+                y -= 24;
+            }
+
+            function finishPage() {
+                commands.push(currentPage.join("\n"));
+            }
+
+            startPage();
+
+            const maxCharacters = Math.max(
+                35,
+                Math.floor(usableWidth / 4.8)
+            );
+
+            rows.forEach((record, index) => {
+                const recordLines = [];
+
+                headers.forEach(header => {
+                    const label = `${header}: `;
+                    const available = Math.max(
+                        15,
+                        maxCharacters - label.length
+                    );
+
+                    const valueLines = wrapText(
+                        record[header],
+                        available
+                    );
+
+                    valueLines.forEach((line, lineIndex) => {
+                        recordLines.push(
+                            lineIndex === 0
+                                ? label + line
+                                : "    " + line
+                        );
+                    });
+                });
+
+                recordLines.push("");
+
+                const requiredHeight =
+                    recordLines.length * lineHeight + 5;
+
+                if (y - requiredHeight < margin + 10) {
+                    finishPage();
+                    startPage();
+                }
+
+                addText(
+                    `RECORD ${index + 1}`,
+                    margin,
+                    9,
+                    true
+                );
+
+                y -= lineHeight;
+
+                recordLines.forEach(line => {
+                    addText(line, margin + 5, 8);
+                    y -= lineHeight;
+                });
+
+                y -= 5;
+            });
+
+            finishPage();
+
+            const objects = [];
+
+            objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+
+            objects[3] =
+                "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+
+            objects[4] =
+                "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>";
+
+            const pageObjectNumbers = [];
+
+            commands.forEach((pageCommands, index) => {
+                const pageObject = 5 + index * 2;
+                const streamObject = pageObject + 1;
+
+                pageObjectNumbers.push(`${pageObject} 0 R`);
+
+                objects[pageObject] =
+                    `<< /Type /Page /Parent 2 0 R ` +
+                    `/MediaBox [0 0 ${pageWidth} ${pageHeight}] ` +
+                    `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> ` +
+                    `/Contents ${streamObject} 0 R >>`;
+
+                objects[streamObject] =
+                    `<< /Length ${pageCommands.length} >>\n` +
+                    `stream\n${pageCommands}\nendstream`;
+            });
+
+            objects[2] =
+                `<< /Type /Pages /Kids [${pageObjectNumbers.join(" ")}] ` +
+                `/Count ${pageObjectNumbers.length} >>`;
+
+            let pdf = "%PDF-1.4\n";
+            const offsets = [0];
+
+            for (let index = 1; index < objects.length; index++) {
+                offsets[index] = pdf.length;
+
+                pdf +=
+                    `${index} 0 obj\n` +
+                    `${objects[index]}\n` +
+                    "endobj\n";
+            }
+
+            const xrefOffset = pdf.length;
+
+            pdf += `xref\n0 ${objects.length}\n`;
+            pdf += "0000000000 65535 f \n";
+
+            for (let index = 1; index < objects.length; index++) {
+                pdf +=
+                    String(offsets[index]).padStart(10, "0") +
+                    " 00000 n \n";
+            }
+
+            pdf +=
+                `trailer\n<< /Size ${objects.length} /Root 1 0 R >>\n` +
+                `startxref\n${xrefOffset}\n%%EOF`;
+
+            return new Blob(
+                [pdf],
+                { type: "application/pdf" }
+            );
+        }
+
+        // -------------------------------------------------
+        // FILE FORMAT GENERATION
+        // -------------------------------------------------
+
+        let blob;
+
+        if (settings.format === "pdf") {
+            blob = createAccountRecordsPDF();
+            mimeType = "application/pdf";
+            extension = "pdf";
+        }
+
+        else if (
+            settings.format === "csv" ||
+            settings.format === "tsv"
+        ) {
+            const separator =
+                settings.format === "csv" ? "," : "\t";
+
+            content = [
+                headers.map(value =>
+                    `"${String(value).replace(/"/g, '""')}"`
+                ).join(separator),
+
+                ...rows.map(record =>
+                    headers.map(header => {
+                        const value = String(record[header] ?? "");
+                        return `"${value.replace(/"/g, '""')}"`;
+                    }).join(separator)
+                )
+            ].join("\r\n");
+
+            mimeType = settings.format === "csv"
+                ? "text/csv;charset=utf-8"
+                : "text/tab-separated-values;charset=utf-8";
+        }
+
+        else if (settings.format === "spreadsheetml") {
+            const xmlRows = rows.map(record => `
+                <Row>
+                    ${headers.map(header => `
+                        <Cell>
+                            <Data ss:Type="String">${escape(record[header])}</Data>
+                        </Cell>
+                    `).join("")}
+                </Row>
+            `).join("");
+
+            content = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook
+    xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+    xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+    <Worksheet ss:Name="Account Records">
+        <Table>
+            <Row>
                 ${headers.map(header => `
-                    <td>${escapeCell(record[header])}</td>
+                    <Cell>
+                        <Data ss:Type="String">${escape(header)}</Data>
+                    </Cell>
                 `).join("")}
-            </tr>
-        `).join("");
+            </Row>
+            ${xmlRows}
+        </Table>
+    </Worksheet>
+</Workbook>`;
 
-        const spreadsheet = `
-            <!DOCTYPE html>
-            <html xmlns:o="urn:schemas-microsoft-com:office:office"
-                  xmlns:x="urn:schemas-microsoft-com:office:excel"
-                  xmlns="http://www.w3.org/TR/REC-html40">
+            mimeType = "application/vnd.ms-excel;charset=utf-8";
+            extension = "xml";
+        }
 
-            <head>
-                <meta charset="UTF-8">
+        else if (settings.format === "json") {
+            content = JSON.stringify(rows, null, 4);
+            mimeType = "application/json;charset=utf-8";
+        }
 
-                <!--[if gte mso 9]>
-                <xml>
-                    <x:ExcelWorkbook>
-                        <x:ExcelWorksheets>
-                            <x:ExcelWorksheet>
-                                <x:Name>Account Records</x:Name>
-                                <x:WorksheetOptions>
-                                    <x:PageSetup>
-                                        <x:Layout x:Orientation="Landscape"/>
-                                        <x:PageMargins
-                                            x:Left="0.25"
-                                            x:Right="0.25"
-                                            x:Top="0.50"
-                                            x:Bottom="0.50"/>
-                                        <x:PaperSizeIndex>9</x:PaperSizeIndex>
-                                    </x:PageSetup>
-                                    <x:FitToPage/>
-                                    <x:Print>
-                                        <x:ValidPrinterInfo/>
-                                        <x:PaperSizeIndex>9</x:PaperSizeIndex>
-                                        <x:HorizontalResolution>600</x:HorizontalResolution>
-                                        <x:VerticalResolution>600</x:VerticalResolution>
-                                    </x:Print>
-                                </x:WorksheetOptions>
-                            </x:ExcelWorksheet>
-                        </x:ExcelWorksheets>
-                    </x:ExcelWorkbook>
-                </xml>
-                <![endif]-->
+        else if (settings.format === "xml") {
+            const xmlTag = value =>
+                String(value).replace(/[^a-zA-Z0-9]/g, "");
 
-                <style>
-                    @page {
-                        size: A4 landscape;
-                        margin: 12mm;
-                    }
+            content = `<?xml version="1.0" encoding="UTF-8"?>
+<accountRecords generated="${escape(generatedAt)}">
+    ${rows.map(record => `
+        <record>
+            ${headers.map(header => `
+                <${xmlTag(header)}>${escape(record[header])}</${xmlTag(header)}>
+            `).join("")}
+        </record>
+    `).join("")}
+</accountRecords>`;
 
-                    body {
-                        font-family: Arial, sans-serif;
-                        color: #292929;
-                    }
+            mimeType = "application/xml;charset=utf-8";
+        }
 
-                    h2 {
-                        color: #54212b;
-                        margin-bottom: 4px;
-                    }
+        else if (settings.format === "rtf") {
+            const rtfEscape = value =>
+                String(value ?? "")
+                    .replace(/\\/g, "\\\\")
+                    .replace(/[{}]/g, "\\$&")
+                    .replace(/\r?\n/g, "\\line ");
 
-                    .subtitle {
-                        color: #666;
-                        font-size: 11px;
-                        margin-bottom: 18px;
-                    }
+            content = [
+                "{\\rtf1\\ansi\\deff0",
+                "{\\fonttbl{\\f0 Arial;}}",
+                "\\f0\\fs20",
+                "\\b GSU EMBAKASI ACADEMY\\b0\\par",
+                "ACCOUNT RECORDS REGISTER\\par",
+                `Generated: ${rtfEscape(generatedAt)}\\par\\par`,
+                ...rows.flatMap((record, index) => [
+                    `\\b RECORD ${index + 1}\\b0\\par`,
+                    ...headers.map(header =>
+                        `${rtfEscape(header)}: ${rtfEscape(record[header])}\\par`
+                    ),
+                    "\\par"
+                ]),
+                "}"
+            ].join("\n");
 
-                    table {
-                        width: 100%;
-                        border-collapse: collapse;
-                        font-size: 10pt;
-                    }
+            mimeType = "application/rtf;charset=utf-8";
+        }
 
-                    th {
-                        background: #54212b;
-                        color: white;
-                        font-weight: bold;
-                        text-align: left;
-                        padding: 9px;
-                        border: 1px solid #54212b;
-                    }
+        else if (settings.format === "html") {
+            content = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GSU Account Records</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        color: #292929;
+        padding: 24px;
+    }
+    h1, h2 { color: #54212b; }
+    .subtitle { color: #666; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+        background: #54212b;
+        color: #fff;
+        text-align: left;
+    }
+    th, td {
+        border: 1px solid #c9c9c9;
+        padding: 8px;
+        overflow-wrap: anywhere;
+    }
+    tbody tr:nth-child(even) { background: #f1f3f5; }
+</style>
+</head>
+<body>
+<h1>GSU EMBAKASI ACADEMY</h1>
+<h2>ACCOUNT RECORDS REGISTER</h2>
+<p class="subtitle">Generated: ${escape(generatedAt)} | Total records: ${records.length}</p>
+<table>
+<thead>
+<tr>${headers.map(header => `<th>${escape(header)}</th>`).join("")}</tr>
+</thead>
+<tbody>${data.tableRows}</tbody>
+</table>
+</body>
+</html>`;
 
-                    td {
-                        padding: 8px;
-                        border: 1px solid #c9c9c9;
-                    }
+            mimeType = "text/html;charset=utf-8";
+        }
 
-                    tr:nth-child(even) {
-                        background: #f1f3f5;
-                    }
-                </style>
-            </head>
+        else if (settings.format === "txt") {
+            content = [
+                "GSU EMBAKASI ACADEMY",
+                "ACCOUNT RECORDS REGISTER",
+                `Generated: ${generatedAt}`,
+                `Total records: ${records.length}`,
+                "",
+                ...rows.flatMap((record, index) => [
+                    `RECORD ${index + 1}`,
+                    ...headers.map(header =>
+                        `${header}: ${record[header]}`
+                    ),
+                    ""
+                ])
+            ].join("\r\n");
 
-            <body>
-                <h2>GSU EMBAKASI ACADEMY</h2>
+            mimeType = "text/plain;charset=utf-8";
+            extension = "txt";
+        }
 
-                <div class="subtitle">
-                    ACCOUNT RECORDS REGISTER |
-                    Generated: ${escapeCell(new Date().toLocaleString())} |
-                    Total records: ${records.length}
-                </div>
+        else {
+            throw new Error(
+                "The selected file format is not configured."
+            );
+        }
 
-                <table>
-                    <thead>
-                        <tr>
-                            ${headers.map(header => `
-                                <th>${escapeCell(header)}</th>
-                            `).join("")}
-                        </tr>
-                    </thead>
+        if (!blob) {
+            blob = new Blob(
+                ["\uFEFF", content],
+                { type: mimeType }
+            );
+        }
 
-                    <tbody>
-                        ${tableRows}
-                    </tbody>
-                </table>
-            </body>
-            </html>
-        `;
+        // -------------------------------------------------
+        // SAVE TO DEVICE
+        // Use the native save picker where supported.
+        // Otherwise hand the file to the browser download
+        // manager and retain the object URL long enough
+        // for mobile browsers to process the download.
+        // -------------------------------------------------
 
-        const blob = new Blob(
-            ["\uFEFF", spreadsheet],
-            { type: "application/vnd.ms-excel;charset=utf-8;" }
-        );
+        const finalFilename = `${filename}.${extension}`;
+
+        try {
+            if (typeof window.showSaveFilePicker === "function") {
+                const fileHandle = await window.showSaveFilePicker({
+                    suggestedName: finalFilename,
+                    types: [{
+                        description: `${extension.toUpperCase()} file`,
+                        accept: {
+                            [mimeType.split(";")[0]]: [`.${extension}`]
+                        }
+                    }]
+                });
+
+                const writable = await fileHandle.createWritable();
+
+                await writable.write(blob);
+                await writable.close();
+
+                showNotice(
+                    `${finalFilename} has been saved to your selected device location.`,
+                    "success"
+                );
+
+                return;
+            }
+        } catch (error) {
+            if (error.name === "AbortError") {
+                return;
+            }
+
+            console.error("File save picker:", error);
+            showNotice(
+                "The save window could not complete. The browser download will be used instead.",
+                "warning"
+            );
+        }
 
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
 
         link.href = url;
-        link.download = "GSU-Account-Records.xls";
+        link.download = finalFilename;
+        link.style.display = "none";
 
         document.body.appendChild(link);
         link.click();
-        link.remove();
 
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setTimeout(() => {
+            link.remove();
+        }, 1000);
+
+        // Do not revoke immediately: mobile browsers may still
+        // be reading the Blob while the download is starting.
+        setTimeout(() => {
+            URL.revokeObjectURL(url);
+        }, 60000);
 
         showNotice(
-            "Account spreadsheet downloaded successfully.",
-            "success"
+            `${finalFilename} has been sent to your device's download manager. Check the Downloads folder for the saved file.`,
+            "success",
+            { duration: 6000 }
         );
     }
-
     function printAccountRecords() {
 
         const records = getFilteredAccountRecords();
