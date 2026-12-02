@@ -5703,6 +5703,31 @@ function renderUserManagementWorkspace(root) {
                 if (event.target === overlay) closeDialog();
             });
 
+            overlay.querySelector("[data-export-preview]")
+                .addEventListener("click", () => {
+                    controls.forEach(([id]) => {
+                        const modalControl = fields.querySelector(
+                            `[data-original-id="${id}"]`
+                        );
+
+                        if (!modalControl) return;
+
+                        const original = root.querySelector(`#${id}`);
+                        original.value = modalControl.value;
+
+                        original.dispatchEvent(
+                            new Event("change", { bubbles: true })
+                        );
+                    });
+
+                    if (action === "print") {
+                        typeSelect.value = "paper";
+                        updateExportFormats();
+                    }
+
+                    previewAccountRecords(action);
+                });
+
             overlay.querySelector("[data-export-confirm]")
                 .addEventListener("click", () => {
                     controls.forEach(([id]) => {
