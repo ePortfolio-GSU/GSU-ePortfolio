@@ -6370,17 +6370,22 @@ ${documentHTML}
         printPage.id = "gseaAccountRecordsPrintPage";
 
         printPage.innerHTML = `
-            <header class="gsea-print-header"
-                style="
-                    box-sizing:border-box;
-                    width:100%;
-                    padding-bottom:15px;
-                    margin-bottom:20px;
-                    border-bottom:3px solid #54212b;
-                ">
-                <h1>GSU EMBAKASI ACADEMY</h1>
+            <header class="gsea-print-header">
+                <img
+                    class="gsea-print-logo"
+                    src="${new URL("logo.png", window.location.href).href}"
+                    alt="GSU Embakasi Academy Logo"
+                >
 
-                <h2>ACCOUNT RECORDS REGISTER</h2>
+                <div class="gsea-print-identity">
+                    <h1>GSU EMBAKASI ACADEMY</h1>
+
+                    <div class="gsea-print-address">
+                        P.O BOX 19098 NAIROBI
+                    </div>
+
+                    <h2>ACCOUNT RECORDS REGISTER</h2>
+                </div>
 
                 <div class="gsea-print-meta">
                     <span>
@@ -6392,7 +6397,6 @@ ${documentHTML}
                     </span>
                 </div>
             </header>
-
             <table>
                 <thead>
                     <tr>
