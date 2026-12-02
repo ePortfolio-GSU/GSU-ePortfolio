@@ -4912,41 +4912,57 @@ function renderUserManagementWorkspace(root) {
                 commands = [];
                 y = pageHeight - margin;
 
-                addText(
+                const logoWidth = 64;
+                const logoHeight = 64;
+                const logoX = margin;
+                const logoY = y - logoHeight;
+
+                commands.push(
+                    `q ${logoWidth} 0 0 ${logoHeight} ` +
+                    `${logoX} ${logoY} cm /Im1 Do Q`
+                );
+
+                const centerX = pageWidth / 2;
+
+                addCenteredText(
                     "GSU EMBAKASI ACADEMY",
-                    margin,
-                    y - 15,
+                    centerX,
+                    y - 17,
                     16,
-                    true
+                    true,
+                    "0.33 0.13 0.17 rg"
                 );
 
-                y -= 28;
+                addCenteredText(
+                    "P.O BOX 19098 NAIROBI",
+                    centerX,
+                    y - 33,
+                    9
+                );
 
-                addText(
+                addCenteredText(
                     "ACCOUNT RECORDS REGISTER",
-                    margin,
-                    y - 10,
-                    10,
+                    centerX,
+                    y - 51,
+                    11,
                     true
                 );
-
-                y -= 22;
 
                 addText(
                     `Generated: ${generatedAt}`,
                     margin,
-                    y - 7,
+                    y - 78,
                     8
                 );
 
                 addText(
                     `Total records: ${records.length}`,
                     pageWidth - margin - 100,
-                    y - 7,
+                    y - 78,
                     8
                 );
 
-                y -= 23;
+                y -= 94;
 
                 commands.push(
                     "0.33 0.13 0.17 RG 2 w " +
