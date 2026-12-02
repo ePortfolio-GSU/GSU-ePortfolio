@@ -4927,9 +4927,16 @@ function renderUserManagementWorkspace(root) {
 
                 y -= 23;
 
+                commands.push(
+                    "0.33 0.13 0.17 RG 2 w " +
+                    `${margin} ${y} m ` +
+                    `${pageWidth - margin} ${y} l S`
+                );
+
+                y -= 20;
+
                 drawTableHeader();
             }
-
             function startContinuationPage() {
                 finishPage();
                 startPage();
