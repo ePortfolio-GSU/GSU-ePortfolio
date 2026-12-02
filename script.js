@@ -5136,6 +5136,112 @@ function renderUserManagementWorkspace(root) {
         }
 
         // -------------------------------------------------
+        // PDF PREVIEW — USES THE SAME PDF AS DOWNLOAD.
+        // -------------------------------------------------
+
+        if (previewAction) {
+            if (settings.format !== "pdf") {
+                showNotice(
+                    "Preview is currently available for PDF output only.",
+                    "warning"
+                );
+                return;
+            }
+
+            const previewUrl = URL.createObjectURL(blob);
+
+            const existingPreview = document.getElementById(
+                "aegisAccountRecordsPreview"
+            );
+
+            if (existingPreview) existingPreview.remove();
+
+            const previewOverlay = document.createElement("div");
+            previewOverlay.id = "aegisAccountRecordsPreview";
+
+            previewOverlay.style.cssText = `
+                position:fixed;
+                inset:0;
+                z-index:100001;
+                display:flex;
+                flex-direction:column;
+                background:#f1f3f5;
+            `;
+
+            previewOverlay.innerHTML = `
+                <div style="
+                    display:flex;
+                    justify-content:flex-end;
+                    align-items:center;
+                    gap:10px;
+                    padding:10px;
+                    background:#fff;
+                ">
+                    ${previewAction === "print" ? `
+                        <button type="button" data-pdf-print>
+                            Print Now
+                        </button>
+                    ` : ""}
+
+                    <button type="button" data-pdf-close>
+                        Close Preview
+                    </button>
+                </div>
+
+                <iframe
+                    title="Account Records PDF Preview"
+                    style="
+                        flex:1;
+                        width:100%;
+                        min-height:0;
+                        border:0;
+                        background:#fff;
+                    ">
+                </iframe>
+            `;
+
+            const frame = previewOverlay.querySelector("iframe");
+            frame.src = previewUrl;
+
+            const closePreview = () => {
+                previewOverlay.remove();
+                URL.revokeObjectURL(previewUrl);
+
+                document.removeEventListener(
+                    "keydown",
+                    handlePreviewEscape
+                );
+            };
+
+            const handlePreviewEscape = event => {
+                if (event.key === "Escape") {
+                    closePreview();
+                }
+            };
+
+            previewOverlay.querySelector("[data-pdf-close]")
+                .addEventListener("click", closePreview);
+
+            const printButton = previewOverlay.querySelector(
+                "[data-pdf-print]"
+            );
+
+            if (printButton) {
+                printButton.addEventListener("click", () => {
+                    frame.contentWindow.print();
+                });
+            }
+
+            document.addEventListener(
+                "keydown",
+                handlePreviewEscape
+            );
+
+            document.body.appendChild(previewOverlay);
+            return;
+        }
+
+        // -------------------------------------------------
         // SAVE TO DEVICE
         // Use the native save picker where supported.
         // Otherwise hand the file to the browser download
