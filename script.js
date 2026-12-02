@@ -5178,6 +5178,13 @@ ${rows.map(record => `
         }
 
         else if (settings.format === "html") {
+            const documentHTML = buildAccountRecordsDocumentHTML(
+                records,
+                settings,
+                generatedAt,
+                data
+            );
+
             content = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5186,30 +5193,20 @@ ${rows.map(record => `
 <title>GSEA Account Records</title>
 <style>
     body {
-        font-family: Arial, sans-serif;
-        color: #292929;
+        margin: 0;
         padding: 24px;
+        background: #f1f3f5;
+        color: #292929;
+        font-family: Arial, sans-serif;
     }
-    h1, h2 { color: #54212b; }
-    .subtitle { color: #666; margin-bottom: 20px; }
-    table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-    th {
-        background: #54212b;
-        color: #fff;
-        text-align: left;
-    }
-    th, td {
-        border: 1px solid #c9c9c9;
-        padding: 8px;
-        overflow-wrap: anywhere;
-    }
-    tbody tr:nth-child(even) { background: #f1f3f5; }
     @media print {
+        body {
+            padding: 0;
+            background: #fff;
+        }
         @page {
             size: ${settings.size} ${settings.orientation};
+            margin: 0;
         }
         thead { display: table-header-group; }
         tr { break-inside: avoid; }
@@ -5217,20 +5214,9 @@ ${rows.map(record => `
 </style>
 </head>
 <body>
-<h1>GSU EMBAKASI ACADEMY</h1>
-<h2>ACCOUNT RECORDS REGISTER</h2>
-<p class="subtitle">
-    Generated: ${escape(generatedAt)} |
-    Total records: ${records.length}
-</p>
-<table>
-<thead>
-<tr>${headers.map(header =>
-    `<th>${escape(header)}</th>`
-).join("")}</tr>
-</thead>
-<tbody>${data.tableRows}</tbody>
-</table>
+<div style="text-align:center;">
+${documentHTML}
+</div>
 </body>
 </html>`;
 
