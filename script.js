@@ -5087,9 +5087,22 @@ function renderUserManagementWorkspace(root) {
         }
 
         else {
-            throw new Error(
-                "The selected file format is not configured."
-            );
+            content = [
+                "GSU EMBAKASI ACADEMY",
+                "ACCOUNT RECORDS REGISTER",
+                `Generated: ${generatedAt}`,
+                "",
+                ...rows.flatMap((record, index) => [
+                    `RECORD ${index + 1}`,
+                    ...headers.map(header =>
+                        `${header}: ${record[header]}`
+                    ),
+                    ""
+                ])
+            ].join("\r\n");
+
+            mimeType = "text/plain;charset=utf-8";
+            extension = "txt";
         }
 
         if (!blob) {
