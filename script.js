@@ -5921,6 +5921,10 @@ function renderUserManagementWorkspace(root) {
                 '[data-original-id="aegisExportOrientation"]'
             );
 
+            const modalScale = fields.querySelector(
+                '[data-original-id="aegisExportScale"]'
+            );
+
             function refreshModalFormats() {
                 if (!modalType || !modalFormat) return;
 
@@ -5938,12 +5942,18 @@ function renderUserManagementWorkspace(root) {
                 }
 
                 const isPaper = modalType.value === "paper";
+                const isPdf = isPaper && modalFormat.value === "pdf";
 
                 modalSize.disabled = !isPaper;
                 modalOrientation.disabled = !isPaper;
 
                 modalSize.style.opacity = isPaper ? "1" : ".55";
                 modalOrientation.style.opacity = isPaper ? "1" : ".55";
+
+                if (modalScale) {
+                    modalScale.disabled = !isPdf;
+                    modalScale.style.opacity = isPdf ? "1" : ".55";
+                }
             }
 
             if (modalType) {
