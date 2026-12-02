@@ -4977,15 +4977,12 @@ function renderUserManagementWorkspace(root) {
         }
 
         else if (settings.format === "xml") {
-            const xmlTag = value =>
-                String(value).replace(/[^a-zA-Z0-9]/g, "");
-
             content = `<?xml version="1.0" encoding="UTF-8"?>
 <accountRecords generated="${escape(generatedAt)}">
     ${rows.map(record => `
         <record>
-            ${headers.map(header => `
-                <${xmlTag(header)}>${escape(record[header])}</${xmlTag(header)}>
+            ${headers.map((header, index) => `
+                <field${index + 1} name="${escape(header)}">${escape(record[header])}</field${index + 1}>
             `).join("")}
         </record>
     `).join("")}
