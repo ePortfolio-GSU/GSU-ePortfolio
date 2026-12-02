@@ -6463,15 +6463,37 @@ ${documentHTML}
                 }
 
                 #gseaAccountRecordsPrintPage .gsea-print-header {
+                    display: grid;
+                    grid-template-columns: 64px 1fr;
+                    align-items: center;
+                    column-gap: 14px;
                     padding-bottom: 15px;
                     margin-bottom: 20px;
                     border-bottom: 3px solid #54212b;
+                }
+
+                #gseaAccountRecordsPrintPage .gsea-print-logo {
+                    display: block;
+                    width: 64px;
+                    height: 64px;
+                    object-fit: contain;
+                }
+
+                #gseaAccountRecordsPrintPage .gsea-print-identity {
+                    min-width: 0;
+                    text-align: center;
                 }
 
                 #gseaAccountRecordsPrintPage h1 {
                     margin: 0;
                     color: #54212b;
                     font-size: 22px;
+                }
+
+                #gseaAccountRecordsPrintPage .gsea-print-address {
+                    margin-top: 4px;
+                    color: #555;
+                    font-size: 11px;
                 }
 
                 #gseaAccountRecordsPrintPage h2 {
@@ -6481,6 +6503,7 @@ ${documentHTML}
                 }
 
                 #gseaAccountRecordsPrintPage .gsea-print-meta {
+                    grid-column: 1 / -1;
                     display: flex;
                     justify-content: space-between;
                     flex-wrap: wrap;
