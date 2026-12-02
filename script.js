@@ -7049,11 +7049,11 @@ ${documentHTML}
             const roleCounts = roles.roleCounts || {};
 
             const roleTitles = {
-                ICT_ADMIN: "System Admin Role",
-                SCHOOL_ADMIN: "School Admin Role",
-                TEACHER: "Staff Role",
-                LEARNER: "Learners Role",
-                PARENT: "Guardian Role"
+                ICT_ADMIN: "System Admin",
+                SCHOOL_ADMIN: "School Admin",
+                TEACHER: "Staff",
+                LEARNER: "Learners",
+                PARENT: "Parent/Guardian"
             };
 
             Object.entries(roleCounts).forEach(([role, count]) => {
