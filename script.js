@@ -4739,11 +4739,11 @@ function renderUserManagementWorkspace(root) {
 
                 // Institutional watermark.
                 currentPage.push(
-                    "q 0.94 g BT /F2 23 Tf " +
-                    "0.72 0.72 -0.72 0.72 " +
+                    "q 0.94 g " +
+                    `0.72 0.72 -0.72 0.72 ` +
                     `${(pageWidth * 0.25).toFixed(2)} ` +
                     `${(pageHeight * 0.43).toFixed(2)} cm ` +
-                    "(GSU EMBAKASI ACADEMY) Tj ET Q"
+                    "BT /F2 23 Tf (GSU EMBAKASI ACADEMY) Tj ET Q"
                 );
 
                 addText("GSU EMBAKASI ACADEMY", margin, 17, true);
