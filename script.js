@@ -6173,238 +6173,223 @@ ${rows.map(record => `
 
         const generatedAt = new Date().toLocaleString();
 
-        const printWindow = window.open("", "_blank");
-
-        if (!printWindow) {
-            showNotice(
-                "The print page was blocked by your browser. Allow pop-ups for this portal and try again.",
-                "warning"
-            );
-            return;
-        }
-
         const pageSize = settings.size || "A4";
         const orientation = settings.orientation || "landscape";
 
-        const printDocument = `
-            <!DOCTYPE html>
-            <html lang="en">
-            <head>
-                <meta charset="UTF-8">
+        const existingPrintPage =
+            document.querySelector("#gseaAccountRecordsPrintPage");
 
-                <meta name="viewport"
-                    content="width=device-width, initial-scale=1">
+        if (existingPrintPage) {
+            existingPrintPage.remove();
+        }
 
-                <title>GSU Account Records - Print</title>
+        const existingPrintStyle =
+            document.querySelector("#gseaAccountRecordsPrintStyle");
 
-                <style>
-                    * {
-                        box-sizing: border-box;
-                    }
+        if (existingPrintStyle) {
+            existingPrintStyle.remove();
+        }
 
-                    html,
-                    body {
-                        width: 100%;
-                        min-height: 100%;
-                        background: #fff;
-                    }
+        const printPage = document.createElement("div");
 
-                    body {
-                        margin: 0;
-                        padding: 25px;
-                        color: #292929;
-                        font-family: Arial, sans-serif;
-                    }
+        printPage.id = "gseaAccountRecordsPrintPage";
 
-                    .print-header {
-                        padding-bottom: 15px;
-                        margin-bottom: 20px;
-                        border-bottom: 3px solid #54212b;
-                    }
+        printPage.innerHTML = `
+            <header class="gsea-print-header">
+                <h1>GSU EMBAKASI ACADEMY</h1>
 
-                    h1 {
-                        margin: 0;
-                        color: #54212b;
-                        font-size: 22px;
-                    }
+                <h2>ACCOUNT RECORDS REGISTER</h2>
 
-                    h2 {
-                        margin: 9px 0 0;
-                        color: #333;
-                        font-size: 16px;
-                    }
+                <div class="gsea-print-meta">
+                    <span>
+                        Generated: ${escape(generatedAt)}
+                    </span>
 
-                    .print-meta {
-                        display: flex;
-                        justify-content: space-between;
-                        flex-wrap: wrap;
-                        gap: 8px;
-                        margin-top: 12px;
-                        color: #666;
-                        font-size: 11px;
-                    }
+                    <span>
+                        Total records: ${records.length}
+                    </span>
+                </div>
+            </header>
 
-                    table {
-                        width: 100%;
-                        border-collapse: collapse;
-                        table-layout: auto;
-                        font-size: 10px;
-                    }
+            <table>
+                <thead>
+                    <tr>
+                        ${headers.map(header => `
+                            <th>${escape(header)}</th>
+                        `).join("")}
+                    </tr>
+                </thead>
 
-                    thead {
-                        display: table-header-group;
-                    }
+                <tbody>
+                    ${tableRows}
+                </tbody>
+            </table>
 
-                    th {
-                        padding: 9px 7px;
-                        border: 1px solid #54212b;
-                        background: #54212b !important;
-                        color: #fff !important;
-                        text-align: left;
-                        vertical-align: middle;
-                        -webkit-print-color-adjust: exact;
-                        print-color-adjust: exact;
-                    }
-
-                    td {
-                        padding: 8px 7px;
-                        border: 1px solid #c9c9c9;
-                        text-align: left;
-                        vertical-align: top;
-                        overflow-wrap: anywhere;
-                    }
-
-                    tbody tr:nth-child(even) {
-                        background: #f1f3f5 !important;
-                        -webkit-print-color-adjust: exact;
-                        print-color-adjust: exact;
-                    }
-
-                    tr {
-                        break-inside: avoid;
-                        page-break-inside: avoid;
-                    }
-
-                    .print-footer {
-                        margin-top: 25px;
-                        padding-top: 10px;
-                        border-top: 1px solid #ccc;
-                        color: #777;
-                        font-size: 10px;
-                    }
-
-                    @page {
-                        size: ${pageSize} ${orientation};
-                        margin: 12mm;
-                    }
-
-                    @media print {
-                        body {
-                            padding: 0;
-                        }
-                    }
-                </style>
-            </head>
-
-            <body>
-
-                <header class="print-header">
-                    <h1>GSU EMBAKASI ACADEMY</h1>
-
-                    <h2>ACCOUNT RECORDS REGISTER</h2>
-
-                    <div class="print-meta">
-                        <span>
-                            Generated: ${escape(generatedAt)}
-                        </span>
-
-                        <span>
-                            Total records: ${records.length}
-                        </span>
-                    </div>
-                </header>
-
-                <table>
-                    <thead>
-                        <tr>
-                            ${headers.map(header => `
-                                <th>${escape(header)}</th>
-                            `).join("")}
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        ${tableRows}
-                    </tbody>
-                </table>
-
-                <footer class="print-footer">
-                    GSEA | GSU EMBAKASI ACADEMY
-                </footer>
-
-            </body>
-            </html>
+            <footer class="gsea-print-footer">
+                GSEA | GSU EMBAKASI ACADEMY
+            </footer>
         `;
 
-        try {
-            printWindow.document.open();
-            printWindow.document.write(printDocument);
-            printWindow.document.close();
+        const printStyle = document.createElement("style");
 
-            const startPrinting = async () => {
-                if (printWindow.closed) return;
+        printStyle.id = "gseaAccountRecordsPrintStyle";
 
-                try {
-                    if (printWindow.document.fonts &&
-                        printWindow.document.fonts.ready) {
-                        await printWindow.document.fonts.ready;
-                    }
-
-                    if (printWindow.closed) return;
-
-                    printWindow.requestAnimationFrame(() => {
-                        printWindow.requestAnimationFrame(() => {
-                            setTimeout(() => {
-                                if (printWindow.closed) return;
-
-                                try {
-                                    printWindow.focus();
-                                    printWindow.print();
-                                } catch (error) {
-                                    console.error(
-                                        "Chrome print interface:",
-                                        error
-                                    );
-
-                                    showNotice(
-                                        "Chrome could not open the printer interface. Please try Print again.",
-                                        "error"
-                                    );
-                                }
-                            }, 500);
-                        });
-                    });
-
-                } catch (error) {
-                    console.error(
-                        "Account records print preparation:",
-                        error
-                    );
-
-                    showNotice(
-                        "The print document could not finish rendering.",
-                        "error"
-                    );
+        printStyle.textContent = `
+            @media screen {
+                #gseaAccountRecordsPrintPage {
+                    display: none !important;
                 }
-            };
+            }
 
-            startPrinting();
+            @media print {
+                @page {
+                    size: ${pageSize} ${orientation};
+                    margin: 12mm;
+                }
+
+                html,
+                body {
+                    background: #fff !important;
+                    min-height: 100% !important;
+                }
+
+                body * {
+                    visibility: hidden !important;
+                }
+
+                #gseaAccountRecordsPrintPage,
+                #gseaAccountRecordsPrintPage * {
+                    visibility: visible !important;
+                }
+
+                #gseaAccountRecordsPrintPage {
+                    display: block !important;
+                    position: absolute !important;
+                    top: 0 !important;
+                    left: 0 !important;
+                    width: 100% !important;
+                    margin: 0 !important;
+                    padding: 0 !important;
+                    background: #fff !important;
+                    color: #292929 !important;
+                    font-family: Arial, sans-serif !important;
+                    z-index: 2147483647 !important;
+                }
+
+                #gseaAccountRecordsPrintPage .gsea-print-header {
+                    padding-bottom: 15px;
+                    margin-bottom: 20px;
+                    border-bottom: 3px solid #54212b;
+                }
+
+                #gseaAccountRecordsPrintPage h1 {
+                    margin: 0;
+                    color: #54212b;
+                    font-size: 22px;
+                }
+
+                #gseaAccountRecordsPrintPage h2 {
+                    margin: 9px 0 0;
+                    color: #333;
+                    font-size: 16px;
+                }
+
+                #gseaAccountRecordsPrintPage .gsea-print-meta {
+                    display: flex;
+                    justify-content: space-between;
+                    flex-wrap: wrap;
+                    gap: 8px;
+                    margin-top: 12px;
+                    color: #666;
+                    font-size: 11px;
+                }
+
+                #gseaAccountRecordsPrintPage table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    table-layout: auto;
+                    font-size: 10px;
+                }
+
+                #gseaAccountRecordsPrintPage thead {
+                    display: table-header-group;
+                }
+
+                #gseaAccountRecordsPrintPage th {
+                    padding: 9px 7px;
+                    border: 1px solid #54212b;
+                    background: #54212b !important;
+                    color: #fff !important;
+                    text-align: left;
+                    vertical-align: middle;
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                }
+
+                #gseaAccountRecordsPrintPage td {
+                    padding: 8px 7px;
+                    border: 1px solid #c9c9c9;
+                    color: #292929 !important;
+                    text-align: left;
+                    vertical-align: top;
+                    overflow-wrap: anywhere;
+                }
+
+                #gseaAccountRecordsPrintPage tbody tr:nth-child(even) {
+                    background: #f1f3f5 !important;
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                }
+
+                #gseaAccountRecordsPrintPage tr {
+                    break-inside: avoid;
+                    page-break-inside: avoid;
+                }
+
+                #gseaAccountRecordsPrintPage .gsea-print-footer {
+                    margin-top: 25px;
+                    padding-top: 10px;
+                    border-top: 1px solid #ccc;
+                    color: #777;
+                    font-size: 10px;
+                }
+            }
+        `;
+
+        let cleanedUp = false;
+
+        function cleanupPrintPage() {
+            if (cleanedUp) return;
+
+            cleanedUp = true;
+
+            window.removeEventListener(
+                "afterprint",
+                cleanupPrintPage
+            );
+
+            printPage.remove();
+            printStyle.remove();
+        }
+
+        try {
+            document.head.appendChild(printStyle);
+            document.body.appendChild(printPage);
+
+            window.addEventListener(
+                "afterprint",
+                cleanupPrintPage,
+                { once: true }
+            );
+
+            window.focus();
+            window.print();
 
         } catch (error) {
-            printWindow.close();
+            cleanupPrintPage();
 
             showNotice(
-                "Unable to prepare the account records print page.",
+                "Unable to open the account records printer interface.",
                 "error"
             );
 
