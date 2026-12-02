@@ -6211,7 +6211,14 @@ ${documentHTML}
         printPage.id = "gseaAccountRecordsPrintPage";
 
         printPage.innerHTML = `
-            <header class="gsea-print-header">
+            <header class="gsea-print-header"
+                style="
+                    box-sizing:border-box;
+                    width:100%;
+                    padding-bottom:15px;
+                    margin-bottom:20px;
+                    border-bottom:3px solid #54212b;
+                ">
                 <h1>GSU EMBAKASI ACADEMY</h1>
 
                 <h2>ACCOUNT RECORDS REGISTER</h2>
