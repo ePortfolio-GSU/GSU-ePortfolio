@@ -5446,16 +5446,31 @@ function renderUserManagementWorkspace(root) {
         };
 
         function updateExportFormats() {
-            const options = formatOptions[typeSelect.value];
+            const selectedType = typeSelect.value;
+            const options = formatOptions[selectedType] || formatOptions.paper;
+
+            const previousFormat = formatSelect.value;
 
             formatSelect.innerHTML = options.map(option =>
                 `<option value="${option[0]}">${option[1]}</option>`
             ).join("");
 
-            const isPaper = typeSelect.value === "paper";
+            if (options.some(option => option[0] === previousFormat)) {
+                formatSelect.value = previousFormat;
+            }
+
+            const isPaper = selectedType === "paper";
+            const isPdf = isPaper && formatSelect.value === "pdf";
 
             sizeSelect.disabled = !isPaper;
             orientationSelect.disabled = !isPaper;
+
+            const scaleSelect = root.querySelector("#aegisExportScale");
+
+            if (scaleSelect) {
+                scaleSelect.disabled = !isPdf;
+                scaleSelect.style.opacity = isPdf ? "1" : "0.55";
+            }
         }
 
         typeSelect.addEventListener("change", updateExportFormats);
