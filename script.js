@@ -6539,7 +6539,7 @@ ${documentHTML}
                     padding: 8px 7px;
                     border: 1px solid #c9c9c9;
                     color: #292929 !important;
-                    text-align: center;
+                    text-align: left;
                     vertical-align: middle;
                     overflow-wrap: anywhere;
                 }
