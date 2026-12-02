@@ -4776,6 +4776,27 @@ function renderUserManagementWorkspace(root) {
                 );
             }
 
+            function addCenteredText(
+                value,
+                centerX,
+                baseline,
+                size,
+                bold = false,
+                textColor = "0 g"
+            ) {
+                const text = pdfText(value);
+                const estimatedWidth = text.length * size * 0.52;
+
+                addText(
+                    text,
+                    centerX - estimatedWidth / 2,
+                    baseline,
+                    size,
+                    bold,
+                    textColor
+                );
+            }
+
             function wrapText(value, maxWidth) {
                 const words = pdfText(value)
                     .trim()
