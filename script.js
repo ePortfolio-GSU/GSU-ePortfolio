@@ -6140,24 +6140,48 @@ function renderUserManagementWorkspace(root) {
         const records = getFilteredAccountRecords();
 
         if (!records.length) {
-            showNotice("There are no account records to print.", "warning");
+            showNotice(
+                "There are no account records to print.",
+                "warning"
+            );
             return;
         }
 
         const typeSelect = root.querySelector("#aegisExportType");
         const formatSelect = root.querySelector("#aegisExportFileFormat");
+        const sizeSelect = root.querySelector("#aegisExportSize");
+        const orientationSelect = root.querySelector("#aegisExportOrientation");
 
-        if (!typeSelect || !formatSelect) {
-            showNotice("Print settings are unavailable. Please reopen the export panel.", "error");
+        if (
+            !typeSelect ||
+            !formatSelect ||
+            !sizeSelect ||
+            !orientationSelect
+        ) {
+            showNotice(
+                "Print settings are unavailable. Please reopen the export panel.",
+                "error"
+            );
             return;
         }
 
         typeSelect.value = "paper";
+
         typeSelect.dispatchEvent(
             new Event("change", { bubbles: true })
         );
 
         formatSelect.value = "pdf";
+
+        const scaleSelect = root.querySelector("#aegisExportScale");
+
+        if (scaleSelect) {
+            scaleSelect.disabled = false;
+
+            if (!scaleSelect.value) {
+                scaleSelect.value = "fit-page";
+            }
+        }
 
         downloadAccountRecords("print");
     }
