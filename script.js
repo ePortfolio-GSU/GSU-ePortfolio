@@ -4791,8 +4791,8 @@ function renderUserManagementWorkspace(root) {
             startPage();
 
             const maxCharacters = Math.max(
-                35,
-                Math.floor(usableWidth / 4.8)
+                28,
+                Math.floor(usableWidth / 5.2)
             );
 
             rows.forEach((record, index) => {
