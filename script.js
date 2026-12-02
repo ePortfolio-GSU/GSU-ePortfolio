@@ -5290,165 +5290,244 @@ function renderUserManagementWorkspace(root) {
             const { headers, tableRows, escape } =
                 buildAccountExportTable(records);
 
-            const previewWindow = window.open("", "_blank");
+            const existingPreview = document.getElementById(
+                "aegisAccountRecordsPreview"
+            );
 
-            if (!previewWindow) {
-                showNotice(
-                    "Preview window was blocked. Allow pop-ups and try again.",
-                    "warning"
+            if (existingPreview) existingPreview.remove();
+
+            const previewOverlay = document.createElement("div");
+            previewOverlay.id = "aegisAccountRecordsPreview";
+
+            previewOverlay.style.cssText = `
+                position:fixed;
+                inset:0;
+                z-index:100001;
+                overflow-y:auto;
+                padding:20px;
+                background:#f1f3f5;
+                font-family:Arial,sans-serif;
+                color:#292929;
+            `;
+
+            previewOverlay.innerHTML = `
+                <style>
+                    #aegisAccountRecordsPreview * {
+                        box-sizing:border-box;
+                    }
+
+                    #aegisAccountRecordsPreview .preview-toolbar {
+                        position:sticky;
+                        top:0;
+                        z-index:2;
+                        display:flex;
+                        justify-content:space-between;
+                        align-items:center;
+                        flex-wrap:wrap;
+                        gap:12px;
+                        max-width:1200px;
+                        margin:0 auto 18px;
+                        padding:12px;
+                        background:#fff;
+                        border-radius:9px;
+                        box-shadow:0 2px 10px rgba(0,0,0,.08);
+                    }
+
+                    #aegisAccountRecordsPreview .preview-actions {
+                        display:flex;
+                        align-items:center;
+                        flex-wrap:wrap;
+                        gap:8px;
+                    }
+
+                    #aegisAccountRecordsPreview button {
+                        display:flex;
+                        align-items:center;
+                        justify-content:center;
+                        gap:7px;
+                        padding:10px 14px;
+                        border:1px solid #54212b;
+                        border-radius:7px;
+                        background:#54212b;
+                        color:#fff;
+                        font-weight:700;
+                        cursor:pointer;
+                    }
+
+                    #aegisAccountRecordsPreview .close-preview {
+                        background:#fff;
+                        color:#54212b;
+                    }
+
+                    #aegisAccountRecordsPreview .report {
+                        max-width:1200px;
+                        margin:0 auto;
+                        padding:28px;
+                        background:#fff;
+                        box-shadow:0 4px 18px rgba(0,0,0,.12);
+                        overflow-x:auto;
+                    }
+
+                    #aegisAccountRecordsPreview h2 {
+                        color:#54212b;
+                        margin:0 0 5px;
+                    }
+
+                    #aegisAccountRecordsPreview .subtitle {
+                        color:#666;
+                        font-size:10px;
+                        margin-bottom:16px;
+                    }
+
+                    #aegisAccountRecordsPreview table {
+                        width:100%;
+                        border-collapse:collapse;
+                        font-size:9px;
+                    }
+
+                    #aegisAccountRecordsPreview th {
+                        padding:8px 6px;
+                        border:1px solid #54212b;
+                        background:#54212b;
+                        color:#fff;
+                        text-align:left;
+                    }
+
+                    #aegisAccountRecordsPreview td {
+                        padding:7px 6px;
+                        border:1px solid #c9c9c9;
+                        overflow-wrap:anywhere;
+                    }
+
+                    #aegisAccountRecordsPreview tbody tr:nth-child(even) {
+                        background:#f1f3f5;
+                    }
+
+                    @media print {
+                        @page {
+                            size:${settings.size} ${settings.orientation};
+                            margin:12mm;
+                        }
+
+                        body > *:not(#aegisAccountRecordsPreview) {
+                            display:none !important;
+                        }
+
+                        #aegisAccountRecordsPreview {
+                            position:static !important;
+                            inset:auto !important;
+                            overflow:visible !important;
+                            padding:0 !important;
+                            background:#fff !important;
+                        }
+
+                        #aegisAccountRecordsPreview .preview-toolbar {
+                            display:none !important;
+                        }
+
+                        #aegisAccountRecordsPreview .report {
+                            max-width:none;
+                            margin:0;
+                            padding:0;
+                            box-shadow:none;
+                            overflow:visible;
+                        }
+
+                        #aegisAccountRecordsPreview th {
+                            print-color-adjust:exact;
+                            -webkit-print-color-adjust:exact;
+                        }
+
+                        #aegisAccountRecordsPreview tbody tr:nth-child(even) {
+                            print-color-adjust:exact;
+                            -webkit-print-color-adjust:exact;
+                        }
+                    }
+                </style>
+
+                <div class="preview-toolbar">
+                    <strong>ACCOUNT RECORDS PREVIEW</strong>
+
+                    <div class="preview-actions">
+                        ${action === "print" ? `
+                            <button type="button" data-preview-print>
+                                Print Now
+                            </button>
+                        ` : ""}
+
+                        <button type="button"
+                            class="close-preview"
+                            data-preview-close>
+                            <svg viewBox="0 0 24 24"
+                                width="17"
+                                height="17"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true">
+                                <path d="M18 6 6 18"/>
+                                <path d="m6 6 12 12"/>
+                            </svg>
+                            Close Preview
+                        </button>
+                    </div>
+                </div>
+
+                <div class="report">
+                    <h2>GSU EMBAKASI ACADEMY</h2>
+
+                    <div class="subtitle">
+                        ACCOUNT RECORDS REGISTER |
+                        Generated: ${escape(new Date().toLocaleString())} |
+                        Total records: ${records.length}
+                    </div>
+
+                    <table>
+                        <thead>
+                            <tr>
+                                ${headers.map(header =>
+                                    `<th>${escape(header)}</th>`
+                                ).join("")}
+                            </tr>
+                        </thead>
+                        <tbody>${tableRows}</tbody>
+                    </table>
+                </div>
+            `;
+
+            const closePreview = () => {
+                previewOverlay.remove();
+                document.removeEventListener(
+                    "keydown",
+                    handlePreviewEscape
                 );
-                return;
+            };
+
+            const handlePreviewEscape = event => {
+                if (event.key === "Escape") closePreview();
+            };
+
+            previewOverlay.querySelector("[data-preview-close]")
+                .addEventListener("click", closePreview);
+
+            const printButton = previewOverlay.querySelector(
+                "[data-preview-print]"
+            );
+
+            if (printButton) {
+                printButton.addEventListener("click", () => {
+                    window.print();
+                });
             }
 
-            previewWindow.document.write(`
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <meta charset="UTF-8">
-                    <meta name="viewport" content="width=device-width, initial-scale=1">
-                    <title>GSU Account Records Preview</title>
+            document.addEventListener(
+                "keydown",
+                handlePreviewEscape
+            );
 
-                    <style>
-                        @page {
-                            size: ${settings.size} ${settings.orientation};
-                            margin: 12mm;
-                        }
-
-                        * { box-sizing: border-box; }
-
-                        body {
-                            font-family: Arial, sans-serif;
-                            color: #292929;
-                            margin: 0;
-                            padding: 24px;
-                            background: #f1f3f5;
-                        }
-
-                        .preview-toolbar {
-                            display: flex;
-                            justify-content: space-between;
-                            align-items: center;
-                            gap: 12px;
-                            margin-bottom: 18px;
-                        }
-
-                        .preview-toolbar button {
-                            padding: 11px 18px;
-                            border: 0;
-                            border-radius: 7px;
-                            background: #54212b;
-                            color: white;
-                            font-weight: 700;
-                            cursor: pointer;
-                        }
-
-                        .report {
-                            position: relative;
-                            max-width: 1200px;
-                            margin: auto;
-                            padding: 28px;
-                            background: white;
-                            box-shadow: 0 4px 18px rgba(0,0,0,.12);
-                            overflow-x: auto;
-                        }
-
-                        h2 {
-                            color: #54212b;
-                            margin: 0 0 5px;
-                        }
-
-                        .subtitle {
-                            color: #666;
-                            font-size: 10px;
-                            margin-bottom: 16px;
-                        }
-
-                        table {
-                            width: 100%;
-                            border-collapse: collapse;
-                            font-size: 9px;
-                        }
-
-                        th {
-                            background: #54212b;
-                            color: white;
-                            padding: 8px 6px;
-                            border: 1px solid #54212b;
-                            text-align: left;
-                        }
-
-                        td {
-                            padding: 7px 6px;
-                            border: 1px solid #c9c9c9;
-                            overflow-wrap: anywhere;
-                        }
-
-                        tbody tr:nth-child(even) {
-                            background: #f1f3f5;
-                        }
-
-                        @media print {
-                            body {
-                                padding: 0;
-                                background: white;
-                            }
-
-                            .preview-toolbar {
-                                display: none;
-                            }
-
-                            .report {
-                                max-width: none;
-                                padding: 0;
-                                box-shadow: none;
-                            }
-
-                            th {
-                                print-color-adjust: exact;
-                                -webkit-print-color-adjust: exact;
-                            }
-
-                            tbody tr:nth-child(even) {
-                                print-color-adjust: exact;
-                                -webkit-print-color-adjust: exact;
-                            }
-                        }
-                    </style>
-                </head>
-
-                <body>
-                    <div class="preview-toolbar">
-                        <strong>ACCOUNT RECORDS PREVIEW</strong>
-                        ${action === "print"
-                            ? '<button type="button" onclick="window.print()">Print Now</button>'
-                            : '<button type="button" onclick="window.close()">Close Preview</button>'}
-                    </div>
-
-                    <div class="report">
-                        <h2>GSU EMBAKASI ACADEMY</h2>
-
-                        <div class="subtitle">
-                            ACCOUNT RECORDS REGISTER |
-                            Generated: ${escape(new Date().toLocaleString())} |
-                            Total records: ${records.length}
-                        </div>
-
-                        <table>
-                            <thead>
-                                <tr>
-                                    ${headers.map(header =>
-                                        `<th>${escape(header)}</th>`
-                                    ).join("")}
-                                </tr>
-                            </thead>
-                            <tbody>${tableRows}</tbody>
-                        </table>
-                    </div>
-                </body>
-                </html>
-            `);
-
-            previewWindow.document.close();
+            document.body.appendChild(previewOverlay);
         }
 
         function openExportDialog(action) {
