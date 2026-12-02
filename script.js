@@ -6019,7 +6019,8 @@ function renderUserManagementWorkspace(root) {
             type: root.querySelector("#aegisExportType").value,
             format: root.querySelector("#aegisExportFileFormat").value,
             size: root.querySelector("#aegisExportSize").value,
-            orientation: root.querySelector("#aegisExportOrientation").value
+            orientation: root.querySelector("#aegisExportOrientation").value,
+            scale: root.querySelector("#aegisExportScale")?.value || "fit-page"
         };
     }
 
