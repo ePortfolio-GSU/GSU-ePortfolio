@@ -4894,10 +4894,31 @@ function renderUserManagementWorkspace(root) {
                     `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> ` +
                     `/Contents ${streamObject} 0 R >>`;
 
+                const scaleValue = settings.scale;
+
+                const scale = (
+                    scaleValue === "fit-page" ||
+                    scaleValue === "fit-width"
+                )
+                    ? 1
+                    : Math.max(
+                        0.5,
+                        Math.min(1, Number(scaleValue) / 100 || 1)
+                    );
+
+                const offsetX = (pageWidth * (1 - scale)) / 2;
+                const offsetY = (pageHeight * (1 - scale)) / 2;
+
+                const scaledPageCommands = [
+                    "q",
+                    `${scale} 0 0 ${scale} ${offsetX.toFixed(2)} ${offsetY.toFixed(2)} cm`,
+                    pageCommands,
+                    "Q"
+                ].join("\n");
+
                 objects[streamObject] =
-                    `<< /Length ${pageCommands.length} >>\n` +
-                    `stream\n${pageCommands}\nendstream`;
-            });
+                    `<< /Length ${scaledPageCommands.length} >>\n` +
+                    `stream\n${scaledPageCommands}\nendstream`;
 
             objects[2] =
                 `<< /Type /Pages /Kids [${pageObjectNumbers.join(" ")}] ` +
