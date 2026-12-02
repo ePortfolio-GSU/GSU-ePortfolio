@@ -5022,9 +5022,9 @@ function renderUserManagementWorkspace(root) {
                     );
 
                     cellLines[index].forEach((line, lineIndex) => {
-                        addCenteredText(
+                        addText(
                             line,
-                            x + columnWidth / 2,
+                            x + padding,
                             rowTop - padding - fontSize -
                                 lineIndex * lineHeight,
                             fontSize
