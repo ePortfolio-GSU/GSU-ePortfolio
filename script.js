@@ -6529,7 +6529,7 @@ ${documentHTML}
                     border: 1px solid #54212b;
                     background: #54212b !important;
                     color: #fff !important;
-                    text-align: left;
+                    text-align: center;
                     vertical-align: middle;
                     -webkit-print-color-adjust: exact;
                     print-color-adjust: exact;
@@ -6539,8 +6539,8 @@ ${documentHTML}
                     padding: 8px 7px;
                     border: 1px solid #c9c9c9;
                     color: #292929 !important;
-                    text-align: left;
-                    vertical-align: top;
+                    text-align: center;
+                    vertical-align: middle;
                     overflow-wrap: anywhere;
                 }
 
