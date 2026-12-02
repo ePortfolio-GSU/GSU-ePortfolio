@@ -5860,6 +5860,7 @@ function renderUserManagementWorkspace(root) {
                 ["aegisExportType", "Document type"],
                 ["aegisExportSize", "Page size"],
                 ["aegisExportOrientation", "Orientation"],
+                ["aegisExportScale", "PDF scaling"],
                 ["aegisExportFileFormat", "File format"]
             ];
 
