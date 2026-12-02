@@ -4639,11 +4639,10 @@ function renderUserManagementWorkspace(root) {
         const { rows, headers, escape } = data;
 
         const generatedAt = new Date().toLocaleString();
-        const filename = "GSU-Embakasi-Academy-Account-Records";
+        const filename = "GSEA_Account_Records";
         let content = "";
         let mimeType = "text/plain;charset=utf-8";
         let extension = settings.format;
-
         // -------------------------------------------------
         // PDF GENERATOR — creates a genuine PDF file.
         // Page dimensions follow the selected paper settings.
