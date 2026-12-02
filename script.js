@@ -4823,7 +4823,7 @@ function renderUserManagementWorkspace(root) {
                 let continuation = false;
 
                 while (lineIndex < recordLines.length) {
-                    if (y - lineHeight < margin + 10) {
+                    if (y - lineHeight < margin + 16) {
                         finishPage();
                         startPage();
                         continuation = true;
