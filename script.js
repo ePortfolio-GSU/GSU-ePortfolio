@@ -5922,17 +5922,7 @@ ${documentHTML}
 
             const overlay = document.createElement("div");
             overlay.id = "aegisExportDialog";
-
-            overlay.style.cssText = `
-                position:fixed;
-                inset:0;
-                z-index:99999;
-                display:flex;
-                align-items:center;
-                justify-content:center;
-                padding:18px;
-                background:rgba(20,20,25,.68);
-            `;
+            overlay.className = "aegis-export-dialog-overlay";
 
             const isPrint = action === "print";
 
