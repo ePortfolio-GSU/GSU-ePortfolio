@@ -4771,6 +4771,20 @@ function renderUserManagementWorkspace(root) {
             }
 
             function finishPage() {
+                const pageNumber = commands.length + 1;
+
+                currentPage.push(
+                    "BT /F1 8 Tf " +
+                    `${(pageWidth - margin - 45).toFixed(2)} 18 Td ` +
+                    `(Page ${pageNumber}) Tj ET`
+                );
+
+                currentPage.push(
+                    "0.75 G 0.5 w " +
+                    `${margin} 30 m ` +
+                    `${pageWidth - margin} 30 l S`
+                );
+
                 commands.push(currentPage.join("\n"));
             }
 
