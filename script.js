@@ -5316,175 +5316,21 @@ function renderUserManagementWorkspace(root) {
         // -------------------------------------------------
 
         if (previewAction) {
-            if (settings.format !== "pdf") {
-                showNotice(
-                    "PDF preview and printing require PDF format.",
-                    "warning"
-                );
-                return;
-            }
-
-            const existingPreview = document.getElementById(
-                "aegisAccountRecordsPreview"
-            );
-
-            if (existingPreview) {
-                const previousUrl = existingPreview.dataset.pdfUrl;
-
-                existingPreview.remove();
-
-                if (previousUrl) {
-                    URL.revokeObjectURL(previousUrl);
-                }
-            }
-
             const previewUrl = URL.createObjectURL(blob);
 
-            const previewOverlay = document.createElement("div");
-            previewOverlay.id = "aegisAccountRecordsPreview";
-            previewOverlay.dataset.pdfUrl = previewUrl;
+            // Open the actual generated file, not an HTML recreation.
+            // The blank tab is opened before any asynchronous operation.
+            const previewWindow = window.open("about:blank", "_blank");
 
-            previewOverlay.style.cssText = `
-                position:fixed;
-                inset:0;
-                z-index:100001;
-                display:flex;
-                flex-direction:column;
-                background:#f1f3f5;
-            `;
-
-            previewOverlay.innerHTML = `
-                <div style="
-                    display:flex;
-                    justify-content:space-between;
-                    align-items:center;
-                    flex-wrap:wrap;
-                    gap:10px;
-                    padding:10px 14px;
-                    background:#fff;
-                    border-bottom:1px solid #d8dce1;
-                ">
-                    <strong style="
-                        color:#54212b;
-                        font-family:Arial,sans-serif;
-                        font-size:13px;
-                    ">
-                        GSU ACCOUNT RECORDS — PDF PREVIEW
-                    </strong>
-
-                    <div style="
-                        display:flex;
-                        align-items:center;
-                        gap:8px;
-                    ">
-                        ${previewAction === "print" ? `
-                            <button type="button"
-                                data-pdf-print
-                                style="
-                                    padding:9px 14px;
-                                    border:0;
-                                    border-radius:6px;
-                                    background:#54212b;
-                                    color:#fff;
-                                    font-weight:700;
-                                    cursor:pointer;
-                                ">
-                                Print Now
-                            </button>
-                        ` : ""}
-
-                        <button type="button"
-                            data-pdf-close
-                            style="
-                                padding:9px 14px;
-                                border:1px solid #54212b;
-                                border-radius:6px;
-                                background:#fff;
-                                color:#54212b;
-                                font-weight:700;
-                                cursor:pointer;
-                            ">
-                            Close Preview
-                        </button>
-                    </div>
-                </div>
-
-                <iframe
-                    title="GSU Account Records PDF Preview"
-                    style="
-                        flex:1;
-                        width:100%;
-                        min-height:0;
-                        border:0;
-                        background:#fff;
-                    ">
-                </iframe>
-            `;
-
-            const frame = previewOverlay.querySelector("iframe");
-
-            let previewClosed = false;
-
-            const handlePreviewEscape = event => {
-                if (event.key === "Escape") {
-                    closePreview();
-                }
-            };
-
-            function closePreview() {
-                if (previewClosed) return;
-
-                previewClosed = true;
-
-                previewOverlay.remove();
-
-                URL.revokeObjectURL(previewUrl);
-
-                document.removeEventListener(
-                    "keydown",
-                    handlePreviewEscape
-                );
+            if (previewWindow && !previewWindow.closed) {
+                previewWindow.location.replace(previewUrl);
+            } else {
+                // Mobile-browser fallback when pop-ups are blocked.
+                window.location.assign(previewUrl);
             }
 
-            previewOverlay.querySelector("[data-pdf-close]")
-                .addEventListener("click", closePreview);
-
-            const printButton = previewOverlay.querySelector(
-                "[data-pdf-print]"
-            );
-
-            if (printButton) {
-                printButton.addEventListener("click", () => {
-                    try {
-                        if (!frame.contentWindow) {
-                            throw new Error(
-                                "The PDF preview is not ready."
-                            );
-                        }
-
-                        frame.contentWindow.focus();
-                        frame.contentWindow.print();
-
-                    } catch (error) {
-                        showNotice(
-                            "The PDF viewer could not start printing. Use the PDF viewer's own print or share controls.",
-                            "warning"
-                        );
-                    }
-                });
-            }
-
-            document.addEventListener(
-                "keydown",
-                handlePreviewEscape
-            );
-
-            document.body.appendChild(previewOverlay);
-
-            // Set the source after attaching the iframe so its
-            // browser PDF viewer can initialise correctly.
-            frame.src = previewUrl;
-
+            // Keep the Blob URL alive while the native viewer loads it.
+            // The browser will also release it when the page session ends.
             return;
         }
 
