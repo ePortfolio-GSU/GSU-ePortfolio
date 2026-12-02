@@ -5530,6 +5530,8 @@ function renderUserManagementWorkspace(root) {
                     <div style="
                         display:flex;
                         justify-content:flex-end;
+                        align-items:center;
+                        flex-wrap:wrap;
                         gap:10px;
                         margin-top:22px;
                     ">
@@ -5544,6 +5546,35 @@ function renderUserManagementWorkspace(root) {
                                 font-weight:700;
                                 cursor:pointer;
                             ">Cancel</button>
+
+                        <button type="button"
+                            data-export-preview
+                            style="
+                                display:flex;
+                                align-items:center;
+                                gap:7px;
+                                padding:11px 16px;
+                                border:1px solid #54212b;
+                                border-radius:7px;
+                                background:#fff;
+                                color:#54212b;
+                                font-weight:700;
+                                cursor:pointer;
+                            ">
+                            <svg viewBox="0 0 24 24"
+                                width="17"
+                                height="17"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true">
+                                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            Preview
+                        </button>
 
                         <button type="button"
                             data-export-confirm
