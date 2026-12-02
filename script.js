@@ -5958,8 +5958,13 @@ function renderUserManagementWorkspace(root) {
 
             if (modalType) {
                 modalType.addEventListener("change", refreshModalFormats);
-                refreshModalFormats();
             }
+
+            if (modalFormat) {
+                modalFormat.addEventListener("change", refreshModalFormats);
+            }
+
+            refreshModalFormats();
 
             function closeDialog() {
                 overlay.remove();
