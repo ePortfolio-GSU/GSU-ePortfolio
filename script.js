@@ -4664,7 +4664,15 @@ function renderUserManagementWorkspace(root) {
 
             const margin = 34;
             const usableWidth = pageWidth - margin * 2;
-            const lineHeight = 12;
+            const isFitPage = settings.scale === "fit-page";
+
+            // Fit-to-page uses a denser layout.
+            // Fit-to-width retains normal readable text and wraps
+            // content to the selected paper width.
+            const bodyFontSize = isFitPage ? 7.4 : 8;
+            const headingFontSize = isFitPage ? 8 : 9;
+            const lineHeight = isFitPage ? 10 : 12;
+            const bottomLimit = margin + 46;
 
             const pdfText = value => {
                 let text = String(value ?? "");
@@ -4679,6 +4687,7 @@ function renderUserManagementWorkspace(root) {
                     .replace(/[‘’]/g, "'")
                     .replace(/[“”]/g, '"')
                     .replace(/…/g, "...")
+                    .replace(/\u00A0/g, " ")
                     .replace(/[^\x20-\x7E]/g, "?");
             };
 
@@ -4688,48 +4697,112 @@ function renderUserManagementWorkspace(root) {
                     .replace(/\(/g, "\\(")
                     .replace(/\)/g, "\\)");
 
-            const wrapText = (value, maxCharacters) => {
-                const words = pdfText(value).split(/\s+/);
+            // Measure text before placing it in the PDF.
+            // Canvas Arial metrics closely approximate PDF Helvetica.
+            const measurementCanvas = document.createElement("canvas");
+            const measurementContext =
+                measurementCanvas.getContext("2d");
+
+            function measureTextWidth(value, fontSize, bold = false) {
+                const text = pdfText(value);
+
+                if (!measurementContext) {
+                    return text.length * fontSize * 0.52;
+                }
+
+                const canvasFontSize = fontSize * (96 / 72);
+
+                measurementContext.font =
+                    `${bold ? "bold " : ""}${canvasFontSize}px Arial`;
+
+                return measurementContext.measureText(text).width *
+                    (72 / 96);
+            }
+
+            // Wrap using measured width rather than character count.
+            function wrapText(value, maxWidth, fontSize, bold = false) {
+                const words = pdfText(value)
+                    .trim()
+                    .split(/\s+/)
+                    .filter(Boolean);
+
+                if (!words.length) {
+                    return [""];
+                }
+
                 const lines = [];
                 let line = "";
 
-                words.forEach(word => {
-                    while (word.length > maxCharacters) {
-                        if (line) {
-                            lines.push(line);
-                            line = "";
+                words.forEach(originalWord => {
+                    let word = originalWord;
+
+                    if (line) {
+                        const candidate = `${line} ${word}`;
+
+                        if (
+                            measureTextWidth(candidate, fontSize, bold) <=
+                            maxWidth * 0.97
+                        ) {
+                            line = candidate;
+                            return;
                         }
 
-                        lines.push(word.slice(0, maxCharacters));
-                        word = word.slice(maxCharacters);
-                    }
-
-                    const candidate = line
-                        ? line + " " + word
-                        : word;
-
-                    if (candidate.length > maxCharacters && line) {
                         lines.push(line);
-                        line = word;
-                    } else {
-                        line = candidate;
+                        line = "";
                     }
+
+                    // Break unusually long usernames or values safely.
+                    while (
+                        measureTextWidth(word, fontSize, bold) >
+                        maxWidth * 0.97
+                    ) {
+                        let low = 1;
+                        let high = word.length;
+                        let best = 1;
+
+                        while (low <= high) {
+                            const middle = Math.floor((low + high) / 2);
+                            const candidate = word.slice(0, middle);
+
+                            if (
+                                measureTextWidth(candidate, fontSize, bold) <=
+                                maxWidth * 0.97
+                            ) {
+                                best = middle;
+                                low = middle + 1;
+                            } else {
+                                high = middle - 1;
+                            }
+                        }
+
+                        lines.push(word.slice(0, best));
+                        word = word.slice(best);
+                    }
+
+                    line = word;
                 });
 
-                if (line) lines.push(line);
+                if (line) {
+                    lines.push(line);
+                }
 
                 return lines.length ? lines : [""];
-            };
+            }
 
-            const commands = [];
+            const pages = [];
+
             let currentPage = [];
-            let y = pageHeight - margin;
+            let y = 0;
+            let pageContentStart = 0;
+            let pageContentBottom = 0;
 
             function addText(text, x, fontSize = 9, bold = false) {
+                const cleanText = pdfText(text);
+
                 currentPage.push(
                     `BT /${bold ? "F2" : "F1"} ${fontSize} Tf ` +
                     `${x.toFixed(2)} ${y.toFixed(2)} Td ` +
-                    `(${pdfEscape(text)}) Tj ET`
+                    `(${pdfEscape(cleanText)}) Tj ET`
                 );
             }
 
@@ -4737,19 +4810,30 @@ function renderUserManagementWorkspace(root) {
                 currentPage = [];
                 y = pageHeight - margin;
 
-                // Institutional watermark.
                 currentPage.push(
                     "q 0.94 g " +
-                    `0.72 0.72 -0.72 0.72 ` +
+                    "0.72 0.72 -0.72 0.72 " +
                     `${(pageWidth * 0.25).toFixed(2)} ` +
                     `${(pageHeight * 0.43).toFixed(2)} cm ` +
                     "BT /F2 23 Tf (GSU EMBAKASI ACADEMY) Tj ET Q"
                 );
 
-                addText("GSU EMBAKASI ACADEMY", margin, 17, true);
+                addText(
+                    "GSU EMBAKASI ACADEMY",
+                    margin,
+                    17,
+                    true
+                );
+
                 y -= 21;
 
-                addText("ACCOUNT RECORDS REGISTER", margin, 11, true);
+                addText(
+                    "ACCOUNT RECORDS REGISTER",
+                    margin,
+                    11,
+                    true
+                );
+
                 y -= 15;
 
                 addText(
@@ -4766,12 +4850,21 @@ function renderUserManagementWorkspace(root) {
                     `${usableWidth} 17 re f`
                 );
 
-                addText("ACCOUNT RECORD DETAILS", margin + 7, 9, true);
+                addText(
+                    "ACCOUNT RECORD DETAILS",
+                    margin + 7,
+                    9,
+                    true
+                );
+
                 y -= 24;
+
+                pageContentStart = y;
+                pageContentBottom = y;
             }
 
             function finishPage() {
-                const pageNumber = commands.length + 1;
+                const pageNumber = pages.length + 1;
 
                 currentPage.push(
                     "BT /F1 8 Tf " +
@@ -4785,91 +4878,123 @@ function renderUserManagementWorkspace(root) {
                     `${pageWidth - margin} 30 l S`
                 );
 
-                commands.push(currentPage.join("\n"));
+                pages.push({
+                    commands: currentPage.join("\n"),
+                    contentHeight: Math.max(
+                        1,
+                        pageContentStart - pageContentBottom
+                    )
+                });
+            }
+
+            function beginContinuationPage() {
+                finishPage();
+                startPage();
             }
 
             startPage();
 
-            const maxCharacters = Math.max(
-                28,
-                Math.floor(usableWidth / 5.2)
-            );
-
-            rows.forEach((record, index) => {
+            rows.forEach((record, recordIndex) => {
                 const recordLines = [];
 
                 headers.forEach(header => {
                     const label = `${header}: `;
-                    const available = Math.max(
-                        15,
-                        maxCharacters - label.length
+                    const labelWidth = measureTextWidth(
+                        label,
+                        bodyFontSize,
+                        true
+                    );
+
+                    const valueWidth = Math.max(
+                        30,
+                        usableWidth - labelWidth - 10
                     );
 
                     const valueLines = wrapText(
                         record[header],
-                        available
+                        valueWidth,
+                        bodyFontSize
                     );
 
                     valueLines.forEach((line, lineIndex) => {
-                        recordLines.push(
-                            lineIndex === 0
-                                ? label + line
-                                : "    " + line
-                        );
+                        const text = lineIndex === 0
+                            ? label + line
+                            : "    " + line;
+
+                        recordLines.push({
+                            text,
+                            fontSize: bodyFontSize,
+                            bold: false
+                        });
                     });
                 });
+
+                if (!recordLines.length) {
+                    recordLines.push({
+                        text: "No record details available.",
+                        fontSize: bodyFontSize,
+                        bold: false
+                    });
+                }
 
                 let lineIndex = 0;
                 let continuation = false;
 
                 while (lineIndex < recordLines.length) {
-                    if (y - lineHeight < margin + 16) {
-                        finishPage();
-                        startPage();
+                    // A record heading and at least one detail line
+                    // must fit together on the current page.
+                    if (y - (lineHeight * 2) < bottomLimit) {
+                        beginContinuationPage();
                         continuation = true;
                     }
 
                     addText(
                         continuation
-                            ? `RECORD ${index + 1} (CONTINUED)`
-                            : `RECORD ${index + 1}`,
+                            ? `RECORD ${recordIndex + 1} (CONTINUED)`
+                            : `RECORD ${recordIndex + 1}`,
                         margin,
-                        9,
+                        headingFontSize,
                         true
                     );
 
                     y -= lineHeight;
+                    pageContentBottom = y;
 
                     continuation = false;
 
                     while (
                         lineIndex < recordLines.length &&
-                        y - lineHeight >= margin + 16
+                        y - lineHeight >= bottomLimit
                     ) {
+                        const item = recordLines[lineIndex];
+
                         addText(
-                            recordLines[lineIndex],
+                            item.text,
                             margin + 5,
-                            8
+                            item.fontSize,
+                            item.bold
                         );
 
                         y -= lineHeight;
+                        pageContentBottom = y;
                         lineIndex++;
                     }
 
                     if (lineIndex < recordLines.length) {
-                        finishPage();
-                        startPage();
+                        beginContinuationPage();
                         continuation = true;
                     }
                 }
 
-                if (y - 5 >= margin + 10) {
+                if (y - 5 >= bottomLimit) {
                     y -= 5;
+                    pageContentBottom = y;
                 }
             });
 
             finishPage();
 
+            // PDF object construction.
             const objects = [];
 
             objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
@@ -4884,20 +5009,22 @@ function renderUserManagementWorkspace(root) {
 
             const scaleValue = settings.scale;
 
-            const scale = (
-                scaleValue === "fit-page" ||
-                scaleValue === "fit-width"
-            )
-                ? 1
-                : Math.max(
-                    0.5,
-                    Math.min(
-                        1,
-                        Number(scaleValue) / 100 || 1
-                    )
-                );
+            const percentageScale = Math.max(
+                0.5,
+                Math.min(
+                    1,
+                    Number(scaleValue) / 100 || 1
+                )
+            );
 
-            commands.forEach((pageCommands, index) => {
+            const scale = [
+                "fit-page",
+                "fit-width"
+            ].includes(scaleValue)
+                ? 1
+                : percentageScale;
+
+            pages.forEach((page, index) => {
                 const pageObject = 5 + index * 2;
                 const streamObject = pageObject + 1;
 
@@ -4915,22 +5042,24 @@ function renderUserManagementWorkspace(root) {
                 const offsetY =
                     (pageHeight * (1 - scale)) / 2;
 
-                const scaledPageCommands = [
+                const scaledCommands = [
                     "q",
-                    `${scale} 0 0 ${scale} ${offsetX.toFixed(2)} ${offsetY.toFixed(2)} cm`,
-                    pageCommands,
+                    `${scale} 0 0 ${scale} ` +
+                    `${offsetX.toFixed(2)} ${offsetY.toFixed(2)} cm`,
+                    page.commands,
                     "Q"
                 ].join("\n");
 
                 objects[streamObject] =
-                    `<< /Length ${scaledPageCommands.length} >>\n` +
-                    `stream\n${scaledPageCommands}\nendstream`;
+                    `<< /Length ${scaledCommands.length} >>\n` +
+                    `stream\n${scaledCommands}\nendstream`;
             });
 
             objects[2] =
                 `<< /Type /Pages /Kids [${pageObjectNumbers.join(" ")}] ` +
                 `/Count ${pageObjectNumbers.length} >>`;
 
+            // Build the PDF cross-reference table.
             let pdf = "%PDF-1.4\n";
             const offsets = [0];
 
@@ -4963,7 +5092,6 @@ function renderUserManagementWorkspace(root) {
                 { type: "application/pdf" }
             );
         }
-
         // -------------------------------------------------
         // FILE FORMAT GENERATION
         // -------------------------------------------------
