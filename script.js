@@ -5927,29 +5927,41 @@ function renderUserManagementWorkspace(root) {
             );
 
             function refreshModalFormats() {
-                if (!modalType || !modalFormat) return;
+                const selectedType = modalType
+                    ? modalType.value
+                    : (isPrint ? "paper" : typeSelect.value);
 
-                const previousFormat = modalFormat.value;
+                const selectedFormat = modalFormat
+                    ? modalFormat.value
+                    : (isPrint ? "pdf" : formatSelect.value);
 
-                modalFormat.innerHTML = formatOptions[modalType.value]
-                    .map(option =>
-                        `<option value="${option[0]}">${option[1]}</option>`
-                    ).join("");
+                if (modalType && modalFormat) {
+                    const previousFormat = modalFormat.value;
 
-                if ([...modalFormat.options].some(option =>
-                    option.value === previousFormat
-                )) {
-                    modalFormat.value = previousFormat;
+                    modalFormat.innerHTML = formatOptions[selectedType]
+                        .map(option =>
+                            `<option value="${option[0]}">${option[1]}</option>`
+                        ).join("");
+
+                    if ([...modalFormat.options].some(option =>
+                        option.value === previousFormat
+                    )) {
+                        modalFormat.value = previousFormat;
+                    }
                 }
 
-                const isPaper = modalType.value === "paper";
-                const isPdf = isPaper && modalFormat.value === "pdf";
+                const isPaper = selectedType === "paper";
+                const isPdf = isPaper && selectedFormat === "pdf";
 
-                modalSize.disabled = !isPaper;
-                modalOrientation.disabled = !isPaper;
+                if (modalSize) {
+                    modalSize.disabled = !isPaper;
+                    modalSize.style.opacity = isPaper ? "1" : ".55";
+                }
 
-                modalSize.style.opacity = isPaper ? "1" : ".55";
-                modalOrientation.style.opacity = isPaper ? "1" : ".55";
+                if (modalOrientation) {
+                    modalOrientation.disabled = !isPaper;
+                    modalOrientation.style.opacity = isPaper ? "1" : ".55";
+                }
 
                 if (modalScale) {
                     modalScale.disabled = !isPdf;
