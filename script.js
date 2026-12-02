@@ -4844,7 +4844,7 @@ function renderUserManagementWorkspace(root) {
 
                     while (
                         lineIndex < recordLines.length &&
-                        y - lineHeight >= margin + 10
+                        y - lineHeight >= margin + 16
                     ) {
                         addText(
                             recordLines[lineIndex],
