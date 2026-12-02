@@ -5139,10 +5139,6 @@ function renderUserManagementWorkspace(root) {
             }
 
             console.error("File save picker:", error);
-            showNotice(
-                "The save window could not complete. The browser download will be used instead.",
-                "warning"
-            );
         }
 
         const url = URL.createObjectURL(blob);
