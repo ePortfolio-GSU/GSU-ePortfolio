@@ -5371,6 +5371,19 @@ function renderUserManagementWorkspace(root) {
                 </label>
 
                 <label>
+                    PDF SCALING
+                    <select id="aegisExportScale">
+                        <option value="fit-page" selected>Fit to Page</option>
+                        <option value="fit-width">Fit to Width</option>
+                        <option value="100">Actual Size (100%)</option>
+                        <option value="90">90%</option>
+                        <option value="80">80%</option>
+                        <option value="70">70%</option>
+                        <option value="60">60%</option>
+                    </select>
+                </label>
+
+                <label>
                     FILE FORMAT
                     <select id="aegisExportFileFormat"></select>
                 </label>
