@@ -5022,9 +5022,9 @@ function renderUserManagementWorkspace(root) {
                     );
 
                     cellLines[index].forEach((line, lineIndex) => {
-                        addText(
+                        addCenteredText(
                             line,
-                            x + padding,
+                            x + columnWidth / 2,
                             rowTop - padding - fontSize -
                                 lineIndex * lineHeight,
                             fontSize
@@ -5049,6 +5049,20 @@ function renderUserManagementWorkspace(root) {
                 "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>";
 
             const pageReferences = [];
+            const imageObject = 5 + pages.length * 2;
+
+            objects[imageObject] =
+                `<< /Type /XObject /Subtype /Image ` +
+                `/Width ${logoAsset.width} ` +
+                `/Height ${logoAsset.height} ` +
+                `/ColorSpace /DeviceRGB /BitsPerComponent 8 ` +
+                `/Filter /DCTDecode /Length ${logoAsset.bytes.length} >>\n` +
+                `stream\n` +
+                Array.from(
+                    logoAsset.bytes,
+                    byte => String.fromCharCode(byte)
+                ).join("") +
+                `\nendstream`;
 
             pages.forEach((page, index) => {
                 const pageObject = 5 + index * 2;
@@ -5059,7 +5073,10 @@ function renderUserManagementWorkspace(root) {
                 objects[pageObject] =
                     `<< /Type /Page /Parent 2 0 R ` +
                     `/MediaBox [0 0 ${pageWidth} ${pageHeight}] ` +
-                    `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> ` +
+                    `/Resources << ` +
+                    `/Font << /F1 3 0 R /F2 4 0 R >> ` +
+                    `/XObject << /Im1 ${imageObject} 0 R >> ` +
+                    `>> ` +
                     `/Contents ${streamObject} 0 R >>`;
 
                 objects[streamObject] =
@@ -5098,8 +5115,14 @@ function renderUserManagementWorkspace(root) {
                 `trailer\n<< /Size ${objects.length} /Root 1 0 R >>\n` +
                 `startxref\n${xrefOffset}\n%%EOF`;
 
+            const pdfBytes = new Uint8Array(pdf.length);
+
+            for (let index = 0; index < pdf.length; index++) {
+                pdfBytes[index] = pdf.charCodeAt(index) & 0xff;
+            }
+
             return new Blob(
-                [pdf],
+                [pdfBytes],
                 { type: "application/pdf" }
             );
         }
