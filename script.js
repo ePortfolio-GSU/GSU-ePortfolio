@@ -4891,7 +4891,10 @@ function renderUserManagementWorkspace(root) {
                 ? 1
                 : Math.max(
                     0.5,
-                    Math.min(1, Number(scaleValue) / 100 || 1)
+                    Math.min(
+                        1,
+                        Number(scaleValue) / 100 || 1
+                    )
                 );
 
             commands.forEach((pageCommands, index) => {
@@ -4906,8 +4909,11 @@ function renderUserManagementWorkspace(root) {
                     `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> ` +
                     `/Contents ${streamObject} 0 R >>`;
 
-                const offsetX = (pageWidth * (1 - scale)) / 2;
-                const offsetY = (pageHeight * (1 - scale)) / 2;
+                const offsetX =
+                    (pageWidth * (1 - scale)) / 2;
+
+                const offsetY =
+                    (pageHeight * (1 - scale)) / 2;
 
                 const scaledPageCommands = [
                     "q",
