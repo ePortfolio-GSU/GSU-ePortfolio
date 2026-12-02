@@ -6153,23 +6153,29 @@ function renderUserManagementWorkspace(root) {
                     ? modalType.value
                     : (isPrint ? "paper" : typeSelect.value);
 
-                const selectedFormat = modalFormat
+                let selectedFormat = modalFormat
                     ? modalFormat.value
                     : (isPrint ? "pdf" : formatSelect.value);
 
                 if (modalType && modalFormat) {
                     const previousFormat = modalFormat.value;
 
-                    modalFormat.innerHTML = formatOptions[selectedType]
+                    const availableFormats =
+                        formatOptions[selectedType] || formatOptions.paper;
+
+                    modalFormat.innerHTML = availableFormats
                         .map(option =>
                             `<option value="${option[0]}">${option[1]}</option>`
                         ).join("");
 
-                    if ([...modalFormat.options].some(option =>
-                        option.value === previousFormat
+                    if (availableFormats.some(option =>
+                        option[0] === previousFormat
                     )) {
                         modalFormat.value = previousFormat;
                     }
+
+                    // Read the actual selected option after rebuilding.
+                    selectedFormat = modalFormat.value;
                 }
 
                 const isPaper = selectedType === "paper";
@@ -6190,7 +6196,6 @@ function renderUserManagementWorkspace(root) {
                     modalScale.style.opacity = isPdf ? "1" : ".55";
                 }
             }
-
             if (modalType) {
                 modalType.addEventListener("change", refreshModalFormats);
             }
