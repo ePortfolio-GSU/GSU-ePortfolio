@@ -5499,6 +5499,7 @@ ${documentHTML}
 
         function buildAccountRecordsDocumentHTML(records, settings, generatedAt, data) {
             const { headers, tableRows, escape } = data;
+            const logoUrl = new URL("logo.png", window.location.href).href;
 
             const pageDimensions = {
                 A3: [1123, 1587],
@@ -5531,32 +5532,62 @@ ${documentHTML}
                     box-shadow:0 3px 16px rgba(0,0,0,.16);
                 ">
                     <div style="
+                        display:flex;
+                        align-items:center;
+                        gap:14px;
+                        width:100%;
+                        min-width:0;
+                        box-sizing:border-box;
                         padding-bottom:15px;
                         border-bottom:3px solid #54212b;
                     ">
-                        <h2 style="
-                            margin:0;
-                            color:#54212b;
-                            font-size:20px;
-                        ">GSU EMBAKASI ACADEMY</h2>
-
-                        <h3 style="
-                            margin:9px 0 0;
-                            color:#333;
-                            font-size:15px;
-                        ">ACCOUNT RECORDS REGISTER</h3>
+                        <img
+                            src="${logoUrl}"
+                            alt="GSU Embakasi Academy Logo"
+                            style="
+                                display:block;
+                                flex:0 0 64px;
+                                width:64px;
+                                height:64px;
+                                object-fit:contain;
+                            "
+                        >
 
                         <div style="
-                            display:flex;
-                            justify-content:space-between;
-                            flex-wrap:wrap;
-                            gap:8px;
-                            margin-top:12px;
-                            color:#666;
-                            font-size:11px;
+                            flex:1;
+                            min-width:0;
                         ">
-                            <span>Generated: ${escape(generatedAt)}</span>
-                            <span>Total records: ${records.length}</span>
+                            <h2 style="
+                                margin:0;
+                                color:#54212b;
+                                font-size:20px;
+                            ">GSU EMBAKASI ACADEMY</h2>
+
+                            <div style="
+                                margin-top:4px;
+                                color:#54212b;
+                                font-size:12px;
+                                font-weight:700;
+                            ">P.O BOX 19098 NAIROBI</div>
+
+                            <h3 style="
+                                margin:7px 0 0;
+                                color:#333;
+                                font-size:15px;
+                            ">ACCOUNT RECORDS REGISTER</h3>
+
+                            <div style="
+                                display:flex;
+                                justify-content:space-between;
+                                flex-wrap:wrap;
+                                gap:8px;
+                                margin-top:9px;
+                                color:#666;
+                                font-size:11px;
+                            ">
+                                <span>Generated: ${escape(generatedAt)}</span>
+                                <span>Total records: ${records.length}</span>
+                            </div>
                         </div>
                     </div>
 
