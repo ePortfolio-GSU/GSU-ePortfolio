@@ -4629,12 +4629,17 @@ function renderUserManagementWorkspace(root) {
             return;
         }
 
+        // Open synchronously from the user's tap for mobile compatibility.
+        const previewWindow = previewAction
+            ? window.open("about:blank", "_blank")
+            : null;
+
         const settings = getSelectedExportSettings();
         const data = buildAccountExportTable(records);
         const { rows, headers, escape } = data;
 
         const generatedAt = new Date().toLocaleString();
-        const filename = "GSU-Account-Records";
+        const filename = "GSU-Embakasi-Academy-Account-Records";
         let content = "";
         let mimeType = "text/plain;charset=utf-8";
         let extension = settings.format;
