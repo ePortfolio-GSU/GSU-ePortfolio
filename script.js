@@ -4805,31 +4805,53 @@ function renderUserManagementWorkspace(root) {
                     });
                 });
 
-                recordLines.push("");
+                let lineIndex = 0;
+                let continuation = false;
 
-                const requiredHeight =
-                    recordLines.length * lineHeight + 5;
+                while (lineIndex < recordLines.length) {
+                    if (y - lineHeight < margin + 10) {
+                        finishPage();
+                        startPage();
+                        continuation = true;
+                    }
 
-                if (y - requiredHeight < margin + 10) {
-                    finishPage();
-                    startPage();
+                    addText(
+                        continuation
+                            ? `RECORD ${index + 1} (CONTINUED)`
+                            : `RECORD ${index + 1}`,
+                        margin,
+                        9,
+                        true
+                    );
+
+                    y -= lineHeight;
+
+                    continuation = false;
+
+                    while (
+                        lineIndex < recordLines.length &&
+                        y - lineHeight >= margin + 10
+                    ) {
+                        addText(
+                            recordLines[lineIndex],
+                            margin + 5,
+                            8
+                        );
+
+                        y -= lineHeight;
+                        lineIndex++;
+                    }
+
+                    if (lineIndex < recordLines.length) {
+                        finishPage();
+                        startPage();
+                        continuation = true;
+                    }
                 }
 
-                addText(
-                    `RECORD ${index + 1}`,
-                    margin,
-                    9,
-                    true
-                );
-
-                y -= lineHeight;
-
-                recordLines.forEach(line => {
-                    addText(line, margin + 5, 8);
-                    y -= lineHeight;
-                });
-
-                y -= 5;
+                if (y - 5 >= margin + 10) {
+                    y -= 5;
+                }
             });
 
             finishPage();
