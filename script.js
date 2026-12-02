@@ -5278,6 +5278,179 @@ function renderUserManagementWorkspace(root) {
         typeSelect.addEventListener("change", updateExportFormats);
         updateExportFormats();
 
+        function previewAccountRecords(action) {
+            const records = getFilteredAccountRecords();
+
+            if (!records.length) {
+                showNotice("There are no account records to preview.", "warning");
+                return;
+            }
+
+            const settings = getSelectedExportSettings();
+            const { headers, tableRows, escape } =
+                buildAccountExportTable(records);
+
+            const previewWindow = window.open("", "_blank");
+
+            if (!previewWindow) {
+                showNotice(
+                    "Preview window was blocked. Allow pop-ups and try again.",
+                    "warning"
+                );
+                return;
+            }
+
+            previewWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1">
+                    <title>GSU Account Records Preview</title>
+
+                    <style>
+                        @page {
+                            size: ${settings.size} ${settings.orientation};
+                            margin: 12mm;
+                        }
+
+                        * { box-sizing: border-box; }
+
+                        body {
+                            font-family: Arial, sans-serif;
+                            color: #292929;
+                            margin: 0;
+                            padding: 24px;
+                            background: #f1f3f5;
+                        }
+
+                        .preview-toolbar {
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            gap: 12px;
+                            margin-bottom: 18px;
+                        }
+
+                        .preview-toolbar button {
+                            padding: 11px 18px;
+                            border: 0;
+                            border-radius: 7px;
+                            background: #54212b;
+                            color: white;
+                            font-weight: 700;
+                            cursor: pointer;
+                        }
+
+                        .report {
+                            position: relative;
+                            max-width: 1200px;
+                            margin: auto;
+                            padding: 28px;
+                            background: white;
+                            box-shadow: 0 4px 18px rgba(0,0,0,.12);
+                            overflow-x: auto;
+                        }
+
+                        h2 {
+                            color: #54212b;
+                            margin: 0 0 5px;
+                        }
+
+                        .subtitle {
+                            color: #666;
+                            font-size: 10px;
+                            margin-bottom: 16px;
+                        }
+
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            font-size: 9px;
+                        }
+
+                        th {
+                            background: #54212b;
+                            color: white;
+                            padding: 8px 6px;
+                            border: 1px solid #54212b;
+                            text-align: left;
+                        }
+
+                        td {
+                            padding: 7px 6px;
+                            border: 1px solid #c9c9c9;
+                            overflow-wrap: anywhere;
+                        }
+
+                        tbody tr:nth-child(even) {
+                            background: #f1f3f5;
+                        }
+
+                        @media print {
+                            body {
+                                padding: 0;
+                                background: white;
+                            }
+
+                            .preview-toolbar {
+                                display: none;
+                            }
+
+                            .report {
+                                max-width: none;
+                                padding: 0;
+                                box-shadow: none;
+                            }
+
+                            th {
+                                print-color-adjust: exact;
+                                -webkit-print-color-adjust: exact;
+                            }
+
+                            tbody tr:nth-child(even) {
+                                print-color-adjust: exact;
+                                -webkit-print-color-adjust: exact;
+                            }
+                        }
+                    </style>
+                </head>
+
+                <body>
+                    <div class="preview-toolbar">
+                        <strong>ACCOUNT RECORDS PREVIEW</strong>
+                        ${action === "print"
+                            ? '<button type="button" onclick="window.print()">Print Now</button>'
+                            : '<button type="button" onclick="window.close()">Close Preview</button>'}
+                    </div>
+
+                    <div class="report">
+                        <h2>GSU EMBAKASI ACADEMY</h2>
+
+                        <div class="subtitle">
+                            ACCOUNT RECORDS REGISTER |
+                            Generated: ${escape(new Date().toLocaleString())} |
+                            Total records: ${records.length}
+                        </div>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    ${headers.map(header =>
+                                        `<th>${escape(header)}</th>`
+                                    ).join("")}
+                                </tr>
+                            </thead>
+                            <tbody>${tableRows}</tbody>
+                        </table>
+                    </div>
+                </body>
+                </html>
+            `);
+
+            previewWindow.document.close();
+        }
+
         function openExportDialog(action) {
             const existingDialog = root.querySelector("#aegisExportDialog");
             if (existingDialog) existingDialog.remove();
