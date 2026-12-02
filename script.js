@@ -6028,136 +6028,22 @@ function renderUserManagementWorkspace(root) {
             return;
         }
 
-        const settings = getSelectedExportSettings();
-        const data = buildAccountExportTable(records);
-        const { headers, tableRows, escape } = data;
+        const typeSelect = root.querySelector("#aegisExportType");
+        const formatSelect = root.querySelector("#aegisExportFileFormat");
 
-        const printWindow = window.open("", "_blank");
-
-        if (!printWindow) {
-            showNotice("Printing window was blocked. Allow pop-ups and try again.", "warning");
+        if (!typeSelect || !formatSelect) {
+            showNotice("Print settings are unavailable. Please reopen the export panel.", "error");
             return;
         }
 
-        printWindow.document.write(`
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <meta charset="UTF-8">
-                <title>GSU Account Records</title>
+        typeSelect.value = "paper";
+        typeSelect.dispatchEvent(
+            new Event("change", { bubbles: true })
+        );
 
-                <style>
-                    @page {
-                        size: ${settings.size} ${settings.orientation};
-                        margin: 12mm;
-                    }
+        formatSelect.value = "pdf";
 
-                    * { box-sizing: border-box; }
-
-                    body {
-                        font-family: Arial, sans-serif;
-                        color: #292929;
-                        margin: 0;
-                    }
-
-                    body::before {
-                        content: "GSU EMBAKASI ACADEMY   GSU EMBAKASI ACADEMY   GSU EMBAKASI ACADEMY   GSU EMBAKASI ACADEMY";
-                        position: fixed;
-                        top: 50%;
-                        left: -25%;
-                        width: 150%;
-                        transform: rotate(135deg);
-                        text-align: center;
-                        white-space: nowrap;
-                        padding: 13px 0;
-                        border-top: 2px solid rgba(84,33,43,.13);
-                        border-bottom: 2px solid rgba(84,33,43,.13);
-                        background: rgba(84,33,43,.035);
-                        color: rgba(84,33,43,.13);
-                        font-size: 19px;
-                        font-weight: 800;
-                        letter-spacing: 2px;
-                        z-index: 0;
-                        pointer-events: none;
-                    }
-
-                    .report {
-                        position: relative;
-                        z-index: 1;
-                    }
-
-                    h2 {
-                        color: #54212b;
-                        margin: 0 0 5px;
-                    }
-
-                    .subtitle {
-                        color: #666;
-                        font-size: 10px;
-                        margin-bottom: 16px;
-                    }
-
-                    table {
-                        width: 100%;
-                        border-collapse: collapse;
-                        font-size: 9px;
-                    }
-
-                    th {
-                        background: #54212b !important;
-                        color: white !important;
-                        padding: 8px 6px;
-                        border: 1px solid #54212b;
-                        text-align: left;
-                        print-color-adjust: exact;
-                        -webkit-print-color-adjust: exact;
-                    }
-
-                    td {
-                        padding: 7px 6px;
-                        border: 1px solid #c9c9c9;
-                        overflow-wrap: anywhere;
-                    }
-
-                    tbody tr:nth-child(even) {
-                        background: #f1f3f5 !important;
-                        print-color-adjust: exact;
-                        -webkit-print-color-adjust: exact;
-                    }
-
-                    thead { display: table-header-group; }
-                    tr { break-inside: avoid; }
-                </style>
-            </head>
-
-            <body>
-                <div class="report">
-                    <h2>GSU EMBAKASI ACADEMY</h2>
-                    <div class="subtitle">
-                        ACCOUNT RECORDS REGISTER |
-                        Generated: ${escape(new Date().toLocaleString())} |
-                        Total records: ${records.length}
-                    </div>
-
-                    <table>
-                        <thead>
-                            <tr>${headers.map(header => `<th>${escape(header)}</th>`).join("")}</tr>
-                        </thead>
-                        <tbody>${tableRows}</tbody>
-                    </table>
-                </div>
-
-                <script>
-                    window.onload = function() {
-                        window.focus();
-                        window.print();
-                    };
-                <\/script>
-            </body>
-            </html>
-        `);
-
-        printWindow.document.close();
+        downloadAccountRecords("print");
     }
     root.querySelector("#aegisStatusFilter")
         .addEventListener("change", renderDirectory);
