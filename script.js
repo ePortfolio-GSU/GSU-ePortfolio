@@ -4760,8 +4760,16 @@ function renderUserManagementWorkspace(root) {
             let y = 0;
             let pageNumber = 0;
 
-            function addText(value, x, baseline, size, bold = false) {
+            function addText(
+                value,
+                x,
+                baseline,
+                size,
+                bold = false,
+                textColor = "0 g"
+            ) {
                 commands.push(
+                    `${textColor} ` +
                     `BT /${bold ? "F2" : "F1"} ${size} Tf ` +
                     `${x.toFixed(2)} ${baseline.toFixed(2)} Td ` +
                     `(${pdfEscape(value)}) Tj ET`
@@ -4840,7 +4848,8 @@ function renderUserManagementWorkspace(root) {
                         x + padding,
                         bottom + 10,
                         7,
-                        true
+                        true,
+                        "1 g"
                     );
 
                     commands.push(
