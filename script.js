@@ -6211,11 +6211,12 @@ ${documentHTML}
                     if (action === "print") {
                         typeSelect.value = "paper";
                         updateExportFormats();
+                        previewAccountRecords("print");
+                    } else {
+                        downloadAccountRecords("preview");
                     }
-
-                    previewAccountRecords(action);
                 });
-
+            
             overlay.querySelector("[data-export-confirm]")
                 .addEventListener("click", () => {
                     controls.forEach(([id]) => {
