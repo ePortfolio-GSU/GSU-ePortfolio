@@ -5306,28 +5306,39 @@ function renderUserManagementWorkspace(root) {
         }
 
         // -------------------------------------------------
-        // PDF PREVIEW — USES THE SAME PDF AS DOWNLOAD.
+        // PDF PREVIEW AND PRINT.
+        // The same generated PDF Blob is used for preview,
+        // printing and downloading.
         // -------------------------------------------------
 
         if (previewAction) {
             if (settings.format !== "pdf") {
                 showNotice(
-                    "Preview is currently available for PDF output only.",
+                    "PDF preview and printing require PDF format.",
                     "warning"
                 );
                 return;
             }
 
-            const previewUrl = URL.createObjectURL(blob);
-
             const existingPreview = document.getElementById(
                 "aegisAccountRecordsPreview"
             );
 
-            if (existingPreview) existingPreview.remove();
+            if (existingPreview) {
+                const previousUrl = existingPreview.dataset.pdfUrl;
+
+                existingPreview.remove();
+
+                if (previousUrl) {
+                    URL.revokeObjectURL(previousUrl);
+                }
+            }
+
+            const previewUrl = URL.createObjectURL(blob);
 
             const previewOverlay = document.createElement("div");
             previewOverlay.id = "aegisAccountRecordsPreview";
+            previewOverlay.dataset.pdfUrl = previewUrl;
 
             previewOverlay.style.cssText = `
                 position:fixed;
@@ -5341,25 +5352,61 @@ function renderUserManagementWorkspace(root) {
             previewOverlay.innerHTML = `
                 <div style="
                     display:flex;
-                    justify-content:flex-end;
+                    justify-content:space-between;
                     align-items:center;
+                    flex-wrap:wrap;
                     gap:10px;
-                    padding:10px;
+                    padding:10px 14px;
                     background:#fff;
+                    border-bottom:1px solid #d8dce1;
                 ">
-                    ${previewAction === "print" ? `
-                        <button type="button" data-pdf-print>
-                            Print Now
-                        </button>
-                    ` : ""}
+                    <strong style="
+                        color:#54212b;
+                        font-family:Arial,sans-serif;
+                        font-size:13px;
+                    ">
+                        GSU ACCOUNT RECORDS — PDF PREVIEW
+                    </strong>
 
-                    <button type="button" data-pdf-close>
-                        Close Preview
-                    </button>
+                    <div style="
+                        display:flex;
+                        align-items:center;
+                        gap:8px;
+                    ">
+                        ${previewAction === "print" ? `
+                            <button type="button"
+                                data-pdf-print
+                                style="
+                                    padding:9px 14px;
+                                    border:0;
+                                    border-radius:6px;
+                                    background:#54212b;
+                                    color:#fff;
+                                    font-weight:700;
+                                    cursor:pointer;
+                                ">
+                                Print Now
+                            </button>
+                        ` : ""}
+
+                        <button type="button"
+                            data-pdf-close
+                            style="
+                                padding:9px 14px;
+                                border:1px solid #54212b;
+                                border-radius:6px;
+                                background:#fff;
+                                color:#54212b;
+                                font-weight:700;
+                                cursor:pointer;
+                            ">
+                            Close Preview
+                        </button>
+                    </div>
                 </div>
 
                 <iframe
-                    title="Account Records PDF Preview"
+                    title="GSU Account Records PDF Preview"
                     style="
                         flex:1;
                         width:100%;
@@ -5371,23 +5418,29 @@ function renderUserManagementWorkspace(root) {
             `;
 
             const frame = previewOverlay.querySelector("iframe");
-            frame.src = previewUrl;
 
-            const closePreview = () => {
-                previewOverlay.remove();
-                URL.revokeObjectURL(previewUrl);
-
-                document.removeEventListener(
-                    "keydown",
-                    handlePreviewEscape
-                );
-            };
+            let previewClosed = false;
 
             const handlePreviewEscape = event => {
                 if (event.key === "Escape") {
                     closePreview();
                 }
             };
+
+            function closePreview() {
+                if (previewClosed) return;
+
+                previewClosed = true;
+
+                previewOverlay.remove();
+
+                URL.revokeObjectURL(previewUrl);
+
+                document.removeEventListener(
+                    "keydown",
+                    handlePreviewEscape
+                );
+            }
 
             previewOverlay.querySelector("[data-pdf-close]")
                 .addEventListener("click", closePreview);
@@ -5398,7 +5451,22 @@ function renderUserManagementWorkspace(root) {
 
             if (printButton) {
                 printButton.addEventListener("click", () => {
-                    frame.contentWindow.print();
+                    try {
+                        if (!frame.contentWindow) {
+                            throw new Error(
+                                "The PDF preview is not ready."
+                            );
+                        }
+
+                        frame.contentWindow.focus();
+                        frame.contentWindow.print();
+
+                    } catch (error) {
+                        showNotice(
+                            "The PDF viewer could not start printing. Use the PDF viewer's own print or share controls.",
+                            "warning"
+                        );
+                    }
                 });
             }
 
@@ -5408,6 +5476,11 @@ function renderUserManagementWorkspace(root) {
             );
 
             document.body.appendChild(previewOverlay);
+
+            // Set the source after attaching the iframe so its
+            // browser PDF viewer can initialise correctly.
+            frame.src = previewUrl;
+
             return;
         }
 
