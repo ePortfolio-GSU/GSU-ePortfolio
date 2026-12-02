@@ -5528,7 +5528,7 @@ ${documentHTML}
                     padding:30px;
                     background:#fff;
                     color:#292929;
-                    text-align:left;
+                    text-align:center;
                     box-shadow:0 3px 16px rgba(0,0,0,.16);
                 ">
                     <div style="
@@ -5556,11 +5556,13 @@ ${documentHTML}
                         <div style="
                             flex:1;
                             min-width:0;
+                            text-align:center;
                         ">
                             <h2 style="
                                 margin:0;
                                 color:#54212b;
                                 font-size:20px;
+                                text-align:center;
                             ">GSU EMBAKASI ACADEMY</h2>
 
                             <div style="
@@ -5568,22 +5570,26 @@ ${documentHTML}
                                 color:#54212b;
                                 font-size:12px;
                                 font-weight:700;
+                                text-align:center;
                             ">P.O BOX 19098 NAIROBI</div>
 
                             <h3 style="
                                 margin:7px 0 0;
                                 color:#333;
                                 font-size:15px;
+                                text-align:center;
                             ">ACCOUNT RECORDS REGISTER</h3>
 
                             <div style="
                                 display:flex;
                                 justify-content:space-between;
+                                align-items:center;
                                 flex-wrap:wrap;
                                 gap:8px;
                                 margin-top:9px;
                                 color:#666;
                                 font-size:11px;
+                                text-align:left;
                             ">
                                 <span>Generated: ${escape(generatedAt)}</span>
                                 <span>Total records: ${records.length}</span>
@@ -5602,6 +5608,7 @@ ${documentHTML}
                             border-collapse:collapse;
                             table-layout:auto;
                             font-size:11px;
+                            text-align:center;
                         ">
                             <thead>
                                 <tr>
@@ -5611,7 +5618,7 @@ ${documentHTML}
                                             border:1px solid #54212b;
                                             background:#54212b;
                                             color:#fff;
-                                            text-align:left;
+                                            text-align:center;
                                             vertical-align:middle;
                                         ">${escape(header)}</th>
                                     `).join("")}
@@ -5630,6 +5637,7 @@ ${documentHTML}
                         border-top:1px solid #ccc;
                         color:#777;
                         font-size:10px;
+                        text-align:center;
                     ">
                         GSEA | GSU EMBAKASI ACADEMY
                     </div>
