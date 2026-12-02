@@ -5496,20 +5496,250 @@ ${rows.map(record => `
         updateExportFormats();
 
         function previewAccountRecords(action) {
-            const records = getFilteredAccountRecords();
+    const records = getFilteredAccountRecords();
 
-            if (!records.length) {
-                showNotice(
-                    "There are no account records to preview.",
-                    "warning"
-                );
-                return;
-            }
+    if (!records.length) {
+        showNotice(
+            "There are no account records to preview.",
+            "warning"
+        );
+        return;
+    }
 
-            // Generate and open the exact file selected for export.
-            // No separate preview layout or editing interface is created.
-            downloadAccountRecords(action);
+    let settings;
+
+    try {
+        settings = getSelectedExportSettings();
+    } catch (error) {
+        showNotice(error.message, "error");
+        return;
+    }
+
+    const existingPreview =
+        document.querySelector("#gseaAccountRecordsPreview");
+
+    if (existingPreview) {
+        existingPreview.remove();
+    }
+
+    const data = buildAccountExportTable(records);
+    const { headers, tableRows, escape } = data;
+    const generatedAt = new Date().toLocaleString();
+
+    const pageDimensions = {
+        A3: [1123, 1587],
+        A4: [794, 1123],
+        A5: [559, 794],
+        A6: [397, 559],
+        Letter: [816, 1056],
+        Legal: [816, 1344],
+        Executive: [696, 1008]
+    };
+
+    let [pageWidth, pageHeight] =
+        pageDimensions[settings.size] || pageDimensions.A4;
+
+    if (settings.orientation === "landscape") {
+        [pageWidth, pageHeight] = [pageHeight, pageWidth];
+    }
+
+    const preview = document.createElement("div");
+    preview.id = "gseaAccountRecordsPreview";
+
+    preview.style.cssText = `
+        position:fixed;
+        inset:0;
+        z-index:1000000;
+        display:flex;
+        flex-direction:column;
+        background:#e8eaed;
+        font-family:Arial,sans-serif;
+        overflow:hidden;
+    `;
+
+    preview.innerHTML = `
+        <div style="
+            flex:0 0 auto;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:12px;
+            padding:13px 16px;
+            background:#54212b;
+            color:#fff;
+            box-shadow:0 2px 8px rgba(0,0,0,.2);
+        ">
+            <div>
+                <strong style="
+                    display:block;
+                    font-size:15px;
+                ">DOCUMENT PREVIEW</strong>
+
+                <span style="
+                    display:block;
+                    margin-top:4px;
+                    font-size:11px;
+                    opacity:.85;
+                ">GSEA Account Records</span>
+            </div>
+
+            <button type="button"
+                data-close-account-preview
+                style="
+                    padding:9px 14px;
+                    border:1px solid rgba(255,255,255,.65);
+                    border-radius:6px;
+                    background:transparent;
+                    color:#fff;
+                    font-size:13px;
+                    font-weight:700;
+                    cursor:pointer;
+                ">CLOSE</button>
+        </div>
+
+        <div style="
+            flex:1;
+            min-height:0;
+            overflow:auto;
+            padding:18px 12px 30px;
+            text-align:center;
+        ">
+            <div style="
+                display:inline-block;
+                width:100%;
+                max-width:${pageWidth}px;
+                min-height:${pageHeight}px;
+                box-sizing:border-box;
+                padding:30px;
+                background:#fff;
+                color:#292929;
+                text-align:left;
+                box-shadow:0 3px 16px rgba(0,0,0,.16);
+            ">
+                <div style="
+                    padding-bottom:15px;
+                    border-bottom:3px solid #54212b;
+                ">
+                    <h2 style="
+                        margin:0;
+                        color:#54212b;
+                        font-size:20px;
+                    ">GSU EMBAKASI ACADEMY</h2>
+
+                    <h3 style="
+                        margin:9px 0 0;
+                        color:#333;
+                        font-size:15px;
+                    ">ACCOUNT RECORDS REGISTER</h3>
+
+                    <div style="
+                        display:flex;
+                        justify-content:space-between;
+                        flex-wrap:wrap;
+                        gap:8px;
+                        margin-top:12px;
+                        color:#666;
+                        font-size:11px;
+                    ">
+                        <span>Generated: ${escape(generatedAt)}</span>
+                        <span>Total records: ${records.length}</span>
+                    </div>
+                </div>
+
+                <div style="
+                    width:100%;
+                    overflow-x:auto;
+                    margin-top:20px;
+                ">
+                    <table style="
+                        width:100%;
+                        min-width:650px;
+                        border-collapse:collapse;
+                        table-layout:auto;
+                        font-size:11px;
+                    ">
+                        <thead>
+                            <tr>
+                                ${headers.map(header => `
+                                    <th style="
+                                        padding:10px 7px;
+                                        border:1px solid #54212b;
+                                        background:#54212b;
+                                        color:#fff;
+                                        text-align:left;
+                                        vertical-align:middle;
+                                    ">${escape(header)}</th>
+                                `).join("")}
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            ${tableRows}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="
+                    margin-top:25px;
+                    padding-top:10px;
+                    border-top:1px solid #ccc;
+                    color:#777;
+                    font-size:10px;
+                ">
+                    GSEA | GSU EMBAKASI ACADEMY
+                </div>
+            </div>
+        </div>
+    `;
+
+    preview.querySelectorAll("tbody td").forEach(cell => {
+        cell.style.cssText = `
+            padding:8px 7px;
+            border:1px solid #c9c9c9;
+            color:#333;
+            text-align:left;
+            vertical-align:top;
+            overflow-wrap:anywhere;
+        `;
+    });
+
+    preview.querySelectorAll("tbody tr").forEach((row, index) => {
+        if (index % 2 === 1) {
+            row.style.background = "#f1f3f5";
         }
+    });
+
+    function closeAccountPreview() {
+        preview.remove();
+
+        document.removeEventListener(
+            "keydown",
+            handlePreviewEscape
+        );
+    }
+
+    function handlePreviewEscape(event) {
+        if (event.key === "Escape") {
+            closeAccountPreview();
+        }
+    }
+
+    preview.querySelector("[data-close-account-preview]")
+        .addEventListener("click", closeAccountPreview);
+
+    preview.addEventListener("click", event => {
+        if (event.target === preview) {
+            closeAccountPreview();
+        }
+    });
+
+    document.addEventListener(
+        "keydown",
+        handlePreviewEscape
+    );
+
+    document.body.appendChild(preview);
+}
 
         function openExportDialog(action) {
             const existingDialog = root.querySelector("#aegisExportDialog");
