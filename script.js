@@ -5728,7 +5728,7 @@ ${documentHTML}
                             border-collapse:collapse;
                             table-layout:auto;
                             font-size:11px;
-                            text-align:center;
+                            text-align:left;
                         ">
                             <thead>
                                 <tr>
