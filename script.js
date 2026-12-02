@@ -4621,7 +4621,7 @@ function renderUserManagementWorkspace(root) {
         }));
     }
 
-    async function downloadAccountRecords() {
+    async function downloadAccountRecords(previewAction = null) {
         const records = getFilteredAccountRecords();
 
         if (!records.length) {
