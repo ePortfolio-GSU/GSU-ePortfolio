@@ -5765,156 +5765,247 @@ ${documentHTML}
             `;
         }
 
-        function previewAccountRecords(action) {
-            const records = getFilteredAccountRecords();
+        function openExportDialog(action) {
+    const existingDialog = root.querySelector("#aegisExportDialog");
+    if (existingDialog) existingDialog.remove();
 
-            if (!records.length) {
-                showNotice(
-                    "There are no account records to preview.",
-                    "warning"
-                );
-                return;
-            }
+    const overlay = document.createElement("div");
+    overlay.id = "aegisExportDialog";
+    overlay.className = "aegis-export-dialog-overlay";
 
-            let settings;
+    const isPrint = action === "print";
 
-            try {
-                settings = getSelectedExportSettings();
-            } catch (error) {
-                showNotice(error.message, "error");
-                return;
-            }
+    overlay.innerHTML = `
+        <div class="aegis-export-dialog">
 
-            const existingPreview =
-                document.querySelector("#gseaAccountRecordsPreview");
+            <div class="aegis-export-dialog-header">
+                <h3 class="aegis-export-dialog-title">
+                    ${isPrint ? "Print Account Records" : "Download Account Records"}
+                </h3>
 
-            if (existingPreview) {
-                existingPreview.remove();
-            }
+                <button type="button"
+                    data-export-close
+                    class="aegis-export-dialog-close"
+                    aria-label="Close">&times;</button>
+            </div>
 
-            const data = buildAccountExportTable(records);
-            const generatedAt = new Date().toLocaleString();
+            <p class="aegis-export-dialog-description">
+                ${isPrint
+                    ? "Select your preferred paper size and page orientation."
+                    : "Choose the export category and file format for your account records."}
+            </p>
 
-            const preview = document.createElement("div");
-            preview.id = "gseaAccountRecordsPreview";
+            <div data-export-fields
+                class="aegis-export-dialog-fields"></div>
 
-            preview.style.cssText = `
-                position:fixed;
-                inset:0;
-                z-index:1000000;
-                display:flex;
-                flex-direction:column;
-                background:#e8eaed;
-                font-family:Arial,sans-serif;
-                overflow:hidden;
-            `;
+            <div class="aegis-export-dialog-actions">
 
-            const documentHTML = buildAccountRecordsDocumentHTML(
-                records,
-                settings,
-                generatedAt,
-                data
-            );
+                <button type="button"
+                    data-export-cancel
+                    class="aegis-export-cancel">
+                    Cancel
+                </button>
 
-            preview.innerHTML = `
-                <div style="
-                    flex:0 0 auto;
-                    display:flex;
-                    align-items:center;
-                    justify-content:space-between;
-                    gap:12px;
-                    padding:13px 16px;
-                    background:#54212b;
-                    color:#fff;
-                    box-shadow:0 2px 8px rgba(0,0,0,.2);
-                ">
-                    <div>
-                        <strong style="
-                            display:block;
-                            font-size:15px;
-                        ">DOCUMENT PREVIEW</strong>
+                <button type="button"
+                    data-export-preview
+                    class="aegis-export-preview">
 
-                        <span style="
-                            display:block;
-                            margin-top:4px;
-                            font-size:11px;
-                            opacity:.85;
-                        ">GSEA Account Records</span>
-                    </div>
+                    <svg viewBox="0 0 24 24"
+                        width="17"
+                        height="17"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true">
+                        <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
 
-                    <button type="button"
-                        data-close-account-preview
-                        style="
-                            padding:9px 14px;
-                            border:1px solid rgba(255,255,255,.65);
-                            border-radius:6px;
-                            background:transparent;
-                            color:#fff;
-                            font-size:13px;
-                            font-weight:700;
-                            cursor:pointer;
-                        ">CLOSE</button>
-                </div>
+                    Preview
+                </button>
 
-                <div style="
-                    flex:1;
-                    min-height:0;
-                    overflow:auto;
-                    padding:18px 12px 30px;
-                    text-align:center;
-                ">
-                    ${documentHTML}
-                </div>
-            `;
+                <button type="button"
+                    data-export-confirm
+                    class="aegis-export-confirm">
+                    ${isPrint ? "Continue to Print" : "Download"}
+                </button>
 
-            preview.querySelectorAll("tbody td").forEach(cell => {
-                cell.style.cssText = `
-                    padding:8px 7px;
-                    border:1px solid #c9c9c9;
-                    color:#333;
-                    text-align:left;
-                    vertical-align:top;
-                    overflow-wrap:anywhere;
-                `;
-            });
+            </div>
+        </div>
+    `;
 
-            preview.querySelectorAll("tbody tr").forEach((row, index) => {
-                if (index % 2 === 1) {
-                    row.style.background = "#f1f3f5";
-                }
-            });
+    const fields = overlay.querySelector("[data-export-fields]");
 
-            function closeAccountPreview() {
-                preview.remove();
+    const controls = [
+        ["aegisExportType", "Document type"],
+        ["aegisExportSize", "Page size"],
+        ["aegisExportOrientation", "Orientation"],
+        ["aegisExportScale", "PDF scaling"],
+        ["aegisExportFileFormat", "File format"]
+    ];
 
-                document.removeEventListener(
-                    "keydown",
-                    handlePreviewEscape
-                );
-            }
-
-            function handlePreviewEscape(event) {
-                if (event.key === "Escape") {
-                    closeAccountPreview();
-                }
-            }
-
-            preview.querySelector("[data-close-account-preview]")
-                .addEventListener("click", closeAccountPreview);
-
-            preview.addEventListener("click", event => {
-                if (event.target === preview) {
-                    closeAccountPreview();
-                }
-            });
-
-            document.addEventListener(
-                "keydown",
-                handlePreviewEscape
-            );
-
-            document.body.appendChild(preview);
+    controls.forEach(([id, label]) => {
+        if (isPrint && (
+            id === "aegisExportType" ||
+            id === "aegisExportFileFormat"
+        )) {
+            return;
         }
+
+        const original = root.querySelector(`#${id}`);
+        const wrapper = document.createElement("label");
+
+        wrapper.className = "aegis-export-field";
+        wrapper.textContent = label;
+
+        const select = original.cloneNode(true);
+        select.removeAttribute("id");
+        select.dataset.originalId = id;
+        select.value = original.value;
+
+        wrapper.appendChild(select);
+        fields.appendChild(wrapper);
+    });
+
+    const modalType = fields.querySelector(
+        '[data-original-id="aegisExportType"]'
+    );
+
+    const modalFormat = fields.querySelector(
+        '[data-original-id="aegisExportFileFormat"]'
+    );
+
+    const modalSize = fields.querySelector(
+        '[data-original-id="aegisExportSize"]'
+    );
+
+    const modalOrientation = fields.querySelector(
+        '[data-original-id="aegisExportOrientation"]'
+    );
+
+    const modalScale = fields.querySelector(
+        '[data-original-id="aegisExportScale"]'
+    );
+
+    function refreshModalFormats() {
+        const selectedType = modalType
+            ? modalType.value
+            : (isPrint ? "paper" : typeSelect.value);
+
+        let selectedFormat = modalFormat
+            ? modalFormat.value
+            : (isPrint ? "pdf" : formatSelect.value);
+
+        if (modalType && modalFormat) {
+            const previousFormat = modalFormat.value;
+
+            const availableFormats =
+                formatOptions[selectedType] || formatOptions.paper;
+
+            modalFormat.innerHTML = availableFormats
+                .map(option =>
+                    `<option value="${option[0]}">${option[1]}</option>`
+                ).join("");
+
+            if (availableFormats.some(option =>
+                option[0] === previousFormat
+            )) {
+                modalFormat.value = previousFormat;
+            }
+
+            selectedFormat = modalFormat.value;
+        }
+
+        const isPaper = selectedType === "paper";
+        const isPdf = isPaper && selectedFormat === "pdf";
+
+        if (modalSize) {
+            modalSize.disabled = !isPaper;
+        }
+
+        if (modalOrientation) {
+            modalOrientation.disabled = !isPaper;
+        }
+
+        if (modalScale) {
+            modalScale.disabled = !isPdf;
+        }
+    }
+
+    if (modalType) {
+        modalType.addEventListener("change", refreshModalFormats);
+    }
+
+    if (modalFormat) {
+        modalFormat.addEventListener("change", refreshModalFormats);
+    }
+
+    refreshModalFormats();
+
+    function synchronizeExportControls() {
+        controls.forEach(([id]) => {
+            const modalControl = fields.querySelector(
+                `[data-original-id="${id}"]`
+            );
+
+            if (!modalControl) return;
+
+            const original = root.querySelector(`#${id}`);
+            original.value = modalControl.value;
+
+            original.dispatchEvent(
+                new Event("change", { bubbles: true })
+            );
+        });
+    }
+
+    function closeDialog() {
+        overlay.remove();
+    }
+
+    overlay.querySelectorAll(
+        "[data-export-close], [data-export-cancel]"
+    ).forEach(button => {
+        button.addEventListener("click", closeDialog);
+    });
+
+    overlay.addEventListener("click", event => {
+        if (event.target === overlay) {
+            closeDialog();
+        }
+    });
+
+    overlay.querySelector("[data-export-preview]")
+        .addEventListener("click", () => {
+            synchronizeExportControls();
+
+            if (action === "print") {
+                typeSelect.value = "paper";
+                updateExportFormats();
+                previewAccountRecords("print");
+            } else {
+                downloadAccountRecords("preview");
+            }
+        });
+
+    overlay.querySelector("[data-export-confirm]")
+        .addEventListener("click", () => {
+            synchronizeExportControls();
+            closeDialog();
+
+            if (action === "print") {
+                typeSelect.value = "paper";
+                updateExportFormats();
+                printAccountRecords();
+            } else {
+                downloadAccountRecords();
+            }
+        });
+
+    root.appendChild(overlay);
+}
 
         function openExportDialog(action) {
             const existingDialog = root.querySelector("#aegisExportDialog");
