@@ -5103,8 +5103,12 @@ function renderUserManagementWorkspace(root) {
         }
 
         if (!blob) {
+            const textBom = ["csv", "tsv", "txt"].includes(settings.format)
+                ? "\uFEFF"
+                : "";
+
             blob = new Blob(
-                ["\uFEFF", content],
+                [textBom, content],
                 { type: mimeType }
             );
         }
