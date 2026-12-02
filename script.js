@@ -5415,6 +5415,12 @@ function renderUserManagementWorkspace(root) {
             }
 
             const settings = getSelectedExportSettings();
+
+            if (settings.format === "pdf") {
+                downloadAccountRecords(action);
+                return;
+            }
+
             const { headers, tableRows, escape } =
                 buildAccountExportTable(records);
 
