@@ -4625,27 +4625,90 @@ function renderUserManagementWorkspace(root) {
         const records = getFilteredAccountRecords();
 
         if (!records.length) {
-            showNotice("There are no account records to download.", "warning");
+            showNotice(
+                "There are no account records to download.",
+                "warning"
+            );
             return;
         }
 
-        // Open synchronously from the user's tap for mobile compatibility.
-        const previewWindow = previewAction
-            ? window.open("about:blank", "_blank")
-            : null;
+        const isPreview = Boolean(previewAction);
+        let previewWindow = null;
+        let previewUrl = null;
 
-        const settings = getSelectedExportSettings();
+        // Open exactly one preview window directly from the user's tap.
+        // Never redirect the portal itself to a blank or file page.
+        if (isPreview) {
+            previewWindow = window.open("", "_blank");
+
+            if (!previewWindow) {
+                showNotice(
+                    "Your browser blocked the preview window. Allow pop-ups for this portal and try Preview again. No file has been downloaded.",
+                    "warning"
+                );
+                return;
+            }
+
+            previewWindow.document.open();
+            previewWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport"
+                        content="width=device-width, initial-scale=1">
+                    <title>GSEA Document Preview</title>
+                    <style>
+                        body {
+                            margin: 0;
+                            min-height: 100vh;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            background: #f1f3f5;
+                            color: #54212b;
+                            font-family: Arial, sans-serif;
+                        }
+                        p {
+                            padding: 20px;
+                            text-align: center;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <p>Preparing your document preview...</p>
+                </body>
+                </html>
+            `);
+            previewWindow.document.close();
+        }
+
+        let settings;
+
+        try {
+            settings = getSelectedExportSettings();
+        } catch (error) {
+            if (previewWindow && !previewWindow.closed) {
+                previewWindow.close();
+            }
+
+            showNotice(error.message, "error");
+            return;
+        }
+
         const data = buildAccountExportTable(records);
         const { rows, headers, escape } = data;
 
         const generatedAt = new Date().toLocaleString();
         const filename = "GSEA_Account_Records";
+
         let content = "";
         let mimeType = "text/plain;charset=utf-8";
         let extension = settings.format;
+        let blob;
+
         // -------------------------------------------------
-        // PDF GENERATOR — creates a genuine PDF file.
-        // Page dimensions follow the selected paper settings.
+        // PDF GENERATOR — PROFESSIONAL TABLE DOCUMENT
         // -------------------------------------------------
 
         function createAccountRecordsPDF() {
@@ -4666,26 +4729,16 @@ function renderUserManagementWorkspace(root) {
                 [pageWidth, pageHeight] = [pageHeight, pageWidth];
             }
 
-            const margin = 34;
+            const margin = 30;
             const usableWidth = pageWidth - margin * 2;
-            const isFitPage = settings.scale === "fit-page";
+            const fontSize = settings.scale === "fit-page" ? 7 : 8;
+            const lineHeight = fontSize + 3;
+            const padding = 5;
+            const bottomLimit = 48;
 
-            // Fit-to-page uses a denser layout.
-            // Fit-to-width retains normal readable text and wraps
-            // content to the selected paper width.
-            const bodyFontSize = isFitPage ? 7.4 : 8;
-            const headingFontSize = isFitPage ? 8 : 9;
-            const lineHeight = isFitPage ? 10 : 12;
-            const bottomLimit = margin + 46;
-
-            const pdfText = value => {
-                let text = String(value ?? "");
-
-                if (text.normalize) {
-                    text = text.normalize("NFKD");
-                }
-
-                return text
+            const pdfText = value =>
+                String(value ?? "")
+                    .normalize("NFKD")
                     .replace(/[\u0300-\u036f]/g, "")
                     .replace(/[–—]/g, "-")
                     .replace(/[‘’]/g, "'")
@@ -4693,7 +4746,6 @@ function renderUserManagementWorkspace(root) {
                     .replace(/…/g, "...")
                     .replace(/\u00A0/g, " ")
                     .replace(/[^\x20-\x7E]/g, "?");
-            };
 
             const pdfEscape = value =>
                 pdfText(value)
@@ -4701,304 +4753,238 @@ function renderUserManagementWorkspace(root) {
                     .replace(/\(/g, "\\(")
                     .replace(/\)/g, "\\)");
 
-            // Measure text before placing it in the PDF.
-            // Canvas Arial metrics closely approximate PDF Helvetica.
-            const measurementCanvas = document.createElement("canvas");
-            const measurementContext =
-                measurementCanvas.getContext("2d");
+            const columnWidth = usableWidth / headers.length;
+            const pages = [];
 
-            function measureTextWidth(value, fontSize, bold = false) {
-                const text = pdfText(value);
+            let commands = [];
+            let y = 0;
+            let pageNumber = 0;
 
-                if (!measurementContext) {
-                    return text.length * fontSize * 0.52;
-                }
-
-                const canvasFontSize = fontSize * (96 / 72);
-
-                measurementContext.font =
-                    `${bold ? "bold " : ""}${canvasFontSize}px Arial`;
-
-                return measurementContext.measureText(text).width *
-                    (72 / 96);
+            function addText(value, x, baseline, size, bold = false) {
+                commands.push(
+                    `BT /${bold ? "F2" : "F1"} ${size} Tf ` +
+                    `${x.toFixed(2)} ${baseline.toFixed(2)} Td ` +
+                    `(${pdfEscape(value)}) Tj ET`
+                );
             }
 
-            // Wrap using measured width rather than character count.
-            function wrapText(value, maxWidth, fontSize, bold = false) {
+            function wrapText(value, maxWidth) {
                 const words = pdfText(value)
                     .trim()
                     .split(/\s+/)
                     .filter(Boolean);
 
-                if (!words.length) {
-                    return [""];
-                }
+                if (!words.length) return [""];
+
+                const maxCharacters = Math.max(
+                    3,
+                    Math.floor(maxWidth / (fontSize * 0.52))
+                );
 
                 const lines = [];
                 let line = "";
 
-                words.forEach(originalWord => {
-                    let word = originalWord;
+                words.forEach(word => {
+                    if (word.length > maxCharacters) {
+                        if (line) {
+                            lines.push(line);
+                            line = "";
+                        }
 
-                    if (line) {
-                        const candidate = `${line} ${word}`;
-
-                        if (
-                            measureTextWidth(candidate, fontSize, bold) <=
-                            maxWidth * 0.97
+                        for (
+                            let index = 0;
+                            index < word.length;
+                            index += maxCharacters
                         ) {
-                            line = candidate;
-                            return;
+                            lines.push(
+                                word.slice(index, index + maxCharacters)
+                            );
                         }
 
+                        return;
+                    }
+
+                    const candidate = line
+                        ? `${line} ${word}`
+                        : word;
+
+                    if (candidate.length > maxCharacters) {
                         lines.push(line);
-                        line = "";
+                        line = word;
+                    } else {
+                        line = candidate;
                     }
-
-                    // Break unusually long usernames or values safely.
-                    while (
-                        measureTextWidth(word, fontSize, bold) >
-                        maxWidth * 0.97
-                    ) {
-                        let low = 1;
-                        let high = word.length;
-                        let best = 1;
-
-                        while (low <= high) {
-                            const middle = Math.floor((low + high) / 2);
-                            const candidate = word.slice(0, middle);
-
-                            if (
-                                measureTextWidth(candidate, fontSize, bold) <=
-                                maxWidth * 0.97
-                            ) {
-                                best = middle;
-                                low = middle + 1;
-                            } else {
-                                high = middle - 1;
-                            }
-                        }
-
-                        lines.push(word.slice(0, best));
-                        word = word.slice(best);
-                    }
-
-                    line = word;
                 });
 
-                if (line) {
-                    lines.push(line);
-                }
+                if (line) lines.push(line);
 
                 return lines.length ? lines : [""];
             }
 
-            const pages = [];
+            function drawTableHeader() {
+                const headerHeight = 27;
+                const top = y;
+                const bottom = top - headerHeight;
 
-            let currentPage = [];
-            let y = 0;
-            let pageContentStart = 0;
-            let pageContentBottom = 0;
-
-            function addText(text, x, fontSize = 9, bold = false) {
-                const cleanText = pdfText(text);
-
-                currentPage.push(
-                    `BT /${bold ? "F2" : "F1"} ${fontSize} Tf ` +
-                    `${x.toFixed(2)} ${y.toFixed(2)} Td ` +
-                    `(${pdfEscape(cleanText)}) Tj ET`
-                );
-            }
-
-            function startPage() {
-                currentPage = [];
-                y = pageHeight - margin;
-
-                currentPage.push(
-                    "q 0.94 g " +
-                    "0.72 0.72 -0.72 0.72 " +
-                    `${(pageWidth * 0.25).toFixed(2)} ` +
-                    `${(pageHeight * 0.43).toFixed(2)} cm ` +
-                    "BT /F2 23 Tf (GSU EMBAKASI ACADEMY) Tj ET Q"
-                );
-
-                addText(
-                    "GSU EMBAKASI ACADEMY",
-                    margin,
-                    17,
-                    true
-                );
-
-                y -= 21;
-
-                addText(
-                    "ACCOUNT RECORDS REGISTER",
-                    margin,
-                    11,
-                    true
-                );
-
-                y -= 15;
-
-                addText(
-                    `Generated: ${generatedAt} | Total records: ${records.length}`,
-                    margin,
-                    8
-                );
-
-                y -= 22;
-
-                currentPage.push(
+                commands.push(
                     `0.33 0.13 0.17 rg ` +
-                    `${margin} ${(y - 3).toFixed(2)} ` +
-                    `${usableWidth} 17 re f`
+                    `${margin} ${bottom} ${usableWidth} ` +
+                    `${headerHeight} re f`
                 );
 
-                addText(
-                    "ACCOUNT RECORD DETAILS",
-                    margin + 7,
-                    9,
-                    true
-                );
+                headers.forEach((header, index) => {
+                    const x = margin + index * columnWidth;
 
-                y -= 24;
+                    addText(
+                        header,
+                        x + padding,
+                        bottom + 10,
+                        7,
+                        true
+                    );
 
-                pageContentStart = y;
-                pageContentBottom = y;
+                    commands.push(
+                        `1 1 1 RG 0.5 w ` +
+                        `${x} ${bottom} ${columnWidth} ` +
+                        `${headerHeight} re S`
+                    );
+                });
+
+                y = bottom;
             }
 
             function finishPage() {
-                const pageNumber = pages.length + 1;
-
-                currentPage.push(
-                    "BT /F1 8 Tf " +
-                    `${(pageWidth - margin - 45).toFixed(2)} 18 Td ` +
-                    `(Page ${pageNumber}) Tj ET`
-                );
-
-                currentPage.push(
+                commands.push(
                     "0.75 G 0.5 w " +
                     `${margin} 30 m ` +
                     `${pageWidth - margin} 30 l S`
                 );
 
-                pages.push({
-                    commands: currentPage.join("\n"),
-                    contentHeight: Math.max(
-                        1,
-                        pageContentStart - pageContentBottom
-                    )
-                });
+                addText(
+                    "GSEA | GSU EMBAKASI ACADEMY",
+                    margin,
+                    18,
+                    7
+                );
+
+                addText(
+                    `Page ${pageNumber}`,
+                    pageWidth - margin - 45,
+                    18,
+                    7
+                );
+
+                pages.push(commands.join("\n"));
             }
 
-            function beginContinuationPage() {
+            function startPage() {
+                pageNumber++;
+                commands = [];
+                y = pageHeight - margin;
+
+                addText(
+                    "GSU EMBAKASI ACADEMY",
+                    margin,
+                    y - 15,
+                    16,
+                    true
+                );
+
+                y -= 28;
+
+                addText(
+                    "ACCOUNT RECORDS REGISTER",
+                    margin,
+                    y - 10,
+                    10,
+                    true
+                );
+
+                y -= 22;
+
+                addText(
+                    `Generated: ${generatedAt}`,
+                    margin,
+                    y - 7,
+                    8
+                );
+
+                addText(
+                    `Total records: ${records.length}`,
+                    pageWidth - margin - 100,
+                    y - 7,
+                    8
+                );
+
+                y -= 23;
+
+                drawTableHeader();
+            }
+
+            function startContinuationPage() {
                 finishPage();
                 startPage();
             }
 
             startPage();
 
-            rows.forEach((record, recordIndex) => {
-                const recordLines = [];
-
-                headers.forEach(header => {
-                    const label = `${header}: `;
-                    const labelWidth = measureTextWidth(
-                        label,
-                        bodyFontSize,
-                        true
-                    );
-
-                    const valueWidth = Math.max(
-                        30,
-                        usableWidth - labelWidth - 10
-                    );
-
-                    const valueLines = wrapText(
+            rows.forEach(record => {
+                const cellLines = headers.map(header =>
+                    wrapText(
                         record[header],
-                        valueWidth,
-                        bodyFontSize
+                        columnWidth - padding * 2
+                    )
+                );
+
+                const maximumLines = Math.max(
+                    ...cellLines.map(lines => lines.length)
+                );
+
+                const rowHeight = Math.max(
+                    25,
+                    maximumLines * lineHeight + padding * 2
+                );
+
+                if (y - rowHeight < bottomLimit) {
+                    startContinuationPage();
+                }
+
+                const rowTop = y;
+                const rowBottom = rowTop - rowHeight;
+
+                if (pages.length % 2 === 0) {
+                    commands.push(
+                        `0.96 g ${margin} ${rowBottom} ` +
+                        `${usableWidth} ${rowHeight} re f`
+                    );
+                }
+
+                headers.forEach((header, index) => {
+                    const x = margin + index * columnWidth;
+
+                    commands.push(
+                        `0.72 G 0.45 w ` +
+                        `${x} ${rowBottom} ${columnWidth} ` +
+                        `${rowHeight} re S`
                     );
 
-                    valueLines.forEach((line, lineIndex) => {
-                        const text = lineIndex === 0
-                            ? label + line
-                            : "    " + line;
-
-                        recordLines.push({
-                            text,
-                            fontSize: bodyFontSize,
-                            bold: false
-                        });
+                    cellLines[index].forEach((line, lineIndex) => {
+                        addText(
+                            line,
+                            x + padding,
+                            rowTop - padding - fontSize -
+                                lineIndex * lineHeight,
+                            fontSize
+                        );
                     });
                 });
 
-                if (!recordLines.length) {
-                    recordLines.push({
-                        text: "No record details available.",
-                        fontSize: bodyFontSize,
-                        bold: false
-                    });
-                }
-
-                let lineIndex = 0;
-                let continuation = false;
-
-                while (lineIndex < recordLines.length) {
-                    // A record heading and at least one detail line
-                    // must fit together on the current page.
-                    if (y - (lineHeight * 2) < bottomLimit) {
-                        beginContinuationPage();
-                        continuation = true;
-                    }
-
-                    addText(
-                        continuation
-                            ? `RECORD ${recordIndex + 1} (CONTINUED)`
-                            : `RECORD ${recordIndex + 1}`,
-                        margin,
-                        headingFontSize,
-                        true
-                    );
-
-                    y -= lineHeight;
-                    pageContentBottom = y;
-
-                    continuation = false;
-
-                    while (
-                        lineIndex < recordLines.length &&
-                        y - lineHeight >= bottomLimit
-                    ) {
-                        const item = recordLines[lineIndex];
-
-                        addText(
-                            item.text,
-                            margin + 5,
-                            item.fontSize,
-                            item.bold
-                        );
-
-                        y -= lineHeight;
-                        pageContentBottom = y;
-                        lineIndex++;
-                    }
-
-                    if (lineIndex < recordLines.length) {
-                        beginContinuationPage();
-                        continuation = true;
-                    }
-                }
-
-                if (y - 5 >= bottomLimit) {
-                    y -= 5;
-                    pageContentBottom = y;
-                }
+                y = rowBottom;
             });
 
             finishPage();
 
-            // PDF object construction.
+            // Construct the PDF objects and cross-reference table.
             const objects = [];
 
             objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
@@ -5009,30 +4995,13 @@ function renderUserManagementWorkspace(root) {
             objects[4] =
                 "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>";
 
-            const pageObjectNumbers = [];
-
-            const scaleValue = settings.scale;
-
-            const percentageScale = Math.max(
-                0.5,
-                Math.min(
-                    1,
-                    Number(scaleValue) / 100 || 1
-                )
-            );
-
-            const scale = [
-                "fit-page",
-                "fit-width"
-            ].includes(scaleValue)
-                ? 1
-                : percentageScale;
+            const pageReferences = [];
 
             pages.forEach((page, index) => {
                 const pageObject = 5 + index * 2;
                 const streamObject = pageObject + 1;
 
-                pageObjectNumbers.push(`${pageObject} 0 R`);
+                pageReferences.push(`${pageObject} 0 R`);
 
                 objects[pageObject] =
                     `<< /Type /Page /Parent 2 0 R ` +
@@ -5040,30 +5009,15 @@ function renderUserManagementWorkspace(root) {
                     `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> ` +
                     `/Contents ${streamObject} 0 R >>`;
 
-                const offsetX =
-                    (pageWidth * (1 - scale)) / 2;
-
-                const offsetY =
-                    (pageHeight * (1 - scale)) / 2;
-
-                const scaledCommands = [
-                    "q",
-                    `${scale} 0 0 ${scale} ` +
-                    `${offsetX.toFixed(2)} ${offsetY.toFixed(2)} cm`,
-                    page.commands,
-                    "Q"
-                ].join("\n");
-
                 objects[streamObject] =
-                    `<< /Length ${scaledCommands.length} >>\n` +
-                    `stream\n${scaledCommands}\nendstream`;
+                    `<< /Length ${page.length} >>\n` +
+                    `stream\n${page}\nendstream`;
             });
 
             objects[2] =
-                `<< /Type /Pages /Kids [${pageObjectNumbers.join(" ")}] ` +
-                `/Count ${pageObjectNumbers.length} >>`;
+                `<< /Type /Pages /Kids [${pageReferences.join(" ")}] ` +
+                `/Count ${pageReferences.length} >>`;
 
-            // Build the PDF cross-reference table.
             let pdf = "%PDF-1.4\n";
             const offsets = [0];
 
@@ -5096,11 +5050,10 @@ function renderUserManagementWorkspace(root) {
                 { type: "application/pdf" }
             );
         }
+
         // -------------------------------------------------
         // FILE FORMAT GENERATION
         // -------------------------------------------------
-
-        let blob;
 
         if (settings.format === "pdf") {
             blob = createAccountRecordsPDF();
@@ -5121,10 +5074,10 @@ function renderUserManagementWorkspace(root) {
                 ).join(separator),
 
                 ...rows.map(record =>
-                    headers.map(header => {
-                        const value = String(record[header] ?? "");
-                        return `"${value.replace(/"/g, '""')}"`;
-                    }).join(separator)
+                    headers.map(header =>
+                        `"${String(record[header] ?? "")
+                            .replace(/"/g, '""')}"`
+                    ).join(separator)
                 )
             ].join("\r\n");
 
@@ -5175,13 +5128,13 @@ function renderUserManagementWorkspace(root) {
         else if (settings.format === "xml") {
             content = `<?xml version="1.0" encoding="UTF-8"?>
 <accountRecords generated="${escape(generatedAt)}">
-    ${rows.map(record => `
-        <record>
-            ${headers.map((header, index) => `
-                <field${index + 1} name="${escape(header)}">${escape(record[header])}</field${index + 1}>
-            `).join("")}
-        </record>
-    `).join("")}
+${rows.map(record => `
+    <record>
+        ${headers.map((header, index) => `
+            <field${index + 1} name="${escape(header)}">${escape(record[header])}</field${index + 1}>
+        `).join("")}
+    </record>
+`).join("")}
 </accountRecords>`;
 
             mimeType = "application/xml;charset=utf-8";
@@ -5199,8 +5152,9 @@ function renderUserManagementWorkspace(root) {
                 "{\\fonttbl{\\f0 Arial;}}",
                 "\\f0\\fs20",
                 "\\b GSU EMBAKASI ACADEMY\\b0\\par",
-                "ACCOUNT RECORDS REGISTER\\par",
-                `Generated: ${rtfEscape(generatedAt)}\\par\\par`,
+                "\\b ACCOUNT RECORDS REGISTER\\b0\\par",
+                `Generated: ${rtfEscape(generatedAt)}\\par`,
+                `Total records: ${records.length}\\par\\par`,
                 ...rows.flatMap((record, index) => [
                     `\\b RECORD ${index + 1}\\b0\\par`,
                     ...headers.map(header =>
@@ -5220,7 +5174,7 @@ function renderUserManagementWorkspace(root) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GSU Account Records</title>
+<title>GSEA Account Records</title>
 <style>
     body {
         font-family: Arial, sans-serif;
@@ -5229,7 +5183,10 @@ function renderUserManagementWorkspace(root) {
     }
     h1, h2 { color: #54212b; }
     .subtitle { color: #666; margin-bottom: 20px; }
-    table { width: 100%; border-collapse: collapse; }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
     th {
         background: #54212b;
         color: #fff;
@@ -5241,15 +5198,27 @@ function renderUserManagementWorkspace(root) {
         overflow-wrap: anywhere;
     }
     tbody tr:nth-child(even) { background: #f1f3f5; }
+    @media print {
+        @page {
+            size: ${settings.size} ${settings.orientation};
+        }
+        thead { display: table-header-group; }
+        tr { break-inside: avoid; }
+    }
 </style>
 </head>
 <body>
 <h1>GSU EMBAKASI ACADEMY</h1>
 <h2>ACCOUNT RECORDS REGISTER</h2>
-<p class="subtitle">Generated: ${escape(generatedAt)} | Total records: ${records.length}</p>
+<p class="subtitle">
+    Generated: ${escape(generatedAt)} |
+    Total records: ${records.length}
+</p>
 <table>
 <thead>
-<tr>${headers.map(header => `<th>${escape(header)}</th>`).join("")}</tr>
+<tr>${headers.map(header =>
+    `<th>${escape(header)}</th>`
+).join("")}</tr>
 </thead>
 <tbody>${data.tableRows}</tbody>
 </table>
@@ -5280,22 +5249,15 @@ function renderUserManagementWorkspace(root) {
         }
 
         else {
-            content = [
-                "GSU EMBAKASI ACADEMY",
-                "ACCOUNT RECORDS REGISTER",
-                `Generated: ${generatedAt}`,
-                "",
-                ...rows.flatMap((record, index) => [
-                    `RECORD ${index + 1}`,
-                    ...headers.map(header =>
-                        `${header}: ${record[header]}`
-                    ),
-                    ""
-                ])
-            ].join("\r\n");
+            if (previewWindow && !previewWindow.closed) {
+                previewWindow.close();
+            }
 
-            mimeType = "text/plain;charset=utf-8";
-            extension = "txt";
+            showNotice(
+                "The selected export format is not supported.",
+                "error"
+            );
+            return;
         }
 
         if (!blob) {
@@ -5309,40 +5271,50 @@ function renderUserManagementWorkspace(root) {
             );
         }
 
+        const finalFilename = `${filename}.${extension}`;
+
         // -------------------------------------------------
-        // PDF PREVIEW AND PRINT.
-        // The same generated PDF Blob is used for preview,
-        // printing and downloading.
+        // PREVIEW — OPEN THE ACTUAL GENERATED FILE.
+        // This branch never triggers a download.
         // -------------------------------------------------
 
-        if (previewAction) {
-            const previewUrl = URL.createObjectURL(blob);
+        if (isPreview) {
+            try {
+                previewUrl = URL.createObjectURL(blob);
 
-            // Open the actual generated file, not an HTML recreation.
-            // The blank tab is opened before any asynchronous operation.
-            const previewWindow = window.open("about:blank", "_blank");
+                if (!previewWindow || previewWindow.closed) {
+                    throw new Error("The preview window is unavailable.");
+                }
 
-            if (previewWindow && !previewWindow.closed) {
+                previewWindow.document.title =
+                    `GSEA Preview - ${finalFilename}`;
+
                 previewWindow.location.replace(previewUrl);
-            } else {
-                // Mobile-browser fallback when pop-ups are blocked.
-                window.location.assign(previewUrl);
-            }
 
-            // Keep the Blob URL alive while the native viewer loads it.
-            // The browser will also release it when the page session ends.
-            return;
+                // Do not revoke the Blob URL while the native viewer
+                // may still be displaying the document.
+                return;
+
+            } catch (error) {
+                if (previewWindow && !previewWindow.closed) {
+                    previewWindow.close();
+                }
+
+                if (previewUrl) {
+                    URL.revokeObjectURL(previewUrl);
+                }
+
+                showNotice(
+                    "The document preview could not be opened. No file was downloaded.",
+                    "error"
+                );
+                return;
+            }
         }
 
         // -------------------------------------------------
-        // SAVE TO DEVICE
-        // Use the native save picker where supported.
-        // Otherwise hand the file to the browser download
-        // manager and retain the object URL long enough
-        // for mobile browsers to process the download.
+        // DOWNLOAD — SAVE THE FILE ONLY.
         // -------------------------------------------------
-
-        const finalFilename = `${filename}.${extension}`;
 
         try {
             if (typeof window.showSaveFilePicker === "function") {
@@ -5362,24 +5334,22 @@ function renderUserManagementWorkspace(root) {
                 await writable.close();
 
                 showNotice(
-                    `${finalFilename} has been saved to your selected device location.`,
+                    `${finalFilename} has been saved successfully.`,
                     "success"
                 );
 
                 return;
             }
         } catch (error) {
-            if (error.name === "AbortError") {
-                return;
-            }
+            if (error.name === "AbortError") return;
 
             console.error("File save picker:", error);
         }
 
-        const url = URL.createObjectURL(blob);
+        const downloadUrl = URL.createObjectURL(blob);
         const link = document.createElement("a");
 
-        link.href = url;
+        link.href = downloadUrl;
         link.download = finalFilename;
         link.style.display = "none";
 
@@ -5390,14 +5360,12 @@ function renderUserManagementWorkspace(root) {
             link.remove();
         }, 1000);
 
-        // Do not revoke immediately: mobile browsers may still
-        // be reading the Blob while the download is starting.
         setTimeout(() => {
-            URL.revokeObjectURL(url);
+            URL.revokeObjectURL(downloadUrl);
         }, 60000);
 
         showNotice(
-            `${finalFilename} has been sent to your device's download manager. Check the Downloads folder for the saved file.`,
+            `${finalFilename} has been sent to your device's download manager. Check your Downloads folder.`,
             "success",
             { duration: 6000 }
         );
