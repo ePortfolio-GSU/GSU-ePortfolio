@@ -6086,12 +6086,29 @@ function renderUserManagementWorkspace(root) {
     }
 
     function getSelectedExportSettings() {
+        const typeSelect = root.querySelector("#aegisExportType");
+        const formatSelect = root.querySelector("#aegisExportFileFormat");
+        const sizeSelect = root.querySelector("#aegisExportSize");
+        const orientationSelect = root.querySelector("#aegisExportOrientation");
+        const scaleSelect = root.querySelector("#aegisExportScale");
+
+        if (
+            !typeSelect ||
+            !formatSelect ||
+            !sizeSelect ||
+            !orientationSelect
+        ) {
+            throw new Error(
+                "Account Records export settings are incomplete."
+            );
+        }
+
         return {
-            type: root.querySelector("#aegisExportType").value,
-            format: root.querySelector("#aegisExportFileFormat").value,
-            size: root.querySelector("#aegisExportSize").value,
-            orientation: root.querySelector("#aegisExportOrientation").value,
-            scale: root.querySelector("#aegisExportScale")?.value || "fit-page"
+            type: typeSelect.value,
+            format: formatSelect.value,
+            size: sizeSelect.value,
+            orientation: orientationSelect.value,
+            scale: scaleSelect?.value || "fit-page"
         };
     }
 
