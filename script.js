@@ -6202,10 +6202,16 @@ ${rows.map(record => `
                         box-sizing: border-box;
                     }
 
+                    html,
+                    body {
+                        width: 100%;
+                        min-height: 100%;
+                        background: #fff;
+                    }
+
                     body {
                         margin: 0;
                         padding: 25px;
-                        background: #fff;
                         color: #292929;
                         font-family: Arial, sans-serif;
                     }
@@ -6300,7 +6306,7 @@ ${rows.map(record => `
                 </style>
             </head>
 
-            <body onload="window.focus(); window.print();">
+            <body>
 
                 <header class="print-header">
                     <h1>GSU EMBAKASI ACADEMY</h1>
@@ -6345,6 +6351,55 @@ ${rows.map(record => `
             printWindow.document.write(printDocument);
             printWindow.document.close();
 
+            const startPrinting = async () => {
+                if (printWindow.closed) return;
+
+                try {
+                    if (printWindow.document.fonts &&
+                        printWindow.document.fonts.ready) {
+                        await printWindow.document.fonts.ready;
+                    }
+
+                    if (printWindow.closed) return;
+
+                    printWindow.requestAnimationFrame(() => {
+                        printWindow.requestAnimationFrame(() => {
+                            setTimeout(() => {
+                                if (printWindow.closed) return;
+
+                                try {
+                                    printWindow.focus();
+                                    printWindow.print();
+                                } catch (error) {
+                                    console.error(
+                                        "Chrome print interface:",
+                                        error
+                                    );
+
+                                    showNotice(
+                                        "Chrome could not open the printer interface. Please try Print again.",
+                                        "error"
+                                    );
+                                }
+                            }, 500);
+                        });
+                    });
+
+                } catch (error) {
+                    console.error(
+                        "Account records print preparation:",
+                        error
+                    );
+
+                    showNotice(
+                        "The print document could not finish rendering.",
+                        "error"
+                    );
+                }
+            };
+
+            startPrinting();
+
         } catch (error) {
             printWindow.close();
 
@@ -6353,7 +6408,10 @@ ${rows.map(record => `
                 "error"
             );
 
-            console.error("Account records printing:", error);
+            console.error(
+                "Account records printing:",
+                error
+            );
         }
     }
     root.querySelector("#aegisStatusFilter")
