@@ -4711,7 +4711,7 @@ function renderUserManagementWorkspace(root) {
         // PDF GENERATOR — PROFESSIONAL TABLE DOCUMENT
         // -------------------------------------------------
 
-        function createAccountRecordsPDF() {
+        function createAccountRecordsPDF(logoAsset) {
             const dimensions = {
                 A3: [841.89, 1190.55],
                 A4: [595.28, 841.89],
