@@ -2342,6 +2342,987 @@ function buildSidebar(menuItems) {
         loadIdentityOverview();
     }
 
+    /************************************************
+ * GSU AEGIS
+ * INSTITUTIONAL MANAGEMENT
+ * ONE SHARED ROLE-AWARE WORKSPACE
+ ************************************************/
+
+const INSTITUTIONAL_MANAGEMENT_ACCESS = {
+    ICT_ADMIN: {
+        canManage: true,
+        views: [
+            "overview",
+            "profile",
+            "applications",
+            "enrolments",
+            "transfers",
+            "governance",
+            "departments",
+            "facilities"
+        ]
+    },
+
+    SCHOOL_ADMIN: {
+        canManage: true,
+        views: [
+            "overview",
+            "profile",
+            "applications",
+            "enrolments",
+            "transfers",
+            "governance",
+            "departments",
+            "facilities"
+        ]
+    },
+
+    TEACHER: {
+        canManage: false,
+        views: [
+            "overview",
+            "profile",
+            "governance",
+            "departments",
+            "facilities"
+        ]
+    },
+
+    LEARNER: {
+        canManage: false,
+        views: [
+            "overview",
+            "profile"
+        ]
+    },
+
+    PARENT: {
+        canManage: false,
+        views: [
+            "overview",
+            "profile"
+        ]
+    }
+};
+
+
+const INSTITUTIONAL_VIEW_CONFIG = {
+    profile: {
+        title: "School Profile",
+        subtitle: "Official institutional identity and contact information.",
+        type: "SCHOOL_PROFILE",
+        collection: "profile"
+    },
+
+    applications: {
+        title: "Admissions Applications",
+        subtitle: "Receive, review and manage applications for admission.",
+        type: "ADMISSION",
+        collection: "admissions"
+    },
+
+    enrolments: {
+        title: "Enrolment Register",
+        subtitle: "Maintain the authoritative institutional enrolment register.",
+        type: "ENROLMENT",
+        collection: "enrolments"
+    },
+
+    transfers: {
+        title: "Learner Transfers",
+        subtitle: "Record and manage incoming and outgoing learner transfers.",
+        type: "TRANSFER",
+        collection: "transfers"
+    },
+
+    governance: {
+        title: "Governance & Leadership",
+        subtitle: "Institutional governance and leadership structure.",
+        type: "GOVERNANCE",
+        collection: "governance"
+    },
+
+    departments: {
+        title: "Departments & Units",
+        subtitle: "Institutional departments and administrative units.",
+        type: "DEPARTMENT",
+        collection: "departments"
+    },
+
+    facilities: {
+        title: "Facilities & Campus",
+        subtitle: "School facilities and institutional infrastructure.",
+        type: "FACILITY",
+        collection: "facilities"
+    }
+};
+
+
+const INSTITUTIONAL_FORM_FIELDS = {
+    SCHOOL_PROFILE: [
+        { key: "schoolName", label: "Official School Name", required: true },
+        { key: "motto", label: "School Motto" },
+        { key: "registrationNumber", label: "Registration Number" },
+        { key: "knecCode", label: "KNEC Code" },
+        {
+            key: "schoolType",
+            label: "School Type",
+            type: "select",
+            options: ["Primary", "Junior School", "Secondary", "Comprehensive"]
+        },
+        { key: "address", label: "Physical Address" },
+        { key: "phone", label: "Official Telephone", type: "tel" },
+        { key: "email", label: "Official Email", type: "email" },
+        { key: "website", label: "Official Website", type: "url" },
+        { key: "headTeacher", label: "Head of Institution" },
+        { key: "establishedYear", label: "Year Established", type: "number" }
+    ],
+
+    ADMISSION: [
+        { key: "applicantName", label: "Applicant Full Name", required: true },
+        { key: "dateOfBirth", label: "Date of Birth", type: "date" },
+        {
+            key: "gender",
+            label: "Gender",
+            type: "select",
+            options: ["Male", "Female", "Other"]
+        },
+        { key: "guardianName", label: "Parent / Guardian Name", required: true },
+        { key: "guardianPhone", label: "Guardian Telephone", type: "tel", required: true },
+        { key: "guardianEmail", label: "Guardian Email", type: "email" },
+        { key: "previousSchool", label: "Previous School" },
+        { key: "requestedGrade", label: "Requested Grade / Class", required: true },
+        { key: "applicationYear", label: "Admission Year", type: "number", required: true },
+        { key: "notes", label: "Application Notes", type: "textarea" },
+        {
+            key: "status",
+            label: "Application Status",
+            type: "select",
+            options: [
+                "DRAFT",
+                "SUBMITTED",
+                "UNDER_REVIEW",
+                "APPROVED",
+                "WAITLISTED",
+                "REJECTED",
+                "ENROLLED",
+                "WITHDRAWN"
+            ]
+        }
+    ],
+
+    ENROLMENT: [
+        { key: "studentNumber", label: "Learner Assessment / Admission Number", required: true },
+        { key: "learnerName", label: "Learner Full Name", required: true },
+        { key: "grade", label: "Grade / Class", required: true },
+        { key: "stream", label: "Stream" },
+        { key: "academicYear", label: "Academic Year", type: "number", required: true },
+        { key: "admissionReference", label: "Admission Reference" },
+        {
+            key: "status",
+            label: "Enrolment Status",
+            type: "select",
+            options: ["ACTIVE", "INACTIVE", "COMPLETED", "TRANSFERRED", "WITHDRAWN"]
+        }
+    ],
+
+    TRANSFER: [
+        { key: "studentNumber", label: "Learner Assessment / Admission Number", required: true },
+        { key: "learnerName", label: "Learner Full Name", required: true },
+        {
+            key: "direction",
+            label: "Transfer Direction",
+            type: "select",
+            options: ["INCOMING", "OUTGOING"],
+            required: true
+        },
+        { key: "fromSchool", label: "From School", required: true },
+        { key: "toSchool", label: "To School", required: true },
+        { key: "transferDate", label: "Transfer Date", type: "date", required: true },
+        { key: "reason", label: "Transfer Reason", type: "textarea" },
+        {
+            key: "status",
+            label: "Transfer Status",
+            type: "select",
+            options: ["PENDING", "APPROVED", "REJECTED", "COMPLETED"]
+        }
+    ],
+
+    GOVERNANCE: [
+        { key: "title", label: "Governance Position / Body", required: true },
+        { key: "roleHolder", label: "Office Holder / Responsible Person" },
+        { key: "description", label: "Description", type: "textarea" },
+        {
+            key: "status",
+            label: "Status",
+            type: "select",
+            options: ["ACTIVE", "INACTIVE"]
+        }
+    ],
+
+    DEPARTMENT: [
+        { key: "title", label: "Department / Unit Name", required: true },
+        { key: "departmentHead", label: "Department Head" },
+        { key: "description", label: "Department Description", type: "textarea" },
+        {
+            key: "status",
+            label: "Status",
+            type: "select",
+            options: ["ACTIVE", "INACTIVE"]
+        }
+    ],
+
+    FACILITY: [
+        { key: "title", label: "Facility Name", required: true },
+        { key: "category", label: "Facility Category" },
+        { key: "location", label: "Location" },
+        { key: "description", label: "Description", type: "textarea" },
+        {
+            key: "status",
+            label: "Status",
+            type: "select",
+            options: ["ACTIVE", "INACTIVE"]
+        }
+    ]
+};
+
+
+function renderInstitutionalManagementWorkspace(root) {
+
+    const role = sessionStorage.getItem("userRole");
+    const sessionToken = sessionStorage.getItem("sessionToken");
+
+    const access = INSTITUTIONAL_MANAGEMENT_ACCESS[role];
+
+    if (!access || !sessionToken) {
+        root.innerHTML = `
+            <section class="im-access-denied" role="alert">
+                <h2>Access unavailable</h2>
+                <p>Your session or institutional access could not be verified.</p>
+            </section>
+        `;
+        return;
+    }
+
+    const state = {
+        role: role,
+        canManage: access.canManage,
+        views: access.views,
+        currentView: "overview",
+        editingRecord: null,
+        data: {
+            profile: null,
+            admissions: [],
+            enrolments: [],
+            transfers: [],
+            governance: [],
+            departments: [],
+            facilities: [],
+            summary: {}
+        }
+    };
+
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]);
+    }
+
+
+    function icon(name) {
+
+        const paths = {
+            building:
+                '<path d="M3 21h18M5 21V4h14v17M9 8h2m2 0h2M9 12h2m2 0h2M9 16h2m2 0h2"/>',
+
+            overview:
+                '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>',
+
+            admissions:
+                '<path d="M4 4h16v17H4zM8 8h8M8 12h8M8 16h5"/><path d="M9 2h6"/>',
+
+            enrolment:
+                '<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v8m-4-4h8"/>',
+
+            transfer:
+                '<path d="M4 7h15l-4-4m4 4-4 4M20 17H5l4 4m-4-4 4-4"/>',
+
+            governance:
+                '<path d="M12 3 3 8l9 5 9-5-9-5ZM5 10v7l7 4 7-4v-7M12 13v8"/>',
+
+            department:
+                '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>',
+
+            facility:
+                '<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 10h.01M15 10h.01"/>'
+        };
+
+        return `
+            <svg viewBox="0 0 24 24"
+                 width="19"
+                 height="19"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true"
+                 focusable="false">
+                ${paths[name] || paths.overview}
+            </svg>
+        `;
+    }
+
+
+    const navigation = [
+        {
+            label: "Overview",
+            icon: "overview",
+            view: "overview"
+        },
+        {
+            label: "School Profile",
+            icon: "building",
+            view: "profile"
+        },
+        {
+            group: "Admissions & Enrolment",
+            icon: "admissions",
+            children: [
+                { label: "Applications", view: "applications", icon: "admissions" },
+                { label: "Enrolment Register", view: "enrolments", icon: "enrolment" },
+                { label: "Transfers", view: "transfers", icon: "transfer" }
+            ]
+        },
+        {
+            group: "School Structure",
+            icon: "governance",
+            children: [
+                { label: "Governance & Leadership", view: "governance", icon: "governance" },
+                { label: "Departments & Units", view: "departments", icon: "department" },
+                { label: "Facilities & Campus", view: "facilities", icon: "facility" }
+            ]
+        }
+    ];
+
+
+    function renderNavigation() {
+
+        return navigation.map(item => {
+
+            if (item.view) {
+
+                if (!state.views.includes(item.view)) return "";
+
+                return `
+                    <button type="button"
+                        class="im-nav-item"
+                        data-im-view="${item.view}">
+                        ${icon(item.icon)}
+                        <span>${item.label}</span>
+                    </button>
+                `;
+            }
+
+            const children = item.children.filter(child =>
+                state.views.includes(child.view)
+            );
+
+            if (!children.length) return "";
+
+            return `
+                <details class="im-nav-group">
+                    <summary>
+                        ${icon(item.icon)}
+                        <span>${item.group}</span>
+                        <span class="im-nav-chevron" aria-hidden="true">⌄</span>
+                    </summary>
+
+                    <div class="im-nav-children">
+                        ${children.map(child => `
+                            <button type="button"
+                                class="im-nav-item"
+                                data-im-view="${child.view}">
+                                ${icon(child.icon)}
+                                <span>${child.label}</span>
+                            </button>
+                        `).join("")}
+                    </div>
+                </details>
+            `;
+
+        }).join("");
+    }
+
+
+    root.innerHTML = `
+        <section class="im-shell">
+
+            <header class="im-header">
+                <div class="im-brand">
+                    <span class="im-brand-icon">${icon("building")}</span>
+                    <div>
+                        <span class="im-eyebrow">GSU AEGIS / INSTITUTIONAL SERVICES</span>
+                        <h2>Institutional Management</h2>
+                        <p>School identity, admissions and institutional structure.</p>
+                    </div>
+                </div>
+
+                <span class="im-role">${escapeHTML(role.replace("_", " "))}</span>
+            </header>
+
+            <nav class="im-navigation" aria-label="Institutional Management navigation">
+                ${renderNavigation()}
+            </nav>
+
+            <main class="im-content" id="imContent" aria-live="polite">
+                <p class="im-loading">Loading institutional records...</p>
+            </main>
+
+        </section>
+    `;
+
+
+    const content = root.querySelector("#imContent");
+    const navigationElement = root.querySelector(".im-navigation");
+
+
+    async function requestAPI(payload) {
+
+        const response = await fetch(SESSION_EVENTS_API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "text/plain;charset=UTF-8"
+            },
+            body: JSON.stringify({
+                ...payload,
+                sessionToken: sessionToken
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("The institutional service is unavailable.");
+        }
+
+        const result = await response.json();
+
+        if (!result || result.success !== true) {
+            throw new Error(
+                result?.message || "The institutional request could not be completed."
+            );
+        }
+
+        return result;
+    }
+
+
+    async function loadInstitutionalData() {
+
+        const result = await requestAPI({
+            action: "getInstitutionalWorkspace"
+        });
+
+        state.data = {
+            profile: result.profile || null,
+            admissions: result.admissions || [],
+            enrolments: result.enrolments || [],
+            transfers: result.transfers || [],
+            governance: result.governance || [],
+            departments: result.departments || [],
+            facilities: result.facilities || [],
+            summary: result.summary || {}
+        };
+    }
+
+
+    function renderOverview() {
+
+        const summary = state.data.summary || {};
+
+        const metrics = state.canManage ? `
+            <div class="im-metric-grid">
+                <article class="im-metric">
+                    <span>Applications</span>
+                    <strong>${Number(summary.applications || 0)}</strong>
+                </article>
+
+                <article class="im-metric">
+                    <span>Enrolled Learners</span>
+                    <strong>${Number(summary.enrolments || 0)}</strong>
+                </article>
+
+                <article class="im-metric">
+                    <span>Pending Transfers</span>
+                    <strong>${Number(summary.pendingTransfers || 0)}</strong>
+                </article>
+
+                <article class="im-metric">
+                    <span>Active Departments</span>
+                    <strong>${Number(summary.departments || 0)}</strong>
+                </article>
+            </div>
+        ` : `
+            <div class="im-information-panel">
+                <strong>Institutional information</strong>
+                <p>
+                    Access official school information and the sections
+                    available to your role.
+                </p>
+            </div>
+        `;
+
+        const profile = state.data.profile?.data || {};
+
+        content.innerHTML = `
+            <div class="im-view-heading">
+                <div>
+                    <span class="im-eyebrow">INSTITUTIONAL OVERVIEW</span>
+                    <h3>Institutional Overview</h3>
+                    <p>Central institutional information and operational records.</p>
+                </div>
+
+                <button type="button" class="im-secondary-button"
+                    data-im-refresh>
+                    ${icon("overview")} Refresh
+                </button>
+            </div>
+
+            ${metrics}
+
+            <section class="im-feature-panel">
+                <div class="im-feature-icon">${icon("building")}</div>
+                <div>
+                    <span class="im-eyebrow">OFFICIAL INSTITUTION</span>
+                    <h3>${escapeHTML(profile.schoolName || "School profile not configured")}</h3>
+                    <p>${escapeHTML(profile.motto || "Institutional motto not yet configured.")}</p>
+                </div>
+            </section>
+
+            <div class="im-information-panel">
+                <strong>Record ownership</strong>
+                <p>
+                    Institutional Management owns school profile, admissions,
+                    enrolment, transfers and institutional structure records.
+                    User accounts remain managed separately through Identity & Access.
+                </p>
+            </div>
+        `;
+    }
+
+
+    function renderField(field, value) {
+
+        const safeValue = escapeHTML(value || "");
+        const required = field.required ? "required" : "";
+        const fieldType = field.type || "text";
+
+        if (fieldType === "textarea") {
+            return `
+                <label class="im-field">
+                    <span>${field.label}${field.required ? " *" : ""}</span>
+                    <textarea name="${field.key}" ${required}>${safeValue}</textarea>
+                </label>
+            `;
+        }
+
+        if (fieldType === "select") {
+            return `
+                <label class="im-field">
+                    <span>${field.label}${field.required ? " *" : ""}</span>
+                    <select name="${field.key}" ${required}>
+                        <option value="">Select ${field.label}</option>
+                        ${(field.options || []).map(option => `
+                            <option value="${escapeHTML(option)}"
+                                ${value === option ? "selected" : ""}>
+                                ${escapeHTML(option)}
+                            </option>
+                        `).join("")}
+                    </select>
+                </label>
+            `;
+        }
+
+        return `
+            <label class="im-field">
+                <span>${field.label}${field.required ? " *" : ""}</span>
+                <input
+                    type="${fieldType}"
+                    name="${field.key}"
+                    value="${safeValue}"
+                    ${required}>
+            </label>
+        `;
+    }
+
+
+    function renderRecordForm(type, record) {
+
+        const fields = INSTITUTIONAL_FORM_FIELDS[type] || [];
+        const data = record?.data || {};
+
+        return `
+            <form class="im-record-form" id="imRecordForm">
+
+                <div class="im-form-heading">
+                    <div>
+                        <h4>${record ? "Update Record" : "Create New Record"}</h4>
+                        <p>Complete the required institutional information.</p>
+                    </div>
+                </div>
+
+                <div class="im-form-grid">
+                    ${fields.map(field =>
+                        renderField(field, data[field.key])
+                    ).join("")}
+                </div>
+
+                <div class="im-form-actions">
+                    <button type="button" class="im-cancel-button" data-im-cancel>
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="im-primary-button">
+                        ${record ? "Save Changes" : "Save Record"}
+                    </button>
+                </div>
+
+                <p class="im-message" id="imFormMessage" role="status"></p>
+
+            </form>
+        `;
+    }
+
+
+    function renderRecordCards(records, type) {
+
+        if (!records.length) {
+            return `
+                <div class="im-empty-state">
+                    <strong>No records available</strong>
+                    <p>There are currently no records in this section.</p>
+                </div>
+            `;
+        }
+
+        return `
+            <div class="im-record-grid">
+                ${records.map(record => {
+
+                    const data = record.data || {};
+                    const entries = Object.entries(data)
+                        .filter(([key, value]) =>
+                            key !== "status" && value !== "" && value !== null
+                        )
+                        .slice(0, 4);
+
+                    return `
+                        <article class="im-record-card">
+                            <div class="im-record-heading">
+                                <div>
+                                    <span class="im-reference">
+                                        ${escapeHTML(record.referenceNo || "")}
+                                    </span>
+                                    <h4>${escapeHTML(
+                                        data.title ||
+                                        data.applicantName ||
+                                        data.learnerName ||
+                                        data.schoolName ||
+                                        "Institutional Record"
+                                    )}</h4>
+                                </div>
+
+                                <span class="im-status">
+                                    ${escapeHTML(record.status || "ACTIVE")}
+                                </span>
+                            </div>
+
+                            <div class="im-record-details">
+                                ${entries.map(([key, value]) => `
+                                    <div>
+                                        <span>${escapeHTML(
+                                            key.replace(/([A-Z])/g, " $1")
+                                                .replace(/^./, character => character.toUpperCase())
+                                        )}</span>
+                                        <strong>${escapeHTML(value)}</strong>
+                                    </div>
+                                `).join("")}
+                            </div>
+
+                            ${state.canManage ? `
+                                <button type="button"
+                                    class="im-edit-button"
+                                    data-im-edit="${escapeHTML(record.recordId)}">
+                                    Edit Record
+                                </button>
+                            ` : ""}
+                        </article>
+                    `;
+                }).join("")}
+            </div>
+        `;
+    }
+
+
+    function renderReadOnlyProfile(record) {
+
+        if (!record) {
+            return `
+                <div class="im-empty-state">
+                    <strong>School profile not yet configured</strong>
+                    <p>Official institutional information will appear here when published.</p>
+                </div>
+            `;
+        }
+
+        return renderRecordCards([record], "SCHOOL_PROFILE");
+    }
+
+
+    function renderCurrentView() {
+
+        if (!state.views.includes(state.currentView)) {
+            state.currentView = "overview";
+        }
+
+        navigationElement.querySelectorAll("[data-im-view]")
+            .forEach(button => {
+                const active = button.dataset.imView === state.currentView;
+                button.classList.toggle("active", active);
+
+                if (active) {
+                    button.setAttribute("aria-current", "page");
+                } else {
+                    button.removeAttribute("aria-current");
+                }
+            });
+
+        if (state.currentView === "overview") {
+            renderOverview();
+            return;
+        }
+
+        const config = INSTITUTIONAL_VIEW_CONFIG[state.currentView];
+
+        if (!config) {
+            content.innerHTML = `
+                <div class="im-empty-state">
+                    <strong>Section unavailable</strong>
+                </div>
+            `;
+            return;
+        }
+
+        const heading = `
+            <div class="im-view-heading">
+                <div>
+                    <span class="im-eyebrow">INSTITUTIONAL MANAGEMENT</span>
+                    <h3>${config.title}</h3>
+                    <p>${config.subtitle}</p>
+                </div>
+            </div>
+        `;
+
+        if (state.currentView === "profile") {
+
+            const profile = state.data.profile;
+
+            content.innerHTML = `
+                ${heading}
+
+                ${state.canManage ? `
+                    <div class="im-toolbar">
+                        <button type="button"
+                            class="im-primary-button"
+                            data-im-new>
+                            ${profile ? "Edit School Profile" : "Create School Profile"}
+                        </button>
+                    </div>
+                ` : ""}
+
+                ${state.editingRecord
+                    ? renderRecordForm("SCHOOL_PROFILE", state.editingRecord)
+                    : renderReadOnlyProfile(profile)}
+            `;
+
+            return;
+        }
+
+        const records = state.data[config.collection] || [];
+
+        content.innerHTML = `
+            ${heading}
+
+            ${state.canManage ? `
+                <div class="im-toolbar">
+                    <button type="button"
+                        class="im-primary-button"
+                        data-im-new>
+                        Add ${config.title.replace(/s$/, "")}
+                    </button>
+                </div>
+            ` : ""}
+
+            ${state.editingRecord
+                ? renderRecordForm(config.type, state.editingRecord)
+                : renderRecordCards(records, config.type)}
+        `;
+    }
+
+
+    async function refreshWorkspace() {
+
+        content.innerHTML = `
+            <p class="im-loading">Refreshing institutional records...</p>
+        `;
+
+        try {
+            await loadInstitutionalData();
+            state.editingRecord = null;
+            renderCurrentView();
+        } catch (error) {
+            content.innerHTML = `
+                <div class="im-error-state" role="alert">
+                    <strong>Unable to load institutional records</strong>
+                    <p>${escapeHTML(error.message)}</p>
+                    <button type="button" class="im-secondary-button"
+                        data-im-refresh>Try Again</button>
+                </div>
+            `;
+        }
+    }
+
+
+    navigationElement.addEventListener("click", event => {
+
+        const button = event.target.closest("[data-im-view]");
+
+        if (!button) return;
+
+        state.currentView = button.dataset.imView;
+        state.editingRecord = null;
+
+        renderCurrentView();
+    });
+
+
+    root.addEventListener("click", async event => {
+
+        const refresh = event.target.closest("[data-im-refresh]");
+
+        if (refresh) {
+            await refreshWorkspace();
+            return;
+        }
+
+        const cancel = event.target.closest("[data-im-cancel]");
+
+        if (cancel) {
+            state.editingRecord = null;
+            renderCurrentView();
+            return;
+        }
+
+        const create = event.target.closest("[data-im-new]");
+
+        if (create) {
+            const config = INSTITUTIONAL_VIEW_CONFIG[state.currentView];
+
+            const existing = state.currentView === "profile"
+                ? state.data.profile
+                : null;
+
+            state.editingRecord = existing || null;
+
+            renderCurrentView();
+
+            if (!existing && config) {
+                state.editingRecord = null;
+            }
+
+            return;
+        }
+
+        const edit = event.target.closest("[data-im-edit]");
+
+        if (edit) {
+
+            if (!state.canManage) return;
+
+            const config = INSTITUTIONAL_VIEW_CONFIG[state.currentView];
+            const records = state.data[config.collection] || [];
+
+            state.editingRecord = records.find(record =>
+                record.recordId === edit.dataset.imEdit
+            ) || null;
+
+            renderCurrentView();
+        }
+    });
+
+
+    root.addEventListener("submit", async event => {
+
+        const form = event.target.closest("#imRecordForm");
+
+        if (!form) return;
+
+        event.preventDefault();
+
+        if (!state.canManage) {
+            return;
+        }
+
+        const config = INSTITUTIONAL_VIEW_CONFIG[state.currentView];
+        const type = state.currentView === "profile"
+            ? "SCHOOL_PROFILE"
+            : config?.type;
+
+        if (!type) return;
+
+        const submitButton = form.querySelector('button[type="submit"]');
+        const message = form.querySelector("#imFormMessage");
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Saving...";
+
+        try {
+
+            const recordData = Object.fromEntries(
+                new FormData(form).entries()
+            );
+
+            const result = await requestAPI({
+                action: "saveInstitutionalRecord",
+                record: {
+                    recordType: type,
+                    recordId: state.editingRecord?.recordId || "",
+                    recordData: recordData
+                }
+            });
+
+            state.editingRecord = null;
+
+            await loadInstitutionalData();
+            renderCurrentView();
+
+        } catch (error) {
+
+            message.textContent = error.message;
+            message.classList.add("is-error");
+
+            submitButton.disabled = false;
+            submitButton.textContent = "Retry Save";
+        }
+    });
+
+
+    refreshWorkspace();
+}
 
    function showModulePage(item) {
 
