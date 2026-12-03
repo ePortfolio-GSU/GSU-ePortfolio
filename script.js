@@ -2345,252 +2345,117 @@ function buildSidebar(menuItems) {
     /************************************************
  * GSU AEGIS
  * INSTITUTIONAL MANAGEMENT
- * ONE SHARED ROLE-AWARE WORKSPACE
+ * BACKEND-ALIGNED ROLE-AWARE WORKSPACE
  ************************************************/
 
 const INSTITUTIONAL_MANAGEMENT_ACCESS = {
     ICT_ADMIN: {
         canManage: true,
         views: [
-            "overview",
-            "profile",
-            "applications",
-            "enrolments",
-            "transfers",
-            "governance",
-            "departments",
-            "facilities"
+            "overview", "profile", "applications",
+            "enrolments", "transfers", "departments",
+            "levels", "classes", "streams", "academic_years",
+            "houses", "facilities", "policies", "contacts"
         ]
     },
 
     SCHOOL_ADMIN: {
         canManage: true,
         views: [
-            "overview",
-            "profile",
-            "applications",
-            "enrolments",
-            "transfers",
-            "governance",
-            "departments",
-            "facilities"
+            "overview", "profile", "applications",
+            "enrolments", "transfers", "departments",
+            "levels", "classes", "streams", "academic_years",
+            "houses", "facilities", "policies", "contacts"
         ]
     },
 
     TEACHER: {
         canManage: false,
-        views: [
-            "overview",
-            "profile",
-            "governance",
-            "departments",
-            "facilities"
-        ]
+        views: ["overview", "profile", "transferRequest"]
     },
 
     LEARNER: {
         canManage: false,
-        views: [
-            "overview",
-            "profile"
-        ]
+        views: ["overview", "profile", "transferRequest"]
     },
 
     PARENT: {
         canManage: false,
-        views: [
-            "overview",
-            "profile"
-        ]
+        views: ["overview", "profile", "apply"]
     }
 };
 
 
 const INSTITUTIONAL_VIEW_CONFIG = {
-    profile: {
-        title: "School Profile",
-        subtitle: "Official institutional identity and contact information.",
-        type: "SCHOOL_PROFILE",
-        collection: "profile"
-    },
-
-    applications: {
-        title: "Admissions Applications",
-        subtitle: "Receive, review and manage applications for admission.",
-        type: "ADMISSION",
-        collection: "admissions"
-    },
-
-    enrolments: {
-        title: "Enrolment Register",
-        subtitle: "Maintain the authoritative institutional enrolment register.",
-        type: "ENROLMENT",
-        collection: "enrolments"
-    },
-
-    transfers: {
-        title: "Learner Transfers",
-        subtitle: "Record and manage incoming and outgoing learner transfers.",
-        type: "TRANSFER",
-        collection: "transfers"
-    },
-
-    governance: {
-        title: "Governance & Leadership",
-        subtitle: "Institutional governance and leadership structure.",
-        type: "GOVERNANCE",
-        collection: "governance"
-    },
-
     departments: {
         title: "Departments & Units",
-        subtitle: "Institutional departments and administrative units.",
-        type: "DEPARTMENT",
-        collection: "departments"
+        subtitle: "Manage institutional departments and administrative units.",
+        type: "DEPARTMENT"
     },
-
+    levels: {
+        title: "Education Levels",
+        subtitle: "Maintain the institution's education levels.",
+        type: "LEVEL"
+    },
+    classes: {
+        title: "Classes",
+        subtitle: "Manage official class records.",
+        type: "CLASS"
+    },
+    streams: {
+        title: "Streams",
+        subtitle: "Manage class streams and their parent classes.",
+        type: "STREAM"
+    },
+    academic_years: {
+        title: "Academic Years",
+        subtitle: "Maintain institutional academic-year records.",
+        type: "ACADEMIC_YEAR"
+    },
+    houses: {
+        title: "Houses",
+        subtitle: "Manage school houses and their records.",
+        type: "HOUSE"
+    },
     facilities: {
-        title: "Facilities & Campus",
-        subtitle: "School facilities and institutional infrastructure.",
-        type: "FACILITY",
-        collection: "facilities"
+        title: "Facilities",
+        subtitle: "Maintain institutional facilities and infrastructure.",
+        type: "FACILITY"
+    },
+    policies: {
+        title: "Policies",
+        subtitle: "Maintain institutional policy records.",
+        type: "POLICY"
+    },
+    contacts: {
+        title: "Institutional Contacts",
+        subtitle: "Maintain official institutional contact records.",
+        type: "CONTACT"
     }
 };
 
 
-const INSTITUTIONAL_FORM_FIELDS = {
-    SCHOOL_PROFILE: [
-        { key: "schoolName", label: "Official School Name", required: true },
-        { key: "motto", label: "School Motto" },
-        { key: "registrationNumber", label: "Registration Number" },
-        { key: "knecCode", label: "KNEC Code" },
-        {
-            key: "schoolType",
-            label: "School Type",
-            type: "select",
-            options: ["Primary", "Junior School", "Secondary", "Comprehensive"]
-        },
-        { key: "address", label: "Physical Address" },
-        { key: "phone", label: "Official Telephone", type: "tel" },
-        { key: "email", label: "Official Email", type: "email" },
-        { key: "website", label: "Official Website", type: "url" },
-        { key: "headTeacher", label: "Head of Institution" },
-        { key: "establishedYear", label: "Year Established", type: "number" }
-    ],
-
-    ADMISSION: [
-        { key: "applicantName", label: "Applicant Full Name", required: true },
-        { key: "dateOfBirth", label: "Date of Birth", type: "date" },
-        {
-            key: "gender",
-            label: "Gender",
-            type: "select",
-            options: ["Male", "Female", "Other"]
-        },
-        { key: "guardianName", label: "Parent / Guardian Name", required: true },
-        { key: "guardianPhone", label: "Guardian Telephone", type: "tel", required: true },
-        { key: "guardianEmail", label: "Guardian Email", type: "email" },
-        { key: "previousSchool", label: "Previous School" },
-        { key: "requestedGrade", label: "Requested Grade / Class", required: true },
-        { key: "applicationYear", label: "Admission Year", type: "number", required: true },
-        { key: "notes", label: "Application Notes", type: "textarea" },
-        {
-            key: "status",
-            label: "Application Status",
-            type: "select",
-            options: [
-                "DRAFT",
-                "SUBMITTED",
-                "UNDER_REVIEW",
-                "APPROVED",
-                "WAITLISTED",
-                "REJECTED",
-                "ENROLLED",
-                "WITHDRAWN"
-            ]
-        }
-    ],
-
-    ENROLMENT: [
-        { key: "studentNumber", label: "Learner Assessment / Admission Number", required: true },
-        { key: "learnerName", label: "Learner Full Name", required: true },
-        { key: "grade", label: "Grade / Class", required: true },
-        { key: "stream", label: "Stream" },
-        { key: "academicYear", label: "Academic Year", type: "number", required: true },
-        { key: "admissionReference", label: "Admission Reference" },
-        {
-            key: "status",
-            label: "Enrolment Status",
-            type: "select",
-            options: ["ACTIVE", "INACTIVE", "COMPLETED", "TRANSFERRED", "WITHDRAWN"]
-        }
-    ],
-
-    TRANSFER: [
-        { key: "studentNumber", label: "Learner Assessment / Admission Number", required: true },
-        { key: "learnerName", label: "Learner Full Name", required: true },
-        {
-            key: "direction",
-            label: "Transfer Direction",
-            type: "select",
-            options: ["INCOMING", "OUTGOING"],
-            required: true
-        },
-        { key: "fromSchool", label: "From School", required: true },
-        { key: "toSchool", label: "To School", required: true },
-        { key: "transferDate", label: "Transfer Date", type: "date", required: true },
-        { key: "reason", label: "Transfer Reason", type: "textarea" },
-        {
-            key: "status",
-            label: "Transfer Status",
-            type: "select",
-            options: ["PENDING", "APPROVED", "REJECTED", "COMPLETED"]
-        }
-    ],
-
-    GOVERNANCE: [
-        { key: "title", label: "Governance Position / Body", required: true },
-        { key: "roleHolder", label: "Office Holder / Responsible Person" },
-        { key: "description", label: "Description", type: "textarea" },
-        {
-            key: "status",
-            label: "Status",
-            type: "select",
-            options: ["ACTIVE", "INACTIVE"]
-        }
-    ],
-
-    DEPARTMENT: [
-        { key: "title", label: "Department / Unit Name", required: true },
-        { key: "departmentHead", label: "Department Head" },
-        { key: "description", label: "Department Description", type: "textarea" },
-        {
-            key: "status",
-            label: "Status",
-            type: "select",
-            options: ["ACTIVE", "INACTIVE"]
-        }
-    ],
-
-    FACILITY: [
-        { key: "title", label: "Facility Name", required: true },
-        { key: "category", label: "Facility Category" },
-        { key: "location", label: "Location" },
-        { key: "description", label: "Description", type: "textarea" },
-        {
-            key: "status",
-            label: "Status",
-            type: "select",
-            options: ["ACTIVE", "INACTIVE"]
-        }
-    ]
-};
+const INSTITUTIONAL_PROFILE_FIELDS = [
+    { key: "institutionName", label: "Official Institution Name", required: true },
+    { key: "motto", label: "Institutional Motto" },
+    { key: "registrationNumber", label: "Registration Number" },
+    { key: "principalName", label: "Head of Institution" },
+    { key: "establishedYear", label: "Year Established", type: "number" },
+    { key: "address", label: "Physical Address" },
+    { key: "phone", label: "Official Telephone", type: "tel" },
+    { key: "email", label: "Official Email", type: "email" },
+    { key: "website", label: "Official Website", type: "url" },
+    { key: "logoUrl", label: "Institution Logo URL", type: "url" },
+    { key: "vision", label: "Institutional Vision", type: "textarea" },
+    { key: "mission", label: "Institutional Mission", type: "textarea" }
+];
 
 
 function renderInstitutionalManagementWorkspace(root) {
 
     const role = sessionStorage.getItem("userRole");
     const sessionToken = sessionStorage.getItem("sessionToken");
+    const username = sessionStorage.getItem("username");
 
     const access = INSTITUTIONAL_MANAGEMENT_ACCESS[role];
 
@@ -2605,20 +2470,21 @@ function renderInstitutionalManagementWorkspace(root) {
     }
 
     const state = {
-        role: role,
+        role,
         canManage: access.canManage,
         views: access.views,
         currentView: "overview",
         editingRecord: null,
+        editingProfile: false,
+        showApplicationForm: false,
+        showEnrolmentForm: false,
+        showTransferForm: false,
         data: {
-            profile: null,
-            admissions: [],
+            profile: {},
+            records: [],
+            applications: [],
             enrolments: [],
-            transfers: [],
-            governance: [],
-            departments: [],
-            facilities: [],
-            summary: {}
+            transfers: []
         }
     };
 
@@ -2634,89 +2500,97 @@ function renderInstitutionalManagementWorkspace(root) {
     }
 
 
+    function notify(message, type = "info") {
+        if (window.GSUNotify && typeof window.GSUNotify[type] === "function") {
+            window.GSUNotify[type](message);
+        }
+    }
+
+
+    function formatDate(value) {
+        if (!value) return "—";
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return escapeHTML(value);
+        }
+
+        return date.toLocaleDateString("en-KE", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+
     function icon(name) {
-
         const paths = {
-            building:
-                '<path d="M3 21h18M5 21V4h14v17M9 8h2m2 0h2M9 12h2m2 0h2M9 16h2m2 0h2"/>',
-
             overview:
                 '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>',
-
+            building:
+                '<path d="M3 21h18M5 21V4h14v17M9 8h2m2 0h2M9 12h2m2 0h2M9 16h2m2 0h2"/>',
             admissions:
                 '<path d="M4 4h16v17H4zM8 8h8M8 12h8M8 16h5"/><path d="M9 2h6"/>',
-
             enrolment:
                 '<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M19 8v8m-4-4h8"/>',
-
             transfer:
                 '<path d="M4 7h15l-4-4m4 4-4 4M20 17H5l4 4m-4-4 4-4"/>',
-
-            governance:
-                '<path d="M12 3 3 8l9 5 9-5-9-5ZM5 10v7l7 4 7-4v-7M12 13v8"/>',
-
-            department:
-                '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>',
-
-            facility:
-                '<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 10h.01M15 10h.01"/>'
+            records:
+                '<path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/>'
         };
 
         return `
             <svg viewBox="0 0 24 24"
-                 width="19"
-                 height="19"
+                 width="19" height="19"
                  fill="none"
                  stroke="currentColor"
                  stroke-width="1.8"
                  stroke-linecap="round"
                  stroke-linejoin="round"
-                 aria-hidden="true"
-                 focusable="false">
-                ${paths[name] || paths.overview}
+                 aria-hidden="true">
+                ${paths[name] || paths.records}
             </svg>
         `;
     }
 
 
     const navigation = [
-        {
-            label: "Overview",
-            icon: "overview",
-            view: "overview"
-        },
-        {
-            label: "School Profile",
-            icon: "building",
-            view: "profile"
-        },
+        { label: "Overview", view: "overview", icon: "overview" },
+        { label: "Institution Profile", view: "profile", icon: "building" },
         {
             group: "Admissions & Enrolment",
             icon: "admissions",
             children: [
                 { label: "Applications", view: "applications", icon: "admissions" },
                 { label: "Enrolment Register", view: "enrolments", icon: "enrolment" },
-                { label: "Transfers", view: "transfers", icon: "transfer" }
+                { label: "Learner Transfers", view: "transfers", icon: "transfer" }
             ]
         },
         {
-            group: "School Structure",
-            icon: "governance",
+            group: "Institutional Structure",
+            icon: "records",
             children: [
-                { label: "Governance & Leadership", view: "governance", icon: "governance" },
-                { label: "Departments & Units", view: "departments", icon: "department" },
-                { label: "Facilities & Campus", view: "facilities", icon: "facility" }
+                { label: "Departments & Units", view: "departments" },
+                { label: "Education Levels", view: "levels" },
+                { label: "Classes", view: "classes" },
+                { label: "Streams", view: "streams" },
+                { label: "Academic Years", view: "academic_years" },
+                { label: "Houses", view: "houses" },
+                { label: "Facilities", view: "facilities" },
+                { label: "Policies", view: "policies" },
+                { label: "Institutional Contacts", view: "contacts" }
             ]
-        }
+        },
+        { label: "Apply for Admission", view: "apply", icon: "admissions" },
+        { label: "Request Class Transfer", view: "transferRequest", icon: "transfer" }
     ];
 
 
     function renderNavigation() {
-
         return navigation.map(item => {
 
             if (item.view) {
-
                 if (!state.views.includes(item.view)) return "";
 
                 return `
@@ -2742,27 +2616,24 @@ function renderInstitutionalManagementWorkspace(root) {
                         <span>${item.group}</span>
                         <span class="im-nav-chevron" aria-hidden="true">⌄</span>
                     </summary>
-
                     <div class="im-nav-children">
                         ${children.map(child => `
                             <button type="button"
                                 class="im-nav-item"
                                 data-im-view="${child.view}">
-                                ${icon(child.icon)}
+                                ${icon(child.icon || "records")}
                                 <span>${child.label}</span>
                             </button>
                         `).join("")}
                     </div>
                 </details>
             `;
-
         }).join("");
     }
 
 
     root.innerHTML = `
         <section class="im-shell">
-
             <header class="im-header">
                 <div class="im-brand">
                     <span class="im-brand-icon">${icon("building")}</span>
@@ -2772,8 +2643,7 @@ function renderInstitutionalManagementWorkspace(root) {
                         <p>School identity, admissions and institutional structure.</p>
                     </div>
                 </div>
-
-                <span class="im-role">${escapeHTML(role.replace("_", " "))}</span>
+                <span class="im-role">${escapeHTML(role.replace(/_/g, " "))}</span>
             </header>
 
             <nav class="im-navigation" aria-label="Institutional Management navigation">
@@ -2783,7 +2653,6 @@ function renderInstitutionalManagementWorkspace(root) {
             <main class="im-content" id="imContent" aria-live="polite">
                 <p class="im-loading">Loading institutional records...</p>
             </main>
-
         </section>
     `;
 
@@ -2793,7 +2662,6 @@ function renderInstitutionalManagementWorkspace(root) {
 
 
     async function requestAPI(payload) {
-
         const response = await fetch(SESSION_EVENTS_API_URL, {
             method: "POST",
             headers: {
@@ -2801,7 +2669,7 @@ function renderInstitutionalManagementWorkspace(root) {
             },
             body: JSON.stringify({
                 ...payload,
-                sessionToken: sessionToken
+                sessionToken
             })
         });
 
@@ -2823,74 +2691,94 @@ function renderInstitutionalManagementWorkspace(root) {
 
     async function loadInstitutionalData() {
 
-        const result = await requestAPI({
-            action: "getInstitutionalWorkspace"
+        const profileResult = await requestAPI({
+            action: "getInstitutionProfile"
         });
 
-        state.data = {
-            profile: result.profile || null,
-            admissions: result.admissions || [],
-            enrolments: result.enrolments || [],
-            transfers: result.transfers || [],
-            governance: result.governance || [],
-            departments: result.departments || [],
-            facilities: result.facilities || [],
-            summary: result.summary || {}
-        };
+        state.data.profile = profileResult.profile || {};
+
+        if (!state.canManage) {
+            state.data.records = [];
+            state.data.applications = [];
+            state.data.enrolments = [];
+            state.data.transfers = [];
+            return;
+        }
+
+        const [
+            recordsResult,
+            applicationsResult,
+            enrolmentsResult,
+            transfersResult
+        ] = await Promise.all([
+            requestAPI({ action: "getInstitutionalRecords" }),
+            requestAPI({ action: "getAdmissionApplications" }),
+            requestAPI({ action: "getLearnerEnrolments" }),
+            requestAPI({ action: "getLearnerTransfers" })
+        ]);
+
+        state.data.records = recordsResult.records || [];
+        state.data.applications = applicationsResult.applications || [];
+        state.data.enrolments = enrolmentsResult.enrolments || [];
+        state.data.transfers = transfersResult.transfers || [];
+    }
+
+
+    function renderViewHeading(title, subtitle) {
+        return `
+            <div class="im-view-heading">
+                <div>
+                    <span class="im-eyebrow">INSTITUTIONAL MANAGEMENT</span>
+                    <h3>${escapeHTML(title)}</h3>
+                    <p>${escapeHTML(subtitle)}</p>
+                </div>
+                <button type="button" class="im-secondary-button" data-im-refresh>
+                    Refresh
+                </button>
+            </div>
+        `;
     }
 
 
     function renderOverview() {
-
-        const summary = state.data.summary || {};
+        const profile = state.data.profile || {};
 
         const metrics = state.canManage ? `
             <div class="im-metric-grid">
                 <article class="im-metric">
-                    <span>Applications</span>
-                    <strong>${Number(summary.applications || 0)}</strong>
+                    <span>Admission Applications</span>
+                    <strong>${state.data.applications.length}</strong>
                 </article>
-
                 <article class="im-metric">
-                    <span>Enrolled Learners</span>
-                    <strong>${Number(summary.enrolments || 0)}</strong>
+                    <span>Enrolment Records</span>
+                    <strong>${state.data.enrolments.length}</strong>
                 </article>
-
                 <article class="im-metric">
                     <span>Pending Transfers</span>
-                    <strong>${Number(summary.pendingTransfers || 0)}</strong>
+                    <strong>${state.data.transfers.filter(x =>
+                        String(x.status).toUpperCase() === "PENDING"
+                    ).length}</strong>
                 </article>
-
                 <article class="im-metric">
-                    <span>Active Departments</span>
-                    <strong>${Number(summary.departments || 0)}</strong>
+                    <span>Institutional Records</span>
+                    <strong>${state.data.records.length}</strong>
                 </article>
             </div>
         ` : `
             <div class="im-information-panel">
                 <strong>Institutional information</strong>
                 <p>
-                    Access official school information and the sections
-                    available to your role.
+                    View official institutional information and the services
+                    available to your account.
                 </p>
             </div>
         `;
 
-        const profile = state.data.profile?.data || {};
-
         content.innerHTML = `
-            <div class="im-view-heading">
-                <div>
-                    <span class="im-eyebrow">INSTITUTIONAL OVERVIEW</span>
-                    <h3>Institutional Overview</h3>
-                    <p>Central institutional information and operational records.</p>
-                </div>
-
-                <button type="button" class="im-secondary-button"
-                    data-im-refresh>
-                    ${icon("overview")} Refresh
-                </button>
-            </div>
+            ${renderViewHeading(
+                "Institutional Overview",
+                "Central institutional identity and operational records."
+            )}
 
             ${metrics}
 
@@ -2898,188 +2786,575 @@ function renderInstitutionalManagementWorkspace(root) {
                 <div class="im-feature-icon">${icon("building")}</div>
                 <div>
                     <span class="im-eyebrow">OFFICIAL INSTITUTION</span>
-                    <h3>${escapeHTML(profile.schoolName || "School profile not configured")}</h3>
-                    <p>${escapeHTML(profile.motto || "Institutional motto not yet configured.")}</p>
+                    <h3>${escapeHTML(
+                        profile.institutionName || "Institution profile not configured"
+                    )}</h3>
+                    <p>${escapeHTML(
+                        profile.motto || "Institutional motto not yet configured."
+                    )}</p>
                 </div>
             </section>
 
             <div class="im-information-panel">
-                <strong>Record ownership</strong>
+                <strong>Data ownership</strong>
                 <p>
-                    Institutional Management owns school profile, admissions,
-                    enrolment, transfers and institutional structure records.
-                    User accounts remain managed separately through Identity & Access.
+                    Institutional Management maintains the official institution
+                    profile, admissions, learner enrolments, transfers and
+                    institutional structure. User accounts remain managed
+                    separately through Identity & Access Management.
                 </p>
             </div>
         `;
     }
 
 
-    function renderField(field, value) {
+    function renderFields(fields, values = {}) {
+        return fields.map(field => {
+            const value = values[field.key] ?? "";
+            const required = field.required ? "required" : "";
+            const type = field.type || "text";
 
-        const safeValue = escapeHTML(value || "");
-        const required = field.required ? "required" : "";
-        const fieldType = field.type || "text";
+            if (type === "textarea") {
+                return `
+                    <label class="im-field">
+                        <span>${escapeHTML(field.label)}${field.required ? " *" : ""}</span>
+                        <textarea name="${field.key}" ${required}>${escapeHTML(value)}</textarea>
+                    </label>
+                `;
+            }
 
-        if (fieldType === "textarea") {
             return `
                 <label class="im-field">
-                    <span>${field.label}${field.required ? " *" : ""}</span>
-                    <textarea name="${field.key}" ${required}>${safeValue}</textarea>
+                    <span>${escapeHTML(field.label)}${field.required ? " *" : ""}</span>
+                    <input type="${type}"
+                        name="${field.key}"
+                        value="${escapeHTML(value)}"
+                        ${required}>
                 </label>
             `;
-        }
+        }).join("");
+    }
 
-        if (fieldType === "select") {
-            return `
-                <label class="im-field">
-                    <span>${field.label}${field.required ? " *" : ""}</span>
-                    <select name="${field.key}" ${required}>
-                        <option value="">Select ${field.label}</option>
-                        ${(field.options || []).map(option => `
-                            <option value="${escapeHTML(option)}"
-                                ${value === option ? "selected" : ""}>
-                                ${escapeHTML(option)}
-                            </option>
-                        `).join("")}
-                    </select>
-                </label>
-            `;
-        }
 
-        return `
-            <label class="im-field">
-                <span>${field.label}${field.required ? " *" : ""}</span>
-                <input
-                    type="${fieldType}"
-                    name="${field.key}"
-                    value="${safeValue}"
-                    ${required}>
-            </label>
+    function renderProfileView() {
+        const profile = state.data.profile || {};
+
+        content.innerHTML = `
+            ${renderViewHeading(
+                "Institution Profile",
+                "Official institutional identity and contact information."
+            )}
+
+            ${state.canManage ? `
+                <div class="im-toolbar">
+                    <button type="button" class="im-primary-button" data-im-edit-profile>
+                        ${state.editingProfile ? "Close Editor" : "Edit Institution Profile"}
+                    </button>
+                </div>
+            ` : ""}
+
+            ${state.editingProfile && state.canManage ? `
+                <form class="im-record-form" id="imProfileForm">
+                    <div class="im-form-grid">
+                        ${renderFields(INSTITUTIONAL_PROFILE_FIELDS, profile)}
+                    </div>
+                    <div class="im-form-actions">
+                        <button type="button" class="im-cancel-button" data-im-cancel>
+                            Cancel
+                        </button>
+                        <button type="submit" class="im-primary-button">
+                            Save Institution Profile
+                        </button>
+                    </div>
+                    <p class="im-message" id="imFormMessage" role="status"></p>
+                </form>
+            ` : `
+                <div class="im-record-grid">
+                    ${INSTITUTIONAL_PROFILE_FIELDS.map(field => `
+                        <article class="im-record-card">
+                            <div class="im-record-heading">
+                                <h4>${escapeHTML(field.label)}</h4>
+                            </div>
+                            <div class="im-record-details">
+                                <div>
+                                    <strong>${escapeHTML(profile[field.key] || "Not provided")}</strong>
+                                </div>
+                            </div>
+                        </article>
+                    `).join("")}
+                </div>
+            `}
         `;
     }
 
 
-    function renderRecordForm(type, record) {
-
-        const fields = INSTITUTIONAL_FORM_FIELDS[type] || [];
-        const data = record?.data || {};
+    function renderRecordForm(type, record = null) {
+        const data = record || {};
+        const metadata = data.metadata || {};
 
         return `
             <form class="im-record-form" id="imRecordForm">
-
-                <div class="im-form-heading">
-                    <div>
-                        <h4>${record ? "Update Record" : "Create New Record"}</h4>
-                        <p>Complete the required institutional information.</p>
-                    </div>
-                </div>
-
                 <div class="im-form-grid">
-                    ${fields.map(field =>
-                        renderField(field, data[field.key])
-                    ).join("")}
+                    <label class="im-field">
+                        <span>Record Code *</span>
+                        <input name="code" maxlength="60"
+                            value="${escapeHTML(data.code || "")}" required>
+                    </label>
+
+                    <label class="im-field">
+                        <span>Record Name *</span>
+                        <input name="name" maxlength="150"
+                            value="${escapeHTML(data.name || "")}" required>
+                    </label>
+
+                    <label class="im-field">
+                        <span>Parent Record ID</span>
+                        <input name="parentId" maxlength="100"
+                            value="${escapeHTML(data.parentId || "")}">
+                    </label>
+
+                    <label class="im-field">
+                        <span>Status</span>
+                        <select name="status">
+                            ${["ACTIVE", "INACTIVE", "ARCHIVED"].map(status => `
+                                <option value="${status}"
+                                    ${String(data.status || "ACTIVE").toUpperCase() === status ? "selected" : ""}>
+                                    ${status}
+                                </option>
+                            `).join("")}
+                        </select>
+                    </label>
+
+                    <label class="im-field">
+                        <span>Description</span>
+                        <textarea name="description" maxlength="2000">${escapeHTML(data.description || "")}</textarea>
+                    </label>
+
+                    <label class="im-field">
+                        <span>Additional Metadata (JSON)</span>
+                        <textarea name="metadata" spellcheck="false">${escapeHTML(JSON.stringify(metadata, null, 2))}</textarea>
+                    </label>
                 </div>
 
                 <div class="im-form-actions">
                     <button type="button" class="im-cancel-button" data-im-cancel>
                         Cancel
                     </button>
-
                     <button type="submit" class="im-primary-button">
-                        ${record ? "Save Changes" : "Save Record"}
+                        Save ${escapeHTML(type.replace(/_/g, " ").toLowerCase())}
                     </button>
                 </div>
 
                 <p class="im-message" id="imFormMessage" role="status"></p>
-
             </form>
         `;
     }
 
 
-    function renderRecordCards(records, type) {
-
+    function renderRecordCards(records) {
         if (!records.length) {
             return `
                 <div class="im-empty-state">
                     <strong>No records available</strong>
-                    <p>There are currently no records in this section.</p>
+                    <p>No records have been created in this section.</p>
                 </div>
             `;
         }
 
         return `
             <div class="im-record-grid">
-                ${records.map(record => {
+                ${records.map(record => `
+                    <article class="im-record-card">
+                        <div class="im-record-heading">
+                            <div>
+                                <span class="im-reference">${escapeHTML(record.code)}</span>
+                                <h4>${escapeHTML(record.name)}</h4>
+                            </div>
+                            <span class="im-status">${escapeHTML(record.status)}</span>
+                        </div>
 
-                    const data = record.data || {};
-                    const entries = Object.entries(data)
-                        .filter(([key, value]) =>
-                            key !== "status" && value !== "" && value !== null
-                        )
-                        .slice(0, 4);
-
-                    return `
-                        <article class="im-record-card">
-                            <div class="im-record-heading">
+                        <div class="im-record-details">
+                            <div>
+                                <span>Description</span>
+                                <strong>${escapeHTML(record.description || "—")}</strong>
+                            </div>
+                            ${record.parentId ? `
                                 <div>
-                                    <span class="im-reference">
-                                        ${escapeHTML(record.referenceNo || "")}
-                                    </span>
-                                    <h4>${escapeHTML(
-                                        data.title ||
-                                        data.applicantName ||
-                                        data.learnerName ||
-                                        data.schoolName ||
-                                        "Institutional Record"
-                                    )}</h4>
+                                    <span>Parent Record</span>
+                                    <strong>${escapeHTML(record.parentId)}</strong>
                                 </div>
-
-                                <span class="im-status">
-                                    ${escapeHTML(record.status || "ACTIVE")}
-                                </span>
-                            </div>
-
-                            <div class="im-record-details">
-                                ${entries.map(([key, value]) => `
-                                    <div>
-                                        <span>${escapeHTML(
-                                            key.replace(/([A-Z])/g, " $1")
-                                                .replace(/^./, character => character.toUpperCase())
-                                        )}</span>
-                                        <strong>${escapeHTML(value)}</strong>
-                                    </div>
-                                `).join("")}
-                            </div>
-
-                            ${state.canManage ? `
-                                <button type="button"
-                                    class="im-edit-button"
-                                    data-im-edit="${escapeHTML(record.recordId)}">
-                                    Edit Record
-                                </button>
                             ` : ""}
-                        </article>
-                    `;
-                }).join("")}
+                        </div>
+
+                        ${state.canManage ? `
+                            <button type="button"
+                                class="im-edit-button"
+                                data-im-edit="${escapeHTML(record.recordId)}">
+                                Edit Record
+                            </button>
+                        ` : ""}
+                    </article>
+                `).join("")}
             </div>
         `;
     }
 
 
-    function renderReadOnlyProfile(record) {
+    function renderRecordSection(view) {
+        const config = INSTITUTIONAL_VIEW_CONFIG[view];
+        const records = state.data.records.filter(record =>
+            String(record.recordType).toUpperCase() === config.type
+        );
 
-        if (!record) {
-            return `
-                <div class="im-empty-state">
-                    <strong>School profile not yet configured</strong>
-                    <p>Official institutional information will appear here when published.</p>
+        content.innerHTML = `
+            ${renderViewHeading(config.title, config.subtitle)}
+
+            <div class="im-toolbar">
+                <button type="button" class="im-primary-button" data-im-new>
+                    Add Record
+                </button>
+            </div>
+
+            ${state.editingRecord
+                ? renderRecordForm(config.type, state.editingRecord)
+                : renderRecordCards(records)}
+        `;
+    }
+
+
+    function renderAdmissionForm() {
+        return `
+            <form class="im-record-form" id="imAdmissionForm">
+                <div class="im-form-grid">
+                    <label class="im-field">
+                        <span>Applicant Full Name *</span>
+                        <input name="applicantName" maxlength="120" required>
+                    </label>
+                    <label class="im-field">
+                        <span>Date of Birth *</span>
+                        <input name="dateOfBirth" type="date" required>
+                    </label>
+                    <label class="im-field">
+                        <span>Gender *</span>
+                        <select name="gender" required>
+                            <option value="">Select gender</option>
+                            <option value="MALE">Male</option>
+                            <option value="FEMALE">Female</option>
+                            <option value="OTHER">Other</option>
+                        </select>
+                    </label>
+                    <label class="im-field">
+                        <span>Applying for Class *</span>
+                        <input name="applyingForClass" maxlength="60" required>
+                    </label>
+                    <label class="im-field">
+                        <span>Parent / Guardian Name *</span>
+                        <input name="guardianName" maxlength="120" required>
+                    </label>
+                    <label class="im-field">
+                        <span>Guardian Telephone *</span>
+                        <input name="guardianPhone" type="tel" maxlength="20" required>
+                    </label>
+                    <label class="im-field">
+                        <span>Guardian Email</span>
+                        <input name="guardianEmail" type="email">
+                    </label>
+                    <label class="im-field">
+                        <span>Previous School</span>
+                        <input name="previousSchool" maxlength="150">
+                    </label>
+                    <label class="im-field">
+                        <span>Additional Notes</span>
+                        <textarea name="notes" maxlength="1500"></textarea>
+                    </label>
                 </div>
-            `;
-        }
+                <div class="im-form-actions">
+                    <button type="button" class="im-cancel-button" data-im-cancel>
+                        Cancel
+                    </button>
+                    <button type="submit" class="im-primary-button">
+                        Submit Admission Application
+                    </button>
+                </div>
+                <p class="im-message" id="imFormMessage" role="status"></p>
+            </form>
+        `;
+    }
 
-        return renderRecordCards([record], "SCHOOL_PROFILE");
+
+    function renderApplications() {
+        const applications = state.data.applications;
+
+        content.innerHTML = `
+            ${renderViewHeading(
+                "Admissions Applications",
+                "Receive, review and manage learner admission applications."
+            )}
+
+            <div class="im-toolbar">
+                <button type="button" class="im-primary-button" data-im-new-application>
+                    Add Application
+                </button>
+            </div>
+
+            ${state.showApplicationForm ? renderAdmissionForm() : ""}
+
+            ${applications.length ? `
+                <div class="im-record-grid">
+                    ${applications.map(application => `
+                        <article class="im-record-card"
+                            data-im-application-card="${escapeHTML(application.applicationId)}">
+                            <div class="im-record-heading">
+                                <div>
+                                    <span class="im-reference">
+                                        ${escapeHTML(application.applicationId)}
+                                    </span>
+                                    <h4>${escapeHTML(application.applicantName)}</h4>
+                                </div>
+                                <span class="im-status">${escapeHTML(application.status)}</span>
+                            </div>
+
+                            <div class="im-record-details">
+                                <div><span>Applying for</span><strong>${escapeHTML(application.applyingForClass)}</strong></div>
+                                <div><span>Date of Birth</span><strong>${formatDate(application.dateOfBirth)}</strong></div>
+                                <div><span>Guardian</span><strong>${escapeHTML(application.guardianName)}</strong></div>
+                                <div><span>Telephone</span><strong>${escapeHTML(application.guardianPhone)}</strong></div>
+                                <div><span>Previous School</span><strong>${escapeHTML(application.previousSchool || "—")}</strong></div>
+                                <div><span>Submitted</span><strong>${formatDate(application.submittedAt)}</strong></div>
+                            </div>
+
+                            ${["SUBMITTED", "UNDER_REVIEW"].includes(
+                                String(application.status).toUpperCase()
+                            ) ? `
+                                <div class="im-form-grid">
+                                    <label class="im-field">
+                                        <span>Review Decision</span>
+                                        <select data-im-review-status>
+                                            <option value="UNDER_REVIEW">Under Review</option>
+                                            <option value="ACCEPTED">Accept</option>
+                                            <option value="WAITLISTED">Waitlisted</option>
+                                            <option value="REJECTED">Reject</option>
+                                        </select>
+                                    </label>
+                                </div>
+                                <button type="button"
+                                    class="im-edit-button"
+                                    data-im-review="${escapeHTML(application.applicationId)}">
+                                    Save Review Decision
+                                </button>
+                            ` : ""}
+                        </article>
+                    `).join("")}
+                </div>
+            ` : `
+                <div class="im-empty-state">
+                    <strong>No admission applications</strong>
+                    <p>Submitted applications will appear here.</p>
+                </div>
+            `}
+        `;
+    }
+
+
+    function renderEnrolmentForm() {
+        return `
+            <form class="im-record-form" id="imEnrolmentForm">
+                <div class="im-form-grid">
+                    <label class="im-field">
+                        <span>Existing Learner Username *</span>
+                        <input name="username" required>
+                    </label>
+                    <label class="im-field">
+                        <span>Class *</span>
+                        <input name="className" maxlength="60" required>
+                    </label>
+                    <label class="im-field">
+                        <span>Stream</span>
+                        <input name="stream" maxlength="60">
+                    </label>
+                    <label class="im-field">
+                        <span>Academic Year *</span>
+                        <input name="academicYear" maxlength="30" required>
+                    </label>
+                </div>
+                <div class="im-form-actions">
+                    <button type="button" class="im-cancel-button" data-im-cancel>
+                        Cancel
+                    </button>
+                    <button type="submit" class="im-primary-button">
+                        Enrol Existing Learner
+                    </button>
+                </div>
+                <p class="im-message" id="imFormMessage" role="status"></p>
+            </form>
+        `;
+    }
+
+
+    function renderEnrolments() {
+        content.innerHTML = `
+            ${renderViewHeading(
+                "Enrolment Register",
+                "Authoritative register of learners enrolled in the institution."
+            )}
+
+            <div class="im-toolbar">
+                <button type="button" class="im-primary-button" data-im-new-enrolment>
+                    Enrol Existing Learner
+                </button>
+            </div>
+
+            ${state.showEnrolmentForm ? renderEnrolmentForm() : ""}
+
+            ${state.data.enrolments.length ? `
+                <div class="im-record-grid">
+                    ${state.data.enrolments.map(item => `
+                        <article class="im-record-card">
+                            <div class="im-record-heading">
+                                <div>
+                                    <span class="im-reference">${escapeHTML(item.username)}</span>
+                                    <h4>${escapeHTML(item.fullName)}</h4>
+                                </div>
+                                <span class="im-status">${escapeHTML(item.status)}</span>
+                            </div>
+                            <div class="im-record-details">
+                                <div><span>Class</span><strong>${escapeHTML(item.className)}</strong></div>
+                                <div><span>Stream</span><strong>${escapeHTML(item.stream || "—")}</strong></div>
+                                <div><span>Academic Year</span><strong>${escapeHTML(item.academicYear)}</strong></div>
+                                <div><span>Enrolled By</span><strong>${escapeHTML(item.enrolledBy)}</strong></div>
+                                <div><span>Enrolment Date</span><strong>${formatDate(item.enrolledAt)}</strong></div>
+                            </div>
+                        </article>
+                    `).join("")}
+                </div>
+            ` : `
+                <div class="im-empty-state">
+                    <strong>No enrolment records</strong>
+                    <p>Enrolment records will appear here after learners are enrolled.</p>
+                </div>
+            `}
+        `;
+    }
+
+
+    function renderTransferRequestForm() {
+        const learnerField = role === "LEARNER"
+            ? `<input type="hidden" name="username" value="${escapeHTML(username)}">`
+            : `
+                <label class="im-field">
+                    <span>Learner Username *</span>
+                    <input name="username" required>
+                </label>
+            `;
+
+        return `
+            <form class="im-record-form" id="imTransferRequestForm">
+                <div class="im-form-grid">
+                    ${learnerField}
+                    <label class="im-field">
+                        <span>Requested Destination Class *</span>
+                        <input name="toClass" maxlength="60" required>
+                    </label>
+                    <label class="im-field">
+                        <span>Reason for Transfer</span>
+                        <textarea name="reason" maxlength="1000"></textarea>
+                    </label>
+                </div>
+                <div class="im-form-actions">
+                    <button type="button" class="im-cancel-button" data-im-cancel>
+                        Cancel
+                    </button>
+                    <button type="submit" class="im-primary-button">
+                        Submit Transfer Request
+                    </button>
+                </div>
+                <p class="im-message" id="imFormMessage" role="status"></p>
+            </form>
+        `;
+    }
+
+
+    function renderTransferRequest() {
+        content.innerHTML = `
+            ${renderViewHeading(
+                "Request Learner Transfer",
+                "Submit a class-transfer request for review by the school administration."
+            )}
+
+            <div class="im-information-panel">
+                <strong>Transfer request controls</strong>
+                <p>
+                    Learners may request a transfer only for their own account.
+                    Teachers may request transfers only for learners within
+                    their assigned class. The server validates these restrictions.
+                </p>
+            </div>
+
+            <div class="im-toolbar">
+                <button type="button" class="im-primary-button" data-im-new-transfer>
+                    Create Transfer Request
+                </button>
+            </div>
+
+            ${state.showTransferForm ? renderTransferRequestForm() : ""}
+        `;
+    }
+
+
+    function renderTransfers() {
+        content.innerHTML = `
+            ${renderViewHeading(
+                "Learner Transfers",
+                "Review and process learner class-transfer requests."
+            )}
+
+            ${state.data.transfers.length ? `
+                <div class="im-record-grid">
+                    ${state.data.transfers.map(item => `
+                        <article class="im-record-card">
+                            <div class="im-record-heading">
+                                <div>
+                                    <span class="im-reference">${escapeHTML(item.transferId)}</span>
+                                    <h4>${escapeHTML(item.fullName)}</h4>
+                                </div>
+                                <span class="im-status">${escapeHTML(item.status)}</span>
+                            </div>
+
+                            <div class="im-record-details">
+                                <div><span>Username</span><strong>${escapeHTML(item.username)}</strong></div>
+                                <div><span>Current Class</span><strong>${escapeHTML(item.fromClass)}</strong></div>
+                                <div><span>Requested Class</span><strong>${escapeHTML(item.toClass)}</strong></div>
+                                <div><span>Reason</span><strong>${escapeHTML(item.reason || "—")}</strong></div>
+                                <div><span>Requested By</span><strong>${escapeHTML(item.requestedBy)}</strong></div>
+                                <div><span>Requested On</span><strong>${formatDate(item.requestedAt)}</strong></div>
+                            </div>
+
+                            ${String(item.status).toUpperCase() === "PENDING" ? `
+                                <div class="im-form-actions">
+                                    <button type="button"
+                                        class="im-primary-button"
+                                        data-im-transfer-decision="APPROVED"
+                                        data-im-transfer-id="${escapeHTML(item.transferId)}">
+                                        Approve
+                                    </button>
+                                    <button type="button"
+                                        class="im-cancel-button"
+                                        data-im-transfer-decision="REJECTED"
+                                        data-im-transfer-id="${escapeHTML(item.transferId)}">
+                                        Reject
+                                    </button>
+                                </div>
+                            ` : ""}
+                        </article>
+                    `).join("")}
+                </div>
+            ` : `
+                <div class="im-empty-state">
+                    <strong>No transfer requests</strong>
+                    <p>Submitted learner-transfer requests will appear here.</p>
+                </div>
+            `}
+        `;
     }
 
 
@@ -3089,93 +3364,68 @@ function renderInstitutionalManagementWorkspace(root) {
             state.currentView = "overview";
         }
 
-        navigationElement.querySelectorAll("[data-im-view]")
-            .forEach(button => {
-                const active = button.dataset.imView === state.currentView;
-                button.classList.toggle("active", active);
+        navigationElement.querySelectorAll("[data-im-view]").forEach(button => {
+            const active = button.dataset.imView === state.currentView;
+            button.classList.toggle("active", active);
 
-                if (active) {
-                    button.setAttribute("aria-current", "page");
-                } else {
-                    button.removeAttribute("aria-current");
+            if (active) {
+                button.setAttribute("aria-current", "page");
+            } else {
+                button.removeAttribute("aria-current");
+            }
+        });
+
+        switch (state.currentView) {
+            case "overview":
+                renderOverview();
+                return;
+
+            case "profile":
+                renderProfileView();
+                return;
+
+            case "applications":
+                renderApplications();
+                return;
+
+            case "apply":
+                content.innerHTML = `
+                    ${renderViewHeading(
+                        "Admission Application",
+                        "Submit an application for admission to GSU Embakasi Academy."
+                    )}
+                    ${renderAdmissionForm()}
+                `;
+                return;
+
+            case "enrolments":
+                renderEnrolments();
+                return;
+
+            case "transfers":
+                renderTransfers();
+                return;
+
+            case "transferRequest":
+                renderTransferRequest();
+                return;
+
+            default:
+                if (INSTITUTIONAL_VIEW_CONFIG[state.currentView]) {
+                    renderRecordSection(state.currentView);
+                    return;
                 }
-            });
 
-        if (state.currentView === "overview") {
-            renderOverview();
-            return;
-        }
-
-        const config = INSTITUTIONAL_VIEW_CONFIG[state.currentView];
-
-        if (!config) {
-            content.innerHTML = `
-                <div class="im-empty-state">
-                    <strong>Section unavailable</strong>
-                </div>
-            `;
-            return;
-        }
-
-        const heading = `
-            <div class="im-view-heading">
-                <div>
-                    <span class="im-eyebrow">INSTITUTIONAL MANAGEMENT</span>
-                    <h3>${config.title}</h3>
-                    <p>${config.subtitle}</p>
-                </div>
-            </div>
-        `;
-
-        if (state.currentView === "profile") {
-
-            const profile = state.data.profile;
-
-            content.innerHTML = `
-                ${heading}
-
-                ${state.canManage ? `
-                    <div class="im-toolbar">
-                        <button type="button"
-                            class="im-primary-button"
-                            data-im-new>
-                            ${profile ? "Edit School Profile" : "Create School Profile"}
-                        </button>
+                content.innerHTML = `
+                    <div class="im-empty-state">
+                        <strong>Section unavailable</strong>
                     </div>
-                ` : ""}
-
-                ${state.editingRecord
-                    ? renderRecordForm("SCHOOL_PROFILE", state.editingRecord)
-                    : renderReadOnlyProfile(profile)}
-            `;
-
-            return;
+                `;
         }
-
-        const records = state.data[config.collection] || [];
-
-        content.innerHTML = `
-            ${heading}
-
-            ${state.canManage ? `
-                <div class="im-toolbar">
-                    <button type="button"
-                        class="im-primary-button"
-                        data-im-new>
-                        Add ${config.title.replace(/s$/, "")}
-                    </button>
-                </div>
-            ` : ""}
-
-            ${state.editingRecord
-                ? renderRecordForm(config.type, state.editingRecord)
-                : renderRecordCards(records, config.type)}
-        `;
     }
 
 
     async function refreshWorkspace() {
-
         content.innerHTML = `
             <p class="im-loading">Refreshing institutional records...</p>
         `;
@@ -3189,8 +3439,9 @@ function renderInstitutionalManagementWorkspace(root) {
                 <div class="im-error-state" role="alert">
                     <strong>Unable to load institutional records</strong>
                     <p>${escapeHTML(error.message)}</p>
-                    <button type="button" class="im-secondary-button"
-                        data-im-refresh>Try Again</button>
+                    <button type="button" class="im-secondary-button" data-im-refresh>
+                        Try Again
+                    </button>
                 </div>
             `;
         }
@@ -3198,13 +3449,15 @@ function renderInstitutionalManagementWorkspace(root) {
 
 
     navigationElement.addEventListener("click", event => {
-
         const button = event.target.closest("[data-im-view]");
-
         if (!button) return;
 
         state.currentView = button.dataset.imView;
         state.editingRecord = null;
+        state.editingProfile = false;
+        state.showApplicationForm = false;
+        state.showEnrolmentForm = false;
+        state.showTransferForm = false;
 
         renderCurrentView();
     });
@@ -3212,111 +3465,247 @@ function renderInstitutionalManagementWorkspace(root) {
 
     root.addEventListener("click", async event => {
 
-        const refresh = event.target.closest("[data-im-refresh]");
-
-        if (refresh) {
+        if (event.target.closest("[data-im-refresh]")) {
             await refreshWorkspace();
             return;
         }
 
-        const cancel = event.target.closest("[data-im-cancel]");
-
-        if (cancel) {
+        if (event.target.closest("[data-im-cancel]")) {
             state.editingRecord = null;
+            state.editingProfile = false;
+            state.showApplicationForm = false;
+            state.showEnrolmentForm = false;
+            state.showTransferForm = false;
             renderCurrentView();
             return;
         }
 
-        const create = event.target.closest("[data-im-new]");
+        if (event.target.closest("[data-im-edit-profile]")) {
+            state.editingProfile = !state.editingProfile;
+            renderCurrentView();
+            return;
+        }
 
-        if (create) {
+        if (event.target.closest("[data-im-new]")) {
+            state.editingRecord = {};
+            renderCurrentView();
+            return;
+        }
+
+        if (event.target.closest("[data-im-new-application]")) {
+            state.showApplicationForm = !state.showApplicationForm;
+            renderCurrentView();
+            return;
+        }
+
+        if (event.target.closest("[data-im-new-enrolment]")) {
+            state.showEnrolmentForm = !state.showEnrolmentForm;
+            renderCurrentView();
+            return;
+        }
+
+        if (event.target.closest("[data-im-new-transfer]")) {
+            state.showTransferForm = !state.showTransferForm;
+            renderCurrentView();
+            return;
+        }
+
+        const editButton = event.target.closest("[data-im-edit]");
+
+        if (editButton) {
             const config = INSTITUTIONAL_VIEW_CONFIG[state.currentView];
 
-            const existing = state.currentView === "profile"
-                ? state.data.profile
-                : null;
+            if (!config || !state.canManage) return;
 
-            state.editingRecord = existing || null;
+            state.editingRecord = state.data.records.find(record =>
+                record.recordId === editButton.dataset.imEdit &&
+                record.recordType === config.type
+            ) || null;
 
             renderCurrentView();
+            return;
+        }
 
-            if (!existing && config) {
-                state.editingRecord = null;
+        const reviewButton = event.target.closest("[data-im-review]");
+
+        if (reviewButton) {
+            const card = reviewButton.closest("[data-im-application-card]");
+            const selector = card?.querySelector("[data-im-review-status]");
+            const status = selector?.value;
+
+            if (!status) return;
+
+            reviewButton.disabled = true;
+            reviewButton.textContent = "Saving...";
+
+            try {
+                await requestAPI({
+                    action: "reviewAdmissionApplication",
+                    applicationId: reviewButton.dataset.imReview,
+                    status
+                });
+
+                notify("Admission application review saved.", "success");
+                await refreshWorkspace();
+            } catch (error) {
+                notify(error.message, "error");
+                reviewButton.disabled = false;
+                reviewButton.textContent = "Retry Review";
             }
 
             return;
         }
 
-        const edit = event.target.closest("[data-im-edit]");
+        const transferButton = event.target.closest("[data-im-transfer-decision]");
 
-        if (edit) {
+        if (transferButton) {
+            const decision = transferButton.dataset.imTransferDecision;
 
-            if (!state.canManage) return;
+            if (!window.confirm(
+                `Are you sure you want to ${decision.toLowerCase()} this transfer request?`
+            )) {
+                return;
+            }
 
-            const config = INSTITUTIONAL_VIEW_CONFIG[state.currentView];
-            const records = state.data[config.collection] || [];
+            transferButton.disabled = true;
 
-            state.editingRecord = records.find(record =>
-                record.recordId === edit.dataset.imEdit
-            ) || null;
+            try {
+                await requestAPI({
+                    action: "approveLearnerTransfer",
+                    transferId: transferButton.dataset.imTransferId,
+                    status: decision
+                });
 
-            renderCurrentView();
+                notify(`Transfer request ${decision.toLowerCase()} successfully.`, "success");
+                await refreshWorkspace();
+            } catch (error) {
+                notify(error.message, "error");
+                transferButton.disabled = false;
+            }
         }
     });
 
 
     root.addEventListener("submit", async event => {
 
-        const form = event.target.closest("#imRecordForm");
+        const form = event.target;
 
-        if (!form) return;
-
-        event.preventDefault();
-
-        if (!state.canManage) {
+        if (![
+            "imProfileForm",
+            "imRecordForm",
+            "imAdmissionForm",
+            "imEnrolmentForm",
+            "imTransferRequestForm"
+        ].includes(form.id)) {
             return;
         }
 
-        const config = INSTITUTIONAL_VIEW_CONFIG[state.currentView];
-        const type = state.currentView === "profile"
-            ? "SCHOOL_PROFILE"
-            : config?.type;
-
-        if (!type) return;
+        event.preventDefault();
 
         const submitButton = form.querySelector('button[type="submit"]');
         const message = form.querySelector("#imFormMessage");
 
         submitButton.disabled = true;
-        submitButton.textContent = "Saving...";
+        submitButton.textContent = "Processing...";
+
+        const formData = Object.fromEntries(new FormData(form).entries());
 
         try {
 
-            const recordData = Object.fromEntries(
-                new FormData(form).entries()
-            );
+            if (form.id === "imProfileForm") {
+                await requestAPI({
+                    action: "saveInstitutionProfile",
+                    profile: formData
+                });
 
-            const result = await requestAPI({
-                action: "saveInstitutionalRecord",
-                record: {
-                    recordType: type,
-                    recordId: state.editingRecord?.recordId || "",
-                    recordData: recordData
+                state.editingProfile = false;
+                notify("Institution profile saved successfully.", "success");
+            }
+
+
+            if (form.id === "imRecordForm") {
+                let metadata = {};
+
+                try {
+                    metadata = formData.metadata
+                        ? JSON.parse(formData.metadata)
+                        : {};
+                } catch (error) {
+                    throw new Error("Additional Metadata must contain valid JSON.");
                 }
-            });
 
-            state.editingRecord = null;
+                if (
+                    !metadata ||
+                    typeof metadata !== "object" ||
+                    Array.isArray(metadata)
+                ) {
+                    throw new Error("Additional Metadata must be a JSON object.");
+                }
 
-            await loadInstitutionalData();
-            renderCurrentView();
+                const config = INSTITUTIONAL_VIEW_CONFIG[state.currentView];
+
+                await requestAPI({
+                    action: "saveInstitutionalRecord",
+                    record: {
+                        recordId: state.editingRecord?.recordId || "",
+                        recordType: config.type,
+                        code: formData.code,
+                        name: formData.name,
+                        parentId: formData.parentId,
+                        description: formData.description,
+                        status: formData.status,
+                        metadata
+                    }
+                });
+
+                state.editingRecord = null;
+                notify("Institutional record saved successfully.", "success");
+            }
+
+
+            if (form.id === "imAdmissionForm") {
+                await requestAPI({
+                    action: "submitAdmissionApplication",
+                    ...formData
+                });
+
+                state.showApplicationForm = false;
+                notify("Admission application submitted successfully.", "success");
+            }
+
+
+            if (form.id === "imEnrolmentForm") {
+                await requestAPI({
+                    action: "enrolExistingLearner",
+                    ...formData
+                });
+
+                state.showEnrolmentForm = false;
+                notify("Learner enrolled successfully.", "success");
+            }
+
+
+            if (form.id === "imTransferRequestForm") {
+                await requestAPI({
+                    action: "requestLearnerTransfer",
+                    ...formData
+                });
+
+                state.showTransferForm = false;
+                notify("Transfer request submitted successfully.", "success");
+            }
+
+            await refreshWorkspace();
 
         } catch (error) {
+            if (message) {
+                message.textContent = error.message;
+                message.classList.add("is-error");
+            }
 
-            message.textContent = error.message;
-            message.classList.add("is-error");
-
+            notify(error.message, "error");
             submitButton.disabled = false;
-            submitButton.textContent = "Retry Save";
+            submitButton.textContent = "Retry";
         }
     });
 
