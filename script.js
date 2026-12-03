@@ -3326,89 +3326,96 @@ function renderInstitutionalManagementWorkspace(root) {
 
    function showModulePage(item) {
 
-        const oldView =
-            document.getElementById("dashboardModuleView");
+    const oldView =
+        document.getElementById("dashboardModuleView");
 
-        if (oldView) oldView.remove();
+    if (oldView) oldView.remove();
 
-        dashboardSections.forEach(section => {
-            section.hidden = true;
-            section.style.setProperty(
-                "display",
-                "none",
-                "important"
-            );
-        });
+    dashboardSections.forEach(section => {
+        section.hidden = true;
+        section.style.setProperty(
+            "display",
+            "none",
+            "important"
+        );
+    });
 
-        const breadcrumb =
-            document.getElementById("dashboardBreadcrumb");
+    const breadcrumb =
+        document.getElementById("dashboardBreadcrumb");
 
-        if (breadcrumb) {
-            breadcrumb.textContent = "Home / " + item[1];
-        }
+    if (breadcrumb) {
+        breadcrumb.textContent = "Home / " + item[1];
+    }
 
-        const heading =
-            document.getElementById("dashboardHeading");
+    const heading =
+        document.getElementById("dashboardHeading");
 
-        if (heading) {
-            heading.textContent = "";
-            heading.hidden = true;
-        }
+    if (heading) {
+        heading.textContent = "";
+        heading.hidden = true;
+    }
 
-        const moduleView = document.createElement("section");
+    const moduleView = document.createElement("section");
 
-        moduleView.id = "dashboardModuleView";
-        moduleView.className = "dashboard-module-view";
+    moduleView.id = "dashboardModuleView";
+    moduleView.className = "dashboard-module-view";
 
-        content.appendChild(moduleView);
+    content.appendChild(moduleView);
 
-        // Preview navigation must never execute live workspace actions.
-        const isAegisPreview =
-            new URLSearchParams(window.location.search)
-                .get("aegisPreview") === "1";
+    // Preview navigation must never execute live workspace actions.
+    const isAegisPreview =
+        new URLSearchParams(window.location.search)
+            .get("aegisPreview") === "1";
 
-        if (isAegisPreview) {
+    if (isAegisPreview) {
 
-            const previewNotice =
-                document.createElement("div");
+        const previewNotice =
+            document.createElement("div");
 
-            previewNotice.className =
-                "aegis-preview-module-notice";
+        previewNotice.className =
+            "aegis-preview-module-notice";
 
-            previewNotice.innerHTML =
-                "<strong>Dashboard module preview</strong>" +
-                "<p>This is a read-only navigation preview. " +
-                "Live records, account controls and write actions " +
-                "are not executed here.</p>";
+        previewNotice.innerHTML =
+            "<strong>Dashboard module preview</strong>" +
+            "<p>This is a read-only navigation preview. " +
+            "Live records, account controls and write actions " +
+            "are not executed here.</p>";
 
-            moduleView.appendChild(previewNotice);
+        moduleView.appendChild(previewNotice);
+        return;
+    }
+
+    const currentRole =
+        sessionStorage.getItem("userRole");
+
+    // One shared Institutional Management implementation.
+    if (item[2] === "institutional_management") {
+        renderInstitutionalManagementWorkspace(moduleView);
+        return;
+    }
+
+    // Preserve the existing Identity & Access implementation.
+    if (item[2] === "identity_access_management") {
+
+        if (currentRole === "ICT_ADMIN") {
+            renderUserManagementWorkspace(moduleView);
+            renderDashboardGovernanceWorkspace(moduleView);
             return;
         }
 
-        const currentRole =
-            sessionStorage.getItem("userRole");
-
-        if (item[2] === "identity_access_management") {
-
-            if (currentRole === "ICT_ADMIN") {
-                renderUserManagementWorkspace(moduleView);
-                renderDashboardGovernanceWorkspace(moduleView);
-                return;
-            }
-
-            if (currentRole === "SCHOOL_ADMIN") {
-                renderSchoolUserManagementWorkspace(moduleView);
-                return;
-            }
+        if (currentRole === "SCHOOL_ADMIN") {
+            renderSchoolUserManagementWorkspace(moduleView);
+            return;
         }
-
-        const moduleMessage = document.createElement("p");
-
-        moduleMessage.textContent =
-            "The " + item[1] + " workspace is being prepared.";
-
-        moduleView.appendChild(moduleMessage);
     }
+
+    const moduleMessage = document.createElement("p");
+
+    moduleMessage.textContent =
+        "The " + item[1] + " workspace is being prepared.";
+
+    moduleView.appendChild(moduleMessage);
+}
     // Close Menu
     const closeItem = document.createElement("li");
     const closeLink = document.createElement("a");
