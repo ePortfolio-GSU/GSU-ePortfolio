@@ -2741,71 +2741,320 @@ function renderInstitutionalManagementWorkspace(root) {
 
 
     function renderOverview() {
-        const profile = state.data.profile || {};
+    const profile = state.data.profile || {};
+    const records = state.canManage
+        ? state.data.records
+        : [];
 
-        const metrics = state.canManage ? `
-            <div class="im-metric-grid">
-                <article class="im-metric">
-                    <span>Admission Applications</span>
-                    <strong>${state.data.applications.length}</strong>
-                </article>
-                <article class="im-metric">
-                    <span>Enrolment Records</span>
-                    <strong>${state.data.enrolments.length}</strong>
-                </article>
-                <article class="im-metric">
-                    <span>Pending Transfers</span>
-                    <strong>${state.data.transfers.filter(x =>
-                        String(x.status).toUpperCase() === "PENDING"
-                    ).length}</strong>
-                </article>
-                <article class="im-metric">
-                    <span>Institutional Records</span>
-                    <strong>${state.data.records.length}</strong>
-                </article>
+    const metrics = state.canManage ? `
+        <div class="im-metric-grid">
+            <article class="im-metric">
+                <span>Admission Applications</span>
+                <strong>${state.data.applications.length}</strong>
+            </article>
+
+            <article class="im-metric">
+                <span>Enrolment Records</span>
+                <strong>${state.data.enrolments.length}</strong>
+            </article>
+
+            <article class="im-metric">
+                <span>Pending Transfers</span>
+                <strong>${state.data.transfers.filter(x =>
+                    String(x.status).toUpperCase() === "PENDING"
+                ).length}</strong>
+            </article>
+
+            <article class="im-metric">
+                <span>Institutional Records</span>
+                <strong>${records.length}</strong>
+            </article>
+        </div>
+    ` : `
+        <div class="im-information-panel">
+            <strong>Institutional information</strong>
+            <p>
+                View official institutional information and the services
+                available to your account.
+            </p>
+        </div>
+    `;
+
+    content.innerHTML = `
+        ${renderViewHeading(
+            "Institutional Overview",
+            "Central institutional identity and operational records."
+        )}
+
+        ${metrics}
+
+        <section class="im-feature-panel">
+            <div class="im-feature-icon">${icon("building")}</div>
+
+            <div>
+                <span class="im-eyebrow">OFFICIAL INSTITUTION</span>
+
+                <h3>${escapeHTML(
+                    profile.institutionName ||
+                    "Institution profile not configured"
+                )}</h3>
+
+                <p>${escapeHTML(
+                    profile.motto ||
+                    "Institutional motto not yet configured."
+                )}</p>
             </div>
-        ` : `
-            <div class="im-information-panel">
-                <strong>Institutional information</strong>
-                <p>
-                    View official institutional information and the services
-                    available to your account.
-                </p>
-            </div>
-        `;
+        </section>
 
-        content.innerHTML = `
-            ${renderViewHeading(
-                "Institutional Overview",
-                "Central institutional identity and operational records."
-            )}
+        ${state.canManage ? `
+            <section class="im-information-panel">
 
-            ${metrics}
+                <div class="im-directory-heading">
+                    <div>
+                        <span class="im-eyebrow">
+                            INSTITUTIONAL REGISTER
+                        </span>
 
-            <section class="im-feature-panel">
-                <div class="im-feature-icon">${icon("building")}</div>
-                <div>
-                    <span class="im-eyebrow">OFFICIAL INSTITUTION</span>
-                    <h3>${escapeHTML(
-                        profile.institutionName || "Institution profile not configured"
-                    )}</h3>
-                    <p>${escapeHTML(
-                        profile.motto || "Institutional motto not yet configured."
-                    )}</p>
+                        <strong>Institutional Records</strong>
+
+                        <p>
+                            Search and filter the official institutional
+                            structure and reference records.
+                        </p>
+                    </div>
+
+                    <strong id="imOverviewRecordCount">
+                        ${records.length} records
+                    </strong>
                 </div>
-            </section>
 
-            <div class="im-information-panel">
-                <strong>Data ownership</strong>
-                <p>
-                    Institutional Management maintains the official institution
-                    profile, admissions, learner enrolments, transfers and
-                    institutional structure. User accounts remain managed
-                    separately through Identity & Access Management.
-                </p>
+                <div class="im-form-grid">
+
+                    <label class="im-field">
+                        <span>Search Records</span>
+
+                        <input
+                            type="search"
+                            id="imOverviewRecordSearch"
+                            placeholder="Search code, name, description..."
+                            autocomplete="off">
+                    </label>
+
+                    <label class="im-field">
+                        <span>Record Type</span>
+
+                        <select id="imOverviewRecordType">
+                            <option value="">All Record Types</option>
+
+                            ${Object.values(INSTITUTIONAL_VIEW_CONFIG)
+                                .map(config => `
+                                    <option value="${escapeHTML(config.type)}">
+                                        ${escapeHTML(config.title)}
+                                    </option>
+                                `).join("")}
+                        </select>
+                    </label>
+
+                    <label class="im-field">
+                        <span>Record Status</span>
+
+                        <select id="imOverviewRecordStatus">
+                            <option value="">All Statuses</option>
+                            <option value="ACTIVE">Active</option>
+                            <option value="INACTIVE">Inactive</option>
+                            <option value="ARCHIVED">Archived</option>
+                        </select>
+                    </label>
+
+                </div>
+
+                <div id="imOverviewRecordList"
+                    aria-live="polite">
+                </div>
+
+            </section>
+        ` : ""}
+
+        <div class="im-information-panel">
+            <strong>Data ownership</strong>
+
+            <p>
+                Institutional Management maintains the official institution
+                profile, admissions, learner enrolments, transfers and
+                institutional structure. User accounts remain managed
+                separately through Identity & Access Management.
+            </p>
+        </div>
+    `;
+
+    if (!state.canManage) return;
+
+    const searchInput =
+        content.querySelector("#imOverviewRecordSearch");
+
+    const typeFilter =
+        content.querySelector("#imOverviewRecordType");
+
+    const statusFilter =
+        content.querySelector("#imOverviewRecordStatus");
+
+    const recordList =
+        content.querySelector("#imOverviewRecordList");
+
+    const recordCount =
+        content.querySelector("#imOverviewRecordCount");
+
+
+    function renderFilteredRecords() {
+        const query = searchInput.value
+            .trim()
+            .toLowerCase();
+
+        const selectedType =
+            typeFilter.value.toUpperCase();
+
+        const selectedStatus =
+            statusFilter.value.toUpperCase();
+
+        const filteredRecords = records.filter(record => {
+            const recordType = String(
+                record.recordType || ""
+            ).trim().toUpperCase();
+
+            const recordStatus = String(
+                record.status || ""
+            ).trim().toUpperCase();
+
+            const searchableText = [
+                record.recordId,
+                record.recordType,
+                record.code,
+                record.name,
+                record.description,
+                record.parentId
+            ].join(" ").toLowerCase();
+
+            const matchesSearch =
+                !query || searchableText.includes(query);
+
+            const matchesType =
+                !selectedType || recordType === selectedType;
+
+            const matchesStatus =
+                !selectedStatus || recordStatus === selectedStatus;
+
+            return (
+                matchesSearch &&
+                matchesType &&
+                matchesStatus
+            );
+        });
+
+        recordCount.textContent =
+            `${filteredRecords.length} of ${records.length} records`;
+
+        if (!filteredRecords.length) {
+            recordList.innerHTML = `
+                <div class="im-empty-state">
+                    <strong>No matching institutional records</strong>
+
+                    <p>
+                        Try changing your search or filter selections.
+                    </p>
+                </div>
+            `;
+
+            return;
+        }
+
+        recordList.innerHTML = `
+            <div class="im-record-grid">
+
+                ${filteredRecords.map(record => {
+                    const recordType = String(
+                        record.recordType || ""
+                    ).trim().toUpperCase();
+
+                    const typeConfig =
+                        Object.values(INSTITUTIONAL_VIEW_CONFIG)
+                            .find(item => item.type === recordType);
+
+                    const typeLabel = typeConfig
+                        ? typeConfig.title
+                        : recordType.replace(/_/g, " ");
+
+                    return `
+                        <article class="im-record-card">
+
+                            <div class="im-record-heading">
+
+                                <div>
+                                    <span class="im-reference">
+                                        ${escapeHTML(record.code || "—")}
+                                    </span>
+
+                                    <h4>
+                                        ${escapeHTML(record.name || "Unnamed Record")}
+                                    </h4>
+                                </div>
+
+                                <span class="im-status">
+                                    ${escapeHTML(record.status || "—")}
+                                </span>
+
+                            </div>
+
+                            <div class="im-record-details">
+
+                                <div>
+                                    <span>Record Type</span>
+                                    <strong>
+                                        ${escapeHTML(typeLabel)}
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Description</span>
+                                    <strong>
+                                        ${escapeHTML(record.description || "—")}
+                                    </strong>
+                                </div>
+
+                                <div>
+                                    <span>Parent Record</span>
+                                    <strong>
+                                        ${escapeHTML(record.parentId || "—")}
+                                    </strong>
+                                </div>
+
+                            </div>
+
+                        </article>
+                    `;
+                }).join("")}
+
             </div>
         `;
     }
+
+
+    searchInput.addEventListener(
+        "input",
+        renderFilteredRecords
+    );
+
+    typeFilter.addEventListener(
+        "change",
+        renderFilteredRecords
+    );
+
+    statusFilter.addEventListener(
+        "change",
+        renderFilteredRecords
+    );
+
+    renderFilteredRecords();
+}
 
 
     function renderFields(fields, values = {}) {
