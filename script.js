@@ -111,140 +111,406 @@ if (passwordInput) {
 
 
 
-// LOGIN FORM HANDLING
+/************************************************
+ * GSU LOGIN AND FIRST-LOGIN PASSWORD CHANGE
+ ************************************************/
 
 const loginForm = document.getElementById("loginForm");
 const message = document.getElementById("message");
-
 const usernameInput = document.getElementById("username");
+
+const GSU_API_URL =
+    "https://script.google.com/macros/s/AKfycbwcYc2v0rRVF_AFDtluOVFCTja89vOH0HBtcI9rLGs0PCd7D3YpI5K4EVrb7XKaH_AL/exec";
+
+
+async function gsuApiRequest(payload, timeout = 25000) {
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(
+        () => controller.abort(),
+        timeout
+    );
+
+    try {
+
+        const response = await fetch(GSU_API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "text/plain;charset=UTF-8"
+            },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+        });
+
+        if (!response.ok) {
+            throw new Error(
+                "Server returned HTTP " + response.status
+            );
+        }
+
+        const result = await response.json();
+
+        if (!result || typeof result !== "object") {
+            throw new Error("Invalid response from the server.");
+        }
+
+        return result;
+
+    } catch (error) {
+
+        if (error.name === "AbortError") {
+            throw new Error(
+                "The server took too long to respond. Please try again."
+            );
+        }
+
+        throw error;
+
+    } finally {
+        clearTimeout(timeoutId);
+    }
+}
+
+
+/**
+ * Mandatory first-login password change.
+ * Dashboard access is withheld until the password
+ * has been successfully changed on the backend.
+ */
+function showFirstLoginPasswordChange(user) {
+
+    const overlay = document.createElement("div");
+
+    overlay.style.cssText = `
+        position:fixed;
+        inset:0;
+        z-index:50000;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:16px;
+        background:rgba(8,15,28,.88);
+        overflow-y:auto;
+    `;
+
+    const panel = document.createElement("div");
+
+    panel.style.cssText = `
+        width:100%;
+        max-width:440px;
+        box-sizing:border-box;
+        padding:25px;
+        border-radius:16px;
+        background:#fff;
+        color:#263244;
+        box-shadow:0 20px 60px rgba(0,0,0,.35);
+    `;
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Secure Your Account";
+
+    const description = document.createElement("p");
+    description.textContent =
+        "Your account was created successfully. " +
+        "You must replace your temporary password before continuing.";
+
+    const usernameLabel = document.createElement("p");
+    usernameLabel.textContent = "Username: " + user.username;
+
+    const passwordLabel = document.createElement("label");
+    passwordLabel.textContent = "New Password";
+    passwordLabel.style.display = "block";
+
+    const newPassword = document.createElement("input");
+    newPassword.type = "password";
+    newPassword.required = true;
+    newPassword.minLength = 8;
+    newPassword.maxLength = 128;
+    newPassword.autocomplete = "new-password";
+    newPassword.placeholder = "Enter your new password";
+
+    const confirmLabel = document.createElement("label");
+    confirmLabel.textContent = "Confirm New Password";
+    confirmLabel.style.display = "block";
+
+    const confirmPassword = document.createElement("input");
+    confirmPassword.type = "password";
+    confirmPassword.required = true;
+    confirmPassword.minLength = 8;
+    confirmPassword.maxLength = 128;
+    confirmPassword.autocomplete = "new-password";
+    confirmPassword.placeholder = "Confirm your new password";
+
+    [newPassword, confirmPassword].forEach(input => {
+        input.style.cssText = `
+            width:100%;
+            box-sizing:border-box;
+            padding:13px;
+            margin:8px 0 16px;
+            border:1px solid #cbd5e1;
+            border-radius:8px;
+            font-size:16px;
+        `;
+    });
+
+    const feedback = document.createElement("p");
+    feedback.setAttribute("role", "alert");
+    feedback.style.cssText = `
+        min-height:20px;
+        color:#a32020;
+        font-size:13px;
+        font-weight:600;
+    `;
+
+    const submitButton = document.createElement("button");
+    submitButton.type = "submit";
+    submitButton.textContent = "CHANGE PASSWORD AND CONTINUE";
+
+    submitButton.style.cssText = `
+        width:100%;
+        padding:14px;
+        border:0;
+        border-radius:8px;
+        background:#713b43;
+        color:#fff;
+        font-weight:800;
+        cursor:pointer;
+    `;
+
+    const form = document.createElement("form");
+
+    form.append(
+        heading,
+        description,
+        usernameLabel,
+        passwordLabel,
+        newPassword,
+        confirmLabel,
+        confirmPassword,
+        feedback,
+        submitButton
+    );
+
+    panel.appendChild(form);
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+
+    form.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        const password = newPassword.value;
+        const confirmation = confirmPassword.value;
+
+        if (password.length < 8 || password.length > 128) {
+            feedback.textContent =
+                "Your password must contain between 8 and 128 characters.";
+            return;
+        }
+
+        if (password !== confirmation) {
+            feedback.textContent =
+                "The passwords do not match.";
+            confirmPassword.focus();
+            return;
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "SECURING ACCOUNT...";
+        feedback.textContent = "";
+
+        try {
+
+            const result = await gsuApiRequest({
+                action: "changePassword",
+                username: user.username,
+                sessionToken: user.sessionToken,
+                newPassword: password
+            });
+
+            if (!result.success) {
+                throw new Error(
+                    result.message || "Password change failed."
+                );
+            }
+
+            newPassword.value = "";
+            confirmPassword.value = "";
+
+            feedback.style.color = "#16713b";
+            feedback.textContent =
+                "Password changed successfully. Opening your workspace...";
+
+            submitButton.textContent = "SUCCESS";
+
+            sessionStorage.setItem(
+                "firstLoginPasswordChanged",
+                "YES"
+            );
+
+            setTimeout(() => {
+                overlay.remove();
+                openDashboard(user.role);
+            }, 700);
+
+        } catch (error) {
+
+            feedback.style.color = "#a32020";
+            feedback.textContent = error.message;
+
+            submitButton.disabled = false;
+            submitButton.textContent =
+                "CHANGE PASSWORD AND CONTINUE";
+        }
+    });
+
+    newPassword.focus();
+}
 
 
 if (loginForm) {
 
-    if (loginForm) {
-
-    loginForm.addEventListener("submit", function(event) {
+    loginForm.addEventListener("submit", async function(event) {
 
         event.preventDefault();
 
-        // Close password visibility immediately
-        hidePassword();
+        if (typeof hidePassword === "function") {
+            hidePassword();
+        }
 
         const username = usernameInput.value.trim();
-        const password = passwordInput.value.trim();
+        const password = passwordInput.value;
 
-        // Validate empty fields
-        if (username === "" || password === "") {
+        if (!username || !password) {
 
             GSUNotify.warning(
                 "Please enter both your username and password."
             );
 
             return;
-
         }
 
-        // Capture credentials, then clear both fields
-        usernameInput.value = "";
-        passwordInput.value = "";
-
-        // Login loading state
-        const loginButton = loginForm.querySelector('button[type="submit"]');
+        const loginButton =
+            loginForm.querySelector('button[type="submit"]');
 
         loginButton.classList.remove("is-success");
         loginButton.classList.add("is-authenticating");
-        loginButton.textContent = "Authenticating...";
+        loginButton.textContent = "AUTHENTICATING...";
         loginButton.disabled = true;
 
         message.textContent = "";
-        message.style.color = "";
 
-        const WEB_APP_URL =
-        "https://script.google.com/macros/s/AKfycbwcYc2v0rRVF_AFDtluOVFCTja89vOH0HBtcI9rLGs0PCd7D3YpI5K4EVrb7XKaH_AL/exec";
+        try {
 
-        fetch(WEB_APP_URL, {
-
-            method: "POST",
-
-            headers: {
-                "Content-Type": "text/plain;charset=UTF-8"
-            },
-
-            body: JSON.stringify({
+            const result = await gsuApiRequest({
                 action: "login",
                 username: username,
                 password: password
-            })
+            });
 
-        })
-
-        .then(response => response.json())
-
-        .then(result => {
-
-            if (result.success) {
-
-                loginButton.classList.remove("is-authenticating");
-                loginButton.classList.add("is-success");
-                loginButton.textContent = "LOGIN SUCCESSFUL ✓";
-
-                message.textContent = "";
-
-                sessionStorage.setItem("loginSuccessMessage", "Login successful!");
-                sessionStorage.setItem("loggedUser", result.fullName);
-                sessionStorage.setItem("userRole", result.role);
-                sessionStorage.setItem("username", result.username);
-                sessionStorage.setItem("sessionToken", result.sessionToken);
-
-                setTimeout(function() {
-                    openDashboard(result.role);
-                }, 1000);
-
-            } else {
-
-                loginButton.classList.remove("is-authenticating");
-                loginButton.textContent = "LOGIN";
-                loginButton.disabled = false;
-
-                // Red blinking and shaking effect
-                usernameInput.classList.remove("login-error");
-                passwordInput.classList.remove("login-error");
-
-                void usernameInput.offsetWidth;
-
-                usernameInput.classList.add("login-error");
-                passwordInput.classList.add("login-error");
-
-                setTimeout(function() {
-                    usernameInput.classList.remove("login-error");
-                    passwordInput.classList.remove("login-error");
-                }, 800);
-
-                GSUNotify.error(
-                    result.message || "Login failed. Please check your credentials."
+            if (!result.success) {
+                throw new Error(
+                    result.message ||
+                    "Invalid username or password."
                 );
-
             }
 
-        })
+            if (!result.sessionToken) {
+                throw new Error(
+                    "Authentication succeeded but no session was returned."
+                );
+            }
 
-        .catch(error => {
+            sessionStorage.setItem(
+                "loggedUser",
+                result.fullName
+            );
+
+            sessionStorage.setItem(
+                "userRole",
+                result.role
+            );
+
+            sessionStorage.setItem(
+                "username",
+                result.username
+            );
+
+            sessionStorage.setItem(
+                "sessionToken",
+                result.sessionToken
+            );
+
+            const firstLogin =
+                String(result.firstLogin).trim().toUpperCase();
+
+            if (
+                firstLogin === "YES" ||
+                firstLogin === "TRUE" ||
+                firstLogin === "1"
+            ) {
+
+                loginButton.classList.remove("is-authenticating");
+                loginButton.textContent = "PASSWORD CHANGE REQUIRED";
+
+                showFirstLoginPasswordChange({
+                    username: result.username,
+                    role: result.role,
+                    sessionToken: result.sessionToken
+                });
+
+                return;
+            }
 
             loginButton.classList.remove("is-authenticating");
+            loginButton.classList.add("is-success");
+            loginButton.textContent = "LOGIN SUCCESSFUL";
+
+            sessionStorage.setItem(
+                "loginSuccessMessage",
+                "Login successful!"
+            );
+
+            setTimeout(() => {
+                openDashboard(result.role);
+            }, 700);
+
+        } catch (error) {
+
+            console.error("GSU login error:", error);
+
+            sessionStorage.removeItem("sessionToken");
+            sessionStorage.removeItem("username");
+            sessionStorage.removeItem("userRole");
+            sessionStorage.removeItem("loggedUser");
+
+            loginButton.classList.remove(
+                "is-authenticating",
+                "is-success"
+            );
+
             loginButton.textContent = "LOGIN";
             loginButton.disabled = false;
 
-            console.error(error);
-
             GSUNotify.error(
-                error.message || "Unable to connect to the login service. Please try again."
+                error.message ||
+                "Unable to connect to the login service."
             );
 
-        });
+        } finally {
+
+            if (
+                loginButton.textContent === "LOGIN" ||
+                loginButton.textContent === "AUTHENTICATING..."
+            ) {
+                loginButton.disabled = false;
+            }
+
+            usernameInput.value = "";
+            passwordInput.value = "";
+        }
 
     });
-
-}
 
 }
 // =====================================================
