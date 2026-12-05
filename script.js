@@ -5877,226 +5877,565 @@ function renderUserManagementWorkspace(root) {
 
     function renderDirectory() {
 
-        const search = root.querySelector("#aegisSearch")
-            .value.trim().toLowerCase();
+    const search = root.querySelector("#aegisSearch")
+        .value.trim().toLowerCase();
 
-        const status = root.querySelector("#aegisStatusFilter").value;
+    const status = root.querySelector("#aegisStatusFilter").value;
 
-        const verificationFilter =
-            root.querySelector("#aegisVerificationFilter").value;
+    const verificationFilter =
+        root.querySelector("#aegisVerificationFilter").value;
 
-        const filtered = managedUsers.filter(user => {
+    const filtered = managedUsers.filter(user => {
 
-            const matchesSearch =
-                String(user.username || "").toLowerCase().includes(search) ||
-                String(user.fullName || "").toLowerCase().includes(search);
+        const matchesSearch =
+            String(user.username || "").toLowerCase().includes(search) ||
+            String(user.fullName || "").toLowerCase().includes(search);
 
-            const matchesRole =
-                selectedRole === "ALL" || user.role === selectedRole;
+        const matchesRole =
+            selectedRole === "ALL" || user.role === selectedRole;
 
-            const matchesStatus =
-                status === "ALL" || user.status === status;
+        const matchesStatus =
+            status === "ALL" || user.status === status;
 
-            const matchesVerification =
-                verificationFilter === "ALL" ||
-                String(user.verificationStatus || "")
-                    .trim()
-                    .toUpperCase() === verificationFilter;
+        const matchesVerification =
+            verificationFilter === "ALL" ||
+            String(user.verificationStatus || "")
+                .trim()
+                .toUpperCase() === verificationFilter;
 
-            return (
-                matchesSearch &&
-                matchesRole &&
-                matchesStatus &&
-                matchesVerification
-            );
-        });
+        return (
+            matchesSearch &&
+            matchesRole &&
+            matchesStatus &&
+            matchesVerification
+        );
+    });
 
-        root.querySelector("#aegisRecordCount").textContent =
-            filtered.length + " RECORDS";
+    root.querySelector("#aegisRecordCount").textContent =
+        filtered.length + " RECORDS";
 
-        if (!filtered.length) {
-            directory.innerHTML = `
-                <div class="aegis-empty">
-                    <span>◎</span>
-                    <strong>No matching accounts</strong>
-                    <small>Try changing your search or filters.</small>
-                </div>
-            `;
-            return;
+    if (!filtered.length) {
+        directory.innerHTML = `
+            <div class="aegis-empty">
+                <span>◎</span>
+                <strong>No matching accounts</strong>
+                <small>Try changing your search or filters.</small>
+            </div>
+        `;
+        return;
+    }
+
+    const escapeAttribute = value =>
+        escapeHTML(value).replace(/`/g, "&#96;");
+
+    const getPhotoUrl = value => {
+
+        const photo = String(value || "").trim();
+
+        if (!photo) return "";
+
+        const driveMatch =
+            photo.match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]+)/);
+
+        if (driveMatch) {
+            return "https://drive.google.com/thumbnail?id=" +
+                encodeURIComponent(driveMatch[1]) +
+                "&sz=w300";
         }
 
-        directory.innerHTML = `
-            <div class="aegis-table-wrap">
-                <table class="aegis-table">
-                    <thead>
-                        <tr>
-                            <th>IDENTITY</th>
-                            <th>ROLE</th>
-                            <th>ACCOUNT STATUS</th>
-                            <th>VERIFICATION</th>
-                            <th>LAST LOGIN</th>
-                            <th>ACTIONS</th>
-                        </tr>
-                    </thead>
+        if (/^https:\/\/.+/i.test(photo)) {
+            return photo;
+        }
 
-                    <tbody>
-                        ${filtered.map(user => {
+        return "";
+    };
 
-                            const verification =
-                                String(user.verificationStatus || "")
-                                    .trim()
-                                    .toUpperCase();
+    directory.innerHTML = `
+        <div class="aegis-table-wrap">
+            <table class="aegis-table">
+                <thead>
+                    <tr>
+                        <th>IDENTITY</th>
+                        <th>ROLE</th>
+                        <th>ACCOUNT STATUS</th>
+                        <th>VERIFICATION</th>
+                        <th>LAST LOGIN</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
 
-                            const verificationLabel =
-                                verification === "VERIFIED"
-                                    ? "Verified"
-                                    : verification === "PENDING"
-                                        ? "Pending"
-                                        : verification || "Not recorded";
+                <tbody>
+                    ${filtered.map(user => {
 
-                            return `
-                                <tr>
-                                    <td class="aegis-identity-cell">
-                                        <div class="aegis-user-identity">
+                        const verification =
+                            String(user.verificationStatus || "")
+                                .trim()
+                                .toUpperCase();
 
-                                            <span class="aegis-user-avatar"
-                                                aria-hidden="true">
+                        const verificationLabel =
+                            verification === "VERIFIED"
+                                ? "Verified"
+                                : verification === "PENDING"
+                                    ? "Pending"
+                                    : verification || "Not recorded";
 
-                                                <svg viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    stroke-width="1.8"
-                                                    stroke-linecap="round"
-                                                    stroke-linejoin="round">
+                        const profile = user.learnerProfile || {};
+                        const isLearner = user.role === "LEARNER";
+                        const photoUrl = isLearner
+                            ? getPhotoUrl(profile.profilePhoto || user.profilePhoto)
+                            : "";
 
-                                                    <circle cx="12" cy="8"
-                                                        r="3.5"/>
+                        const initials = String(
+                            user.fullName || user.username || "U"
+                        )
+                            .trim()
+                            .split(/\s+/)
+                            .slice(0, 2)
+                            .map(part => part.charAt(0))
+                            .join("")
+                            .toUpperCase();
 
-                                                    <path d="M5 20c.7-3.5
-                                                        3-5.2 7-5.2s6.3
-                                                        1.7 7 5.2"/>
+                        return `
+                            <tr>
+                                <td class="aegis-identity-cell">
+                                    <div class="aegis-user-identity">
 
-                                                </svg>
+                                        <button
+                                            type="button"
+                                            class="aegis-user-avatar aegis-profile-trigger"
+                                            data-profile-username="${escapeAttribute(user.username)}"
+                                            ${isLearner ? "" : "disabled"}
+                                            aria-label="${isLearner ? "View learner profile for " + escapeAttribute(user.fullName) : "Profile unavailable"}"
+                                            title="${isLearner ? "View learner profile" : "No learner registration profile"}"
+                                            style="
+                                                position:relative;
+                                                display:flex;
+                                                align-items:center;
+                                                justify-content:center;
+                                                padding:0;
+                                                border:0;
+                                                overflow:visible;
+                                                cursor:${isLearner ? "pointer" : "default"};
+                                                background:#e8edf3;
+                                                border-radius:50%;
+                                                width:44px;
+                                                height:44px;
+                                                min-width:44px;
+                                            ">
 
-                                                ${user.isOnline ? `
-                                                    <span class="aegis-online-dot"></span>
-                                                ` : ""}
-                                            </span>
+                                            ${
+                                                photoUrl
+                                                    ? `
+                                                        <img
+                                                            src="${escapeAttribute(photoUrl)}"
+                                                            alt="${escapeAttribute(user.fullName)}"
+                                                            loading="lazy"
+                                                            referrerpolicy="no-referrer"
+                                                            style="
+                                                                width:100%;
+                                                                height:100%;
+                                                                object-fit:cover;
+                                                                border-radius:50%;
+                                                            "
+                                                            onerror="
+                                                                this.style.display='none';
+                                                                this.nextElementSibling.hidden=false;
+                                                            ">
+                                                        <span hidden style="
+                                                            font-weight:700;
+                                                            font-size:13px;
+                                                            color:#344054;
+                                                        ">${escapeHTML(initials)}</span>
+                                                    `
+                                                    : `
+                                                        <span style="
+                                                            font-weight:700;
+                                                            font-size:13px;
+                                                            color:#344054;
+                                                        ">${escapeHTML(initials)}</span>
+                                                    `
+                                            }
 
-                                            <span class="aegis-user-details">
-                                                <strong>${escapeHTML(user.fullName)}</strong>
-                                                <small>${escapeHTML(user.username)}</small>
-                                            </span>
-
-                                        </div>
-                                    </td>
-
-                                    <td>${escapeHTML(user.role)}</td>
-
-                                    <td>
-                                        <span class="aegis-status ${String(user.status || "").toLowerCase()}">
-                                            ${escapeHTML(user.status || "Unknown")}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        <span class="aegis-status">
-                                            ${escapeHTML(verificationLabel)}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        ${escapeHTML(user.lastLogin || "Never")}
-                                    </td>
-
-                                    <td>
-                                        <div class="aegis-row-actions">
-
-                                            ${verification === "PENDING" ? `
-                                                <button type="button"
-                                                    data-action="verify"
-                                                    data-username="${escapeHTML(user.username)}">
-                                                    Verify
-                                                </button>
+                                            ${user.isOnline ? `
+                                                <span class="aegis-online-dot"></span>
                                             ` : ""}
+                                        </button>
 
+                                        <span class="aegis-user-details">
+                                            <strong>${escapeHTML(user.fullName)}</strong>
+                                            <small>${escapeHTML(user.username)}</small>
+                                        </span>
+
+                                    </div>
+                                </td>
+
+                                <td>${escapeHTML(user.role)}</td>
+
+                                <td>
+                                    <span class="aegis-status ${String(user.status || "").toLowerCase()}">
+                                        ${escapeHTML(user.status || "Unknown")}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="aegis-status">
+                                        ${escapeHTML(verificationLabel)}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    ${escapeHTML(user.lastLogin || "Never")}
+                                </td>
+
+                                <td>
+                                    <div class="aegis-row-actions">
+
+                                        ${verification === "PENDING" ? `
                                             <button type="button"
-                                                data-action="reset"
-                                                data-username="${escapeHTML(user.username)}">
-                                                Reset
+                                                data-action="verify"
+                                                data-username="${escapeAttribute(user.username)}">
+                                                Verify
                                             </button>
+                                        ` : ""}
 
-                                            <button type="button"
-                                                data-action="activate"
-                                                data-username="${escapeHTML(user.username)}">
-                                                Activate
-                                            </button>
+                                        <button type="button"
+                                            data-action="reset"
+                                            data-username="${escapeAttribute(user.username)}">
+                                            Reset
+                                        </button>
 
-                                            <button type="button"
-                                                data-action="lock"
-                                                data-username="${escapeHTML(user.username)}">
-                                                Lock
-                                            </button>
+                                        <button type="button"
+                                            data-action="activate"
+                                            data-username="${escapeAttribute(user.username)}">
+                                            Activate
+                                        </button>
 
-                                            <button type="button"
-                                                data-action="disable"
-                                                data-username="${escapeHTML(user.username)}">
-                                                Disable
-                                            </button>
+                                        <button type="button"
+                                            data-action="lock"
+                                            data-username="${escapeAttribute(user.username)}">
+                                            Lock
+                                        </button>
 
-                                        </div>
-                                    </td>
-                                </tr>
-                            `;
-                        }).join("")}
-                    </tbody>
-                </table>
+                                        <button type="button"
+                                            data-action="disable"
+                                            data-username="${escapeAttribute(user.username)}">
+                                            Disable
+                                        </button>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        `;
+                    }).join("")}
+                </tbody>
+            </table>
+        </div>
+    `;
+
+
+    function openLearnerProfilePreview(user) {
+
+        const profile = user.learnerProfile || {};
+
+        const photoUrl = getPhotoUrl(
+            profile.profilePhoto || user.profilePhoto
+        );
+
+        const modal = document.createElement("div");
+
+        modal.setAttribute("role", "dialog");
+        modal.setAttribute("aria-modal", "true");
+        modal.setAttribute("aria-label", "Learner profile preview");
+
+        modal.style.cssText = `
+            position:fixed;
+            inset:0;
+            z-index:10000;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            padding:16px;
+            background:rgba(12,20,35,.72);
+            overflow-y:auto;
+        `;
+
+        const sectionStyle = `
+            padding:15px;
+            border:1px solid #e4e8ef;
+            border-radius:12px;
+            background:#fff;
+            margin-top:12px;
+        `;
+
+        const headingStyle = `
+            margin:0 0 12px;
+            font-size:13px;
+            font-weight:800;
+            color:#713b43;
+            letter-spacing:.5px;
+            text-transform:uppercase;
+        `;
+
+        const field = (label, value) => `
+            <div style="margin:0 0 11px;">
+                <div style="
+                    font-size:11px;
+                    color:#7b8492;
+                    font-weight:700;
+                    text-transform:uppercase;
+                    margin-bottom:3px;
+                ">${escapeHTML(label)}</div>
+                <div style="
+                    font-size:14px;
+                    color:#202938;
+                    overflow-wrap:anywhere;
+                    white-space:pre-wrap;
+                ">${escapeHTML(value || "Not provided")}</div>
             </div>
         `;
 
-        directory.querySelectorAll('[data-action="verify"]')
-            .forEach(button => {
+        const initials = String(
+            profile.fullName || user.fullName || user.username || "U"
+        )
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(part => part.charAt(0))
+            .join("")
+            .toUpperCase();
 
-                button.addEventListener("click", async event => {
+        modal.innerHTML = `
+            <div style="
+                width:100%;
+                max-width:540px;
+                max-height:90vh;
+                overflow-y:auto;
+                padding:20px;
+                border-radius:18px;
+                background:#f7f8fa;
+                box-shadow:0 20px 60px rgba(0,0,0,.3);
+            ">
 
-                    event.stopPropagation();
+                <div style="
+                    display:flex;
+                    align-items:center;
+                    justify-content:space-between;
+                    gap:12px;
+                    margin-bottom:16px;
+                ">
+                    <div>
+                        <small style="
+                            color:#7b8492;
+                            font-weight:700;
+                            letter-spacing:1px;
+                        ">GSU AEGIS / LEARNER RECORD</small>
+                        <h2 style="
+                            margin:5px 0 0;
+                            color:#252d3a;
+                            font-size:19px;
+                        ">Learner Profile</h2>
+                    </div>
 
-                    const username = button.dataset.username;
+                    <button type="button"
+                        data-profile-close
+                        aria-label="Close profile"
+                        style="
+                            border:0;
+                            border-radius:9px;
+                            width:38px;
+                            height:38px;
+                            font-size:20px;
+                            cursor:pointer;
+                            background:#e9edf2;
+                        ">×</button>
+                </div>
 
-                    if (!username) return;
-
-                    if (!confirm(
-                        "Verify the identity of " + username + "?"
-                    )) return;
-
-                    button.disabled = true;
-                    button.textContent = "Verifying...";
-
-                    try {
-
-                        const result = await apiRequest(
-                            "verifyManagedUserAccount",
-                            { username }
-                        );
-
-                        showNotice(
-                            result.message ||
-                            "Account verified successfully.",
-                            "success"
-                        );
-
-                        await loadUsers();
-
-                    } catch (error) {
-
-                        showNotice(error.message, "error");
-
-                        button.disabled = false;
-                        button.textContent = "Verify";
+                <div style="
+                    text-align:center;
+                    padding:18px;
+                    border-radius:14px;
+                    background:#fff;
+                ">
+                    ${
+                        photoUrl
+                            ? `
+                                <img
+                                    src="${escapeAttribute(photoUrl)}"
+                                    alt="${escapeAttribute(profile.fullName || user.fullName)}"
+                                    referrerpolicy="no-referrer"
+                                    style="
+                                        width:112px;
+                                        height:112px;
+                                        object-fit:cover;
+                                        border-radius:50%;
+                                        border:4px solid #e7edf5;
+                                    "
+                                    onerror="
+                                        this.style.display='none';
+                                        this.nextElementSibling.hidden=false;
+                                    ">
+                                <div hidden style="
+                                    width:112px;
+                                    height:112px;
+                                    margin:auto;
+                                    border-radius:50%;
+                                    background:#e7edf5;
+                                    align-items:center;
+                                    justify-content:center;
+                                    font-size:28px;
+                                    font-weight:800;
+                                ">${escapeHTML(initials)}</div>
+                            `
+                            : `
+                                <div style="
+                                    width:112px;
+                                    height:112px;
+                                    margin:auto;
+                                    display:flex;
+                                    align-items:center;
+                                    justify-content:center;
+                                    border-radius:50%;
+                                    background:#e7edf5;
+                                    font-size:28px;
+                                    font-weight:800;
+                                    color:#344054;
+                                ">${escapeHTML(initials)}</div>
+                            `
                     }
-                });
-            });
+
+                    <h3 style="
+                        margin:12px 0 4px;
+                        font-size:18px;
+                        color:#202938;
+                    ">${escapeHTML(profile.fullName || user.fullName || "Name not provided")}</h3>
+
+                    <div style="
+                        color:#737e8d;
+                        font-size:13px;
+                    ">${escapeHTML(user.username)}</div>
+                </div>
+
+                <section style="${sectionStyle}">
+                    <h3 style="${headingStyle}">Bio Data</h3>
+                    ${field("Full Names", profile.fullName)}
+                    ${field("Date of Birth", profile.dateOfBirth)}
+                    ${field("About Me", profile.aboutMe)}
+                </section>
+
+                <section style="${sectionStyle}">
+                    <h3 style="${headingStyle}">School Information</h3>
+                    ${field("Assessment Number", profile.assessmentNumber || user.username)}
+                    ${field("Grade", profile.grade)}
+                    ${field("Stream", profile.classStream)}
+                </section>
+
+                <section style="${sectionStyle}">
+                    <h3 style="${headingStyle}">Career Aspirations</h3>
+                    ${field("Career Aspirations", profile.careerAspirations)}
+                    ${field("Talent / Interests", profile.talent)}
+                </section>
+
+                <section style="${sectionStyle}">
+                    <h3 style="${headingStyle}">Emergency Contact</h3>
+                    ${field("Parent / Guardian Full Names", profile.guardianName)}
+                    ${field("Phone Number", profile.guardianPhone)}
+                </section>
+
+                <div style="
+                    margin-top:14px;
+                    text-align:right;
+                    color:#7b8492;
+                    font-size:11px;
+                ">GSU EMBakasi ACADEMY · CONFIDENTIAL LEARNER INFORMATION</div>
+
+            </div>
+        `;
+
+        const closeModal = () => modal.remove();
+
+        modal.querySelector("[data-profile-close]")
+            .addEventListener("click", closeModal);
+
+        modal.addEventListener("click", event => {
+            if (event.target === modal) closeModal();
+        });
+
+        const escapeKeyHandler = event => {
+            if (event.key === "Escape") {
+                closeModal();
+                document.removeEventListener("keydown", escapeKeyHandler);
+            }
+        };
+
+        document.addEventListener("keydown", escapeKeyHandler);
+
+        document.body.appendChild(modal);
     }
+
+
+    directory.querySelectorAll(".aegis-profile-trigger")
+        .forEach(button => {
+
+            button.addEventListener("click", event => {
+
+                event.stopPropagation();
+
+                const username = button.dataset.profileUsername;
+
+                const user = managedUsers.find(
+                    item => item.username === username
+                );
+
+                if (!user || user.role !== "LEARNER") return;
+
+                openLearnerProfilePreview(user);
+            });
+        });
+
+
+    directory.querySelectorAll('[data-action="verify"]')
+        .forEach(button => {
+
+            button.addEventListener("click", async event => {
+
+                event.stopPropagation();
+
+                const username = button.dataset.username;
+
+                if (!username) return;
+
+                if (!confirm(
+                    "Verify the identity of " + username + "?"
+                )) return;
+
+                button.disabled = true;
+                button.textContent = "Verifying...";
+
+                try {
+
+                    const result = await apiRequest(
+                        "verifyManagedUserAccount",
+                        { username }
+                    );
+
+                    showNotice(
+                        result.message ||
+                        "Account verified successfully.",
+                        "success"
+                    );
+
+                    await loadUsers();
+
+                } catch (error) {
+
+                    showNotice(error.message, "error");
+
+                    button.disabled = false;
+                    button.textContent = "Verify";
+                }
+            });
+        });
+}
     async function loadUsers() {
         directory.innerHTML = `
             <div class="aegis-loading">
