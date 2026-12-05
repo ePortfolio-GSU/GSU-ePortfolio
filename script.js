@@ -5815,13 +5815,146 @@ function renderUserManagementModule(container) {
                 const temporaryPassword =
                     result.temporaryPassword || result.tempPassword || "";
 
-                GSUNotify.success(
-                    "Account created successfully.\n" +
-                    "Username: " + userData.username +
-                    (temporaryPassword
-                        ? "\nTemporary password: " + temporaryPassword
-                        : "")
+                const passwordModal = document.createElement("div");
+
+                passwordModal.style.cssText = `
+                    position:fixed;
+                    inset:0;
+                    z-index:20000;
+                    display:flex;
+                    align-items:center;
+                    justify-content:center;
+                    padding:16px;
+                    background:rgba(10,18,30,.78);
+                `;
+
+                const passwordPanel = document.createElement("div");
+
+                passwordPanel.style.cssText = `
+                    width:100%;
+                    max-width:440px;
+                    padding:24px;
+                    border-radius:16px;
+                    background:#fff;
+                    box-shadow:0 20px 60px rgba(0,0,0,.3);
+                `;
+
+                const heading = document.createElement("h2");
+                heading.textContent = "Account Created Successfully";
+
+                const usernameLabel = document.createElement("p");
+                usernameLabel.textContent =
+                    "Username: " + userData.username;
+
+                const instruction = document.createElement("p");
+                instruction.textContent = temporaryPassword
+                    ? "Copy and securely deliver this temporary password. It will remain visible until you close this window."
+                    : "The account was created, but no temporary password was returned. Check the account creation response.";
+
+                const passwordInput = document.createElement("input");
+                passwordInput.type = "text";
+                passwordInput.readOnly = true;
+                passwordInput.value = temporaryPassword;
+                passwordInput.autocomplete = "off";
+                passwordInput.style.cssText = `
+                    box-sizing:border-box;
+                    width:100%;
+                    padding:13px;
+                    margin:12px 0;
+                    border:1px solid #cbd5e1;
+                    border-radius:8px;
+                    font-size:16px;
+                    font-weight:700;
+                    letter-spacing:1px;
+                    background:#f5f7fa;
+                `;
+
+                const copyButton = document.createElement("button");
+                copyButton.type = "button";
+                copyButton.textContent = "Copy Temporary Password";
+                copyButton.disabled = !temporaryPassword;
+
+                copyButton.style.cssText = `
+                    width:100%;
+                    padding:12px;
+                    margin-bottom:10px;
+                    border:0;
+                    border-radius:8px;
+                    background:#713b43;
+                    color:#fff;
+                    font-weight:700;
+                    cursor:pointer;
+                `;
+
+                const closeButton = document.createElement("button");
+                closeButton.type = "button";
+                closeButton.textContent = "Close";
+                closeButton.style.cssText = `
+                    width:100%;
+                    padding:11px;
+                    border:1px solid #cbd5e1;
+                    border-radius:8px;
+                    background:#fff;
+                    color:#263244;
+                    font-weight:700;
+                    cursor:pointer;
+                `;
+
+                const closePasswordModal = () => {
+                    passwordInput.value = "";
+                    passwordModal.remove();
+                };
+
+                copyButton.addEventListener("click", async () => {
+                    try {
+                        if (navigator.clipboard &&
+                            navigator.clipboard.writeText) {
+
+                            await navigator.clipboard.writeText(
+                                temporaryPassword
+                            );
+
+                        } else {
+                            passwordInput.focus();
+                            passwordInput.select();
+
+                            if (!document.execCommand("copy")) {
+                                throw new Error("Copy was unsuccessful.");
+                            }
+                        }
+
+                        GSUNotify.success(
+                            "Temporary password copied."
+                        );
+
+                    } catch (error) {
+                        passwordInput.focus();
+                        passwordInput.select();
+
+                        GSUNotify.warning(
+                            "Select and copy the password manually."
+                        );
+                    }
+                });
+
+                closeButton.addEventListener(
+                    "click",
+                    closePasswordModal
                 );
+
+                passwordPanel.append(
+                    heading,
+                    usernameLabel,
+                    instruction
+                );
+
+                if (temporaryPassword) {
+                    passwordPanel.append(passwordInput);
+                }
+
+                passwordPanel.append(copyButton, closeButton);
+                passwordModal.appendChild(passwordPanel);
+                document.body.appendChild(passwordModal);
 
                 form.reset();
                 await loadUsers();
