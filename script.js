@@ -4265,6 +4265,782 @@ async function userManagementRequest(action, data = {}) {
 
 
 /************************************************
+ * GSU AEGIS — UNIVERSAL USER PROFILE PREVIEW
+ ************************************************/
+
+async function openUserProfilePreview(username) {
+
+    username = String(
+        username || sessionStorage.getItem("username") || ""
+    ).trim();
+
+    if (!username) {
+        GSUNotify.error("Unable to identify the requested account.");
+        return;
+    }
+
+    const modal = document.createElement("div");
+
+    modal.setAttribute("role", "dialog");
+    modal.setAttribute("aria-modal", "true");
+    modal.setAttribute("aria-label", "User profile");
+
+    modal.style.cssText = `
+        position:fixed;
+        inset:0;
+        z-index:10050;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:14px;
+        background:rgba(12,20,35,.76);
+        overflow-y:auto;
+    `;
+
+    modal.innerHTML = `
+        <div style="
+            width:100%;
+            max-width:620px;
+            max-height:92vh;
+            overflow-y:auto;
+            padding:20px;
+            border-radius:16px;
+            background:#f7f8fa;
+            box-shadow:0 20px 60px rgba(0,0,0,.3);
+        ">
+            <div style="
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                gap:12px;
+                margin-bottom:16px;
+            ">
+                <div>
+                    <small style="
+                        color:#7b8492;
+                        font-weight:700;
+                        letter-spacing:1px;
+                    ">GSU AEGIS / USER IDENTITY</small>
+                    <h2 style="
+                        margin:5px 0 0;
+                        color:#252d3a;
+                        font-size:20px;
+                    ">User Profile</h2>
+                </div>
+
+                <button type="button"
+                    data-profile-close
+                    aria-label="Close profile"
+                    style="
+                        border:0;
+                        border-radius:9px;
+                        width:38px;
+                        height:38px;
+                        font-size:22px;
+                        cursor:pointer;
+                        background:#e9edf2;
+                    ">×</button>
+            </div>
+
+            <div class="gsu-profile-body">
+                <p>Loading authorised profile information...</p>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    const closeModal = () => {
+        document.removeEventListener("keydown", escapeHandler);
+        modal.remove();
+    };
+
+    const escapeHandler = event => {
+        if (event.key === "Escape") {
+            closeModal();
+        }
+    };
+
+    modal.querySelector("[data-profile-close]")
+        .addEventListener("click", closeModal);
+
+    modal.addEventListener("click", event => {
+        if (event.target === modal) closeModal();
+    });
+
+    document.addEventListener("keydown", escapeHandler);
+
+    try {
+
+        const result = await userManagementRequest(
+            "getUserProfile",
+            { username: username }
+        );
+
+        if (!result.success) {
+            throw new Error(
+                result.message || "Unable to retrieve user profile."
+            );
+        }
+
+        const account = result.profile || {};
+        const profile = account.profile || {};
+        const related = Array.isArray(result.relatedProfiles)
+            ? result.relatedProfiles
+            : [];
+
+        const editable = result.canEdit === true;
+        const isICTAdmin = result.isICTAdmin === true;
+        const isLearner = account.role === "LEARNER";
+        const isParent = account.role === "PARENT";
+
+        const fullName =
+            profile.fullName ||
+            account.fullName ||
+            "Name not provided";
+
+        const photo = String(
+            profile.profilePhoto || ""
+        ).trim();
+
+        const driveMatch = photo.match(
+            /(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]+)/
+        );
+
+        const photoUrl = driveMatch
+            ? "https://drive.google.com/thumbnail?id=" +
+                encodeURIComponent(driveMatch[1]) +
+                "&sz=w300"
+            : /^https:\/\//i.test(photo)
+                ? photo
+                : "";
+
+        const initials = fullName
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(part => part.charAt(0))
+            .join("")
+            .toUpperCase();
+
+        const sectionStyle = `
+            padding:15px;
+            border:1px solid #e4e8ef;
+            border-radius:12px;
+            background:#fff;
+            margin-top:12px;
+        `;
+
+        const headingStyle = `
+            margin:0 0 13px;
+            font-size:13px;
+            font-weight:800;
+            color:#713b43;
+            letter-spacing:.5px;
+            text-transform:uppercase;
+        `;
+
+        const displayField = (label, value) => `
+            <div style="margin-bottom:12px;">
+                <small style="
+                    display:block;
+                    color:#7b8492;
+                    font-weight:700;
+                    font-size:11px;
+                    text-transform:uppercase;
+                    margin-bottom:4px;
+                ">${escapeHTML(label)}</small>
+                <div style="
+                    font-size:14px;
+                    color:#202938;
+                    overflow-wrap:anywhere;
+                    white-space:pre-wrap;
+                ">${escapeHTML(value || "Not provided")}</div>
+            </div>
+        `;
+
+        const inputField = (
+            name,
+            label,
+            value,
+            type = "text"
+        ) => editable
+            ? `
+                <label style="
+                    display:block;
+                    margin-bottom:12px;
+                ">
+                    <span style="
+                        display:block;
+                        color:#7b8492;
+                        font-size:11px;
+                        font-weight:700;
+                        text-transform:uppercase;
+                        margin-bottom:5px;
+                    ">${escapeHTML(label)}</span>
+
+                    <input
+                        type="${type}"
+                        name="${name}"
+                        value="${escapeHTML(value || "")}"
+                        style="
+                            box-sizing:border-box;
+                            width:100%;
+                            padding:11px;
+                            border:1px solid #d8dee8;
+                            border-radius:8px;
+                            font-size:14px;
+                            background:#fff;
+                        ">
+                </label>
+            `
+            : displayField(label, value);
+
+        const textareaField = (
+            name,
+            label,
+            value
+        ) => editable
+            ? `
+                <label style="
+                    display:block;
+                    margin-bottom:12px;
+                ">
+                    <span style="
+                        display:block;
+                        color:#7b8492;
+                        font-size:11px;
+                        font-weight:700;
+                        text-transform:uppercase;
+                        margin-bottom:5px;
+                    ">${escapeHTML(label)}</span>
+
+                    <textarea
+                        name="${name}"
+                        rows="3"
+                        style="
+                            box-sizing:border-box;
+                            width:100%;
+                            padding:11px;
+                            border:1px solid #d8dee8;
+                            border-radius:8px;
+                            font-size:14px;
+                            resize:vertical;
+                            background:#fff;
+                        ">${escapeHTML(value || "")}</textarea>
+                </label>
+            `
+            : displayField(label, value);
+
+        let profileFields = `
+            ${inputField(
+                "fullName",
+                "Full Name",
+                fullName
+            )}
+
+            ${inputField(
+                "profilePhoto",
+                "Profile Photo HTTPS Link",
+                profile.profilePhoto
+            )}
+        `;
+
+        if (isLearner) {
+
+            profileFields += `
+                ${displayField(
+                    "Assessment Number",
+                    profile.assessmentNumber || account.username
+                )}
+
+                ${inputField(
+                    "dateOfBirth",
+                    "Date of Birth",
+                    profile.dateOfBirth
+                )}
+
+                ${inputField(
+                    "grade",
+                    "Grade",
+                    profile.grade
+                )}
+
+                ${inputField(
+                    "classStream",
+                    "Class / Stream",
+                    profile.classStream
+                )}
+
+                ${textareaField(
+                    "talent",
+                    "Talent / Interests",
+                    profile.talent
+                )}
+
+                ${textareaField(
+                    "careerAspirations",
+                    "Career Aspirations",
+                    profile.careerAspirations
+                )}
+
+                ${textareaField(
+                    "aboutMe",
+                    "About Me",
+                    profile.aboutMe
+                )}
+
+                ${inputField(
+                    "guardianName",
+                    "Parent / Guardian Name",
+                    profile.guardianName
+                )}
+
+                ${inputField(
+                    "guardianPhone",
+                    "Parent / Guardian Phone",
+                    profile.guardianPhone
+                )}
+            `;
+
+        } else {
+
+            profileFields += textareaField(
+                "aboutMe",
+                "About Me",
+                profile.aboutMe
+            );
+        }
+
+        let relationshipSection = "";
+
+        if (isParent) {
+
+            relationshipSection = `
+                <section style="${sectionStyle}">
+                    <h3 style="${headingStyle}">
+                        Linked Learner
+                    </h3>
+
+                    ${displayField(
+                        "Learner Username",
+                        account.linkedLearnerUsername
+                    )}
+                </section>
+            `;
+        }
+
+        let learnerLinkControl = "";
+
+        if (isICTAdmin && isParent) {
+
+            const learnerOptions = related
+                .filter(item => item.role === "LEARNER")
+                .map(item => `
+                    <option value="${escapeHTML(item.username)}">
+                        ${escapeHTML(item.fullName || item.username)}
+                        (${escapeHTML(item.username)})
+                    </option>
+                `).join("");
+
+            learnerLinkControl = `
+                <section style="${sectionStyle}">
+                    <h3 style="${headingStyle}">
+                        Parent–Learner Relationship
+                    </h3>
+
+                    <label style="display:block;">
+                        <span style="
+                            display:block;
+                            color:#7b8492;
+                            font-size:11px;
+                            font-weight:700;
+                            text-transform:uppercase;
+                            margin-bottom:5px;
+                        ">Assign Linked Learner</span>
+
+                        <select
+                            name="linkedLearnerUsername"
+                            id="gsuLinkedLearner"
+                            style="
+                                box-sizing:border-box;
+                                width:100%;
+                                padding:11px;
+                                border:1px solid #d8dee8;
+                                border-radius:8px;
+                                background:#fff;
+                            ">
+                            <option value="">No linked learner</option>
+                            ${learnerOptions}
+                        </select>
+                    </label>
+                </section>
+            `;
+        }
+
+        const relatedSection = related.length
+            ? `
+                <details style="${sectionStyle}">
+                    <summary style="
+                        cursor:pointer;
+                        font-weight:800;
+                        color:#713b43;
+                    ">
+                        Accessible Related Profiles (${related.length})
+                    </summary>
+
+                    <div style="
+                        display:grid;
+                        gap:8px;
+                        margin-top:13px;
+                        max-height:260px;
+                        overflow-y:auto;
+                    ">
+                        ${related.map(item => `
+                            <button
+                                type="button"
+                                data-related-profile="${escapeHTML(item.username)}"
+                                style="
+                                    display:flex;
+                                    justify-content:space-between;
+                                    align-items:center;
+                                    gap:10px;
+                                    padding:11px;
+                                    border:1px solid #e4e8ef;
+                                    border-radius:9px;
+                                    background:#fff;
+                                    text-align:left;
+                                    cursor:pointer;
+                                ">
+                                <span>
+                                    <strong style="
+                                        display:block;
+                                        color:#202938;
+                                    ">${escapeHTML(item.fullName || item.username)}</strong>
+
+                                    <small style="color:#7b8492;">
+                                        ${escapeHTML(item.role)}
+                                        · ${escapeHTML(item.username)}
+                                    </small>
+                                </span>
+
+                                <span style="
+                                    color:#713b43;
+                                    font-weight:800;
+                                ">VIEW</span>
+                            </button>
+                        `).join("")}
+                    </div>
+                </details>
+            `
+            : "";
+
+        const body = modal.querySelector(".gsu-profile-body");
+
+        body.innerHTML = `
+            <div style="
+                text-align:center;
+                padding:18px;
+                border-radius:13px;
+                background:#fff;
+            ">
+                ${
+                    photoUrl
+                        ? `
+                            <img
+                                src="${escapeHTML(photoUrl)}"
+                                alt="${escapeHTML(fullName)}"
+                                referrerpolicy="no-referrer"
+                                style="
+                                    width:108px;
+                                    height:108px;
+                                    object-fit:cover;
+                                    border-radius:50%;
+                                    border:4px solid #e7edf5;
+                                "
+                                onerror="
+                                    this.style.display='none';
+                                    this.nextElementSibling.hidden=false;
+                                ">
+                            <div hidden style="
+                                width:108px;
+                                height:108px;
+                                margin:auto;
+                                border-radius:50%;
+                                background:#e7edf5;
+                                align-items:center;
+                                justify-content:center;
+                                font-size:28px;
+                                font-weight:800;
+                            ">${escapeHTML(initials)}</div>
+                        `
+                        : `
+                            <div style="
+                                width:108px;
+                                height:108px;
+                                margin:auto;
+                                display:flex;
+                                align-items:center;
+                                justify-content:center;
+                                border-radius:50%;
+                                background:#e7edf5;
+                                font-size:28px;
+                                font-weight:800;
+                                color:#344054;
+                            ">${escapeHTML(initials)}</div>
+                        `
+                }
+
+                <h3 style="
+                    margin:12px 0 4px;
+                    color:#202938;
+                ">${escapeHTML(fullName)}</h3>
+
+                <div style="
+                    color:#737e8d;
+                    font-size:13px;
+                ">
+                    ${escapeHTML(account.username)}
+                </div>
+
+                <span style="
+                    display:inline-block;
+                    margin-top:9px;
+                    padding:5px 10px;
+                    border-radius:20px;
+                    background:#f0e8e9;
+                    color:#713b43;
+                    font-size:11px;
+                    font-weight:800;
+                ">${escapeHTML(account.role)}</span>
+            </div>
+
+            <form id="gsuUserProfileForm">
+
+                <section style="${sectionStyle}">
+                    <h3 style="${headingStyle}">
+                        ${isLearner ? "Learner Bio Data" : "Personal Information"}
+                    </h3>
+
+                    ${profileFields}
+                </section>
+
+                ${relationshipSection}
+                ${learnerLinkControl}
+
+                ${
+                    editable
+                        ? `
+                            <div style="
+                                display:flex;
+                                justify-content:flex-end;
+                                margin-top:15px;
+                            ">
+                                <button type="submit"
+                                    style="
+                                        padding:12px 20px;
+                                        border:0;
+                                        border-radius:9px;
+                                        background:#713b43;
+                                        color:#fff;
+                                        font-weight:800;
+                                        cursor:pointer;
+                                    ">
+                                    Save Profile Changes
+                                </button>
+                            </div>
+                        `
+                        : `
+                            <p style="
+                                margin-top:14px;
+                                color:#7b8492;
+                                font-size:12px;
+                            ">
+                                This profile is available for authorised viewing only.
+                            </p>
+                        `
+                }
+            </form>
+
+            ${relatedSection}
+        `;
+
+        const learnerSelect =
+            modal.querySelector("#gsuLinkedLearner");
+
+        if (learnerSelect) {
+            learnerSelect.value =
+                account.linkedLearnerUsername || "";
+        }
+
+        body.querySelectorAll("[data-related-profile]")
+            .forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    const relatedUsername =
+                        button.dataset.relatedProfile;
+
+                    closeModal();
+
+                    openUserProfilePreview(relatedUsername);
+                });
+            });
+
+        const form = body.querySelector("#gsuUserProfileForm");
+
+        if (form && editable) {
+
+            form.addEventListener("submit", async event => {
+
+                event.preventDefault();
+
+                const submitButton =
+                    form.querySelector('button[type="submit"]');
+
+                submitButton.disabled = true;
+                submitButton.textContent = "Saving...";
+
+                const formData = new FormData(form);
+                const updatedProfile = {};
+                let linkedLearnerUsername;
+
+                for (const [key, value] of formData.entries()) {
+
+                    if (key === "linkedLearnerUsername") {
+                        linkedLearnerUsername = value;
+                    } else {
+                        updatedProfile[key] = String(value).trim();
+                    }
+                }
+
+                const payload = {
+                    username: account.username,
+                    profile: updatedProfile
+                };
+
+                if (isICTAdmin && isParent) {
+                    payload.linkedLearnerUsername =
+                        linkedLearnerUsername || "";
+                }
+
+                try {
+
+                    const saveResult = await userManagementRequest(
+                        "saveUserProfile",
+                        payload
+                    );
+
+                    if (!saveResult.success) {
+                        throw new Error(
+                            saveResult.message ||
+                            "Profile update failed."
+                        );
+                    }
+
+                    GSUNotify.success(
+                        "User profile updated successfully."
+                    );
+
+                    closeModal();
+
+                    openUserProfilePreview(account.username);
+
+                } catch (error) {
+
+                    GSUNotify.error(error.message);
+
+                    submitButton.disabled = false;
+                    submitButton.textContent =
+                        "Save Profile Changes";
+                }
+            });
+        }
+
+    } catch (error) {
+
+        const body = modal.querySelector(".gsu-profile-body");
+
+        if (body) {
+            body.innerHTML = `
+                <div role="alert" style="
+                    padding:15px;
+                    border-radius:10px;
+                    background:#fff;
+                    color:#a12d35;
+                ">
+                    <strong>Unable to load profile</strong>
+                    <p>${escapeHTML(error.message)}</p>
+                </div>
+            `;
+        }
+
+        GSUNotify.error(error.message);
+    }
+}
+
+
+/************************************************
+ * PROFILE ENTRY-POINT ROUTING
+ * Header Profile + Account Records
+ ************************************************/
+
+document.addEventListener("click", function(event) {
+
+    const headerProfile = event.target.closest
+        ? event.target.closest("#myProfileBtn")
+        : null;
+
+    const avatarProfile = event.target.closest
+        ? event.target.closest(".aegis-profile-trigger")
+        : null;
+
+    const directoryProfile = event.target.closest
+        ? event.target.closest('[data-action="profile"]')
+        : null;
+
+    if (
+        !headerProfile &&
+        !avatarProfile &&
+        !directoryProfile
+    ) {
+        return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    if (headerProfile) {
+
+        const profileMenu =
+            document.getElementById("profileMenu");
+
+        const profileButton =
+            document.getElementById("profileBtn");
+
+        if (profileMenu) profileMenu.hidden = true;
+
+        if (profileButton) {
+            profileButton.setAttribute(
+                "aria-expanded",
+                "false"
+            );
+        }
+    }
+
+    const targetUsername = headerProfile
+        ? sessionStorage.getItem("username")
+        : avatarProfile
+            ? avatarProfile.dataset.profileUsername
+            : directoryProfile.dataset.username;
+
+    openUserProfilePreview(targetUsername);
+
+}, true);
+
+
+/************************************************
  * SCHOOL ADMIN — USER MANAGEMENT WORKSPACE
  * School-scoped account oversight and verification
  ************************************************/
