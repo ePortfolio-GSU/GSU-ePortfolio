@@ -135,10 +135,6 @@ async function gsuApiRequest(payload, timeout = 60000) {
 
         const response = await fetch(GSU_API_URL, {
             method: "POST",
-            mode: "cors",
-            redirect: "follow",
-            cache: "no-store",
-            credentials: "omit",
             headers: {
                 "Content-Type": "text/plain;charset=UTF-8"
             },
@@ -147,9 +143,7 @@ async function gsuApiRequest(payload, timeout = 60000) {
         });
 
         if (!response.ok) {
-            throw new Error(
-                "Login service returned HTTP " + response.status + "."
-            );
+            throw new Error("The login service is temporarily unavailable.");
         }
 
         const responseText = await response.text();
@@ -158,23 +152,25 @@ async function gsuApiRequest(payload, timeout = 60000) {
 
         try {
             result = JSON.parse(responseText);
-        } catch (parseError) {
+        } catch (error) {
             throw new Error(
-                "The login service returned an invalid response. Check the Apps Script deployment."
+                "The login service returned an invalid response. Please contact ICT support."
             );
         }
 
         if (!result || typeof result !== "object") {
-            throw new Error("Invalid response from the login service.");
+            throw new Error("The login service returned an invalid response.");
         }
 
         return result;
 
     } catch (error) {
 
+        console.error("GSU API request failure:", error);
+
         if (error.name === "AbortError") {
             throw new Error(
-                "The login service did not respond within 60 seconds. Check the Apps Script deployment and execution logs."
+                "We could not complete your sign-in. Please try again. If the problem continues, contact ICT support."
             );
         }
 
@@ -183,7 +179,7 @@ async function gsuApiRequest(payload, timeout = 60000) {
             error.message === "Failed to fetch"
         ) {
             throw new Error(
-                "Unable to reach the login service. Check the Web App deployment URL, access permissions and internet connection."
+                "Unable to connect to the school login service. Please check your connection and try again."
             );
         }
 
