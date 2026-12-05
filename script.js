@@ -123,18 +123,22 @@ const GSU_API_URL =
     "https://script.google.com/macros/s/AKfycbwcYc2v0rRVF_AFDtluOVFCTja89vOH0HBtcI9rLGs0PCd7D3YpI5K4EVrb7XKaH_AL/exec";
 
 
-async function gsuApiRequest(payload, timeout = 25000) {
+async function gsuApiRequest(payload, timeout = 60000) {
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(
-        () => controller.abort(),
-        timeout
-    );
+
+    const timeoutId = setTimeout(function () {
+        controller.abort();
+    }, timeout);
 
     try {
 
         const response = await fetch(GSU_API_URL, {
             method: "POST",
+            mode: "cors",
+            redirect: "follow",
+            cache: "no-store",
+            credentials: "omit",
             headers: {
                 "Content-Type": "text/plain;charset=UTF-8"
             },
@@ -144,14 +148,24 @@ async function gsuApiRequest(payload, timeout = 25000) {
 
         if (!response.ok) {
             throw new Error(
-                "Server returned HTTP " + response.status
+                "Login service returned HTTP " + response.status + "."
             );
         }
 
-        const result = await response.json();
+        const responseText = await response.text();
+
+        let result;
+
+        try {
+            result = JSON.parse(responseText);
+        } catch (parseError) {
+            throw new Error(
+                "The login service returned an invalid response. Check the Apps Script deployment."
+            );
+        }
 
         if (!result || typeof result !== "object") {
-            throw new Error("Invalid response from the server.");
+            throw new Error("Invalid response from the login service.");
         }
 
         return result;
@@ -160,7 +174,16 @@ async function gsuApiRequest(payload, timeout = 25000) {
 
         if (error.name === "AbortError") {
             throw new Error(
-                "The server took too long to respond. Please try again."
+                "The login service did not respond within 60 seconds. Check the Apps Script deployment and execution logs."
+            );
+        }
+
+        if (
+            error instanceof TypeError ||
+            error.message === "Failed to fetch"
+        ) {
+            throw new Error(
+                "Unable to reach the login service. Check the Web App deployment URL, access permissions and internet connection."
             );
         }
 
@@ -173,9 +196,7 @@ async function gsuApiRequest(payload, timeout = 25000) {
 
 
 /**
- * Mandatory first-login password change.
- * Dashboard access is withheld until the password
- * has been successfully changed on the backend.
+ * Mandatory password change for newly created accounts only.
  */
 function showFirstLoginPasswordChange(user) {
 
@@ -211,8 +232,8 @@ function showFirstLoginPasswordChange(user) {
 
     const description = document.createElement("p");
     description.textContent =
-        "Your account was created successfully. " +
-        "You must replace your temporary password before continuing.";
+        "You are signing in with a temporary password. " +
+        "Create your personal password to continue.";
 
     const usernameLabel = document.createElement("p");
     usernameLabel.textContent = "Username: " + user.username;
@@ -242,6 +263,7 @@ function showFirstLoginPasswordChange(user) {
     confirmPassword.placeholder = "Confirm your new password";
 
     [newPassword, confirmPassword].forEach(input => {
+
         input.style.cssText = `
             width:100%;
             box-sizing:border-box;
@@ -255,6 +277,7 @@ function showFirstLoginPasswordChange(user) {
 
     const feedback = document.createElement("p");
     feedback.setAttribute("role", "alert");
+
     feedback.style.cssText = `
         min-height:20px;
         color:#a32020;
@@ -295,7 +318,7 @@ function showFirstLoginPasswordChange(user) {
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
 
-    form.addEventListener("submit", async event => {
+    form.addEventListener("submit", async function (event) {
 
         event.preventDefault();
 
@@ -309,8 +332,7 @@ function showFirstLoginPasswordChange(user) {
         }
 
         if (password !== confirmation) {
-            feedback.textContent =
-                "The passwords do not match.";
+            feedback.textContent = "The passwords do not match.";
             confirmPassword.focus();
             return;
         }
@@ -334,6 +356,12 @@ function showFirstLoginPasswordChange(user) {
                 );
             }
 
+            // Backend has permanently changed ForcePasswordChange to NO.
+            sessionStorage.setItem(
+                "firstLoginPasswordChanged",
+                "YES"
+            );
+
             newPassword.value = "";
             confirmPassword.value = "";
 
@@ -343,12 +371,7 @@ function showFirstLoginPasswordChange(user) {
 
             submitButton.textContent = "SUCCESS";
 
-            sessionStorage.setItem(
-                "firstLoginPasswordChanged",
-                "YES"
-            );
-
-            setTimeout(() => {
+            setTimeout(function () {
                 overlay.remove();
                 openDashboard(user.role);
             }, 700);
@@ -370,7 +393,7 @@ function showFirstLoginPasswordChange(user) {
 
 if (loginForm) {
 
-    loginForm.addEventListener("submit", async function(event) {
+    loginForm.addEventListener("submit", async function (event) {
 
         event.preventDefault();
 
@@ -379,7 +402,7 @@ if (loginForm) {
         }
 
         const username = usernameInput.value.trim();
-        const password = passwordInput.value;
+        const password = document.getElementById("password").value;
 
         if (!username || !password) {
 
@@ -393,12 +416,19 @@ if (loginForm) {
         const loginButton =
             loginForm.querySelector('button[type="submit"]');
 
+        if (!loginButton) {
+            GSUNotify.error("The login button could not be found.");
+            return;
+        }
+
         loginButton.classList.remove("is-success");
         loginButton.classList.add("is-authenticating");
         loginButton.textContent = "AUTHENTICATING...";
         loginButton.disabled = true;
 
-        message.textContent = "";
+        if (message) {
+            message.textContent = "";
+        }
 
         try {
 
@@ -410,8 +440,7 @@ if (loginForm) {
 
             if (!result.success) {
                 throw new Error(
-                    result.message ||
-                    "Invalid username or password."
+                    result.message || "Invalid username or password."
                 );
             }
 
@@ -421,34 +450,17 @@ if (loginForm) {
                 );
             }
 
-            sessionStorage.setItem(
-                "loggedUser",
-                result.fullName
-            );
+            sessionStorage.setItem("loggedUser", result.fullName);
+            sessionStorage.setItem("userRole", result.role);
+            sessionStorage.setItem("username", result.username);
+            sessionStorage.setItem("sessionToken", result.sessionToken);
 
-            sessionStorage.setItem(
-                "userRole",
-                result.role
-            );
+            // Only the dedicated backend marker can trigger this screen.
+            const forcePasswordChange =
+                result.forcePasswordChange === true ||
+                String(result.forcePasswordChange).toUpperCase() === "YES";
 
-            sessionStorage.setItem(
-                "username",
-                result.username
-            );
-
-            sessionStorage.setItem(
-                "sessionToken",
-                result.sessionToken
-            );
-
-            const firstLogin =
-                String(result.firstLogin).trim().toUpperCase();
-
-            if (
-                firstLogin === "YES" ||
-                firstLogin === "TRUE" ||
-                firstLogin === "1"
-            ) {
+            if (forcePasswordChange) {
 
                 loginButton.classList.remove("is-authenticating");
                 loginButton.textContent = "PASSWORD CHANGE REQUIRED";
@@ -462,6 +474,7 @@ if (loginForm) {
                 return;
             }
 
+            // All existing accounts follow the normal login process.
             loginButton.classList.remove("is-authenticating");
             loginButton.classList.add("is-success");
             loginButton.textContent = "LOGIN SUCCESSFUL";
@@ -471,9 +484,9 @@ if (loginForm) {
                 "Login successful!"
             );
 
-            setTimeout(() => {
+            setTimeout(function () {
                 openDashboard(result.role);
-            }, 700);
+            }, 500);
 
         } catch (error) {
 
@@ -499,20 +512,19 @@ if (loginForm) {
 
         } finally {
 
+            usernameInput.value = "";
+            document.getElementById("password").value = "";
+
             if (
                 loginButton.textContent === "LOGIN" ||
                 loginButton.textContent === "AUTHENTICATING..."
             ) {
                 loginButton.disabled = false;
             }
-
-            usernameInput.value = "";
-            passwordInput.value = "";
         }
-
     });
-
 }
+
 // =====================================================
 // Secure Dashboard Navigation
 // =====================================================
