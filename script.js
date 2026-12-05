@@ -5286,6 +5286,14 @@ function renderSchoolUserManagementWorkspace(container) {
             const actions = document.createElement("div");
             actions.className = "sum-user-actions";
 
+            actions.appendChild(
+                createActionButton(
+                    "View Profile",
+                    "profile",
+                    user.username
+                )
+            );
+
             if (user.verificationStatus !== "VERIFIED") {
                 actions.appendChild(
                     createActionButton(
