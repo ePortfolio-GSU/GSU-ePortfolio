@@ -6780,9 +6780,8 @@ function renderUserManagementWorkspace(root) {
                                             type="button"
                                             class="aegis-user-avatar aegis-profile-trigger"
                                             data-profile-username="${escapeAttribute(user.username)}"
-                                            ${isLearner ? "" : "disabled"}
-                                            aria-label="${isLearner ? "View learner profile for " + escapeAttribute(user.fullName) : "Profile unavailable"}"
-                                            title="${isLearner ? "View learner profile" : "No learner registration profile"}"
+                                            aria-label="View profile for ${escapeAttribute(user.fullName || user.username)}"
+                                            title="View user profile"
                                             style="
                                                 position:relative;
                                                 display:flex;
@@ -6791,7 +6790,7 @@ function renderUserManagementWorkspace(root) {
                                                 padding:0;
                                                 border:0;
                                                 overflow:visible;
-                                                cursor:${isLearner ? "pointer" : "default"};
+                                                cursor:pointer;
                                                 background:#e8edf3;
                                                 border-radius:50%;
                                                 width:44px;
