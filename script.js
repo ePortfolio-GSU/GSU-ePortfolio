@@ -13310,5 +13310,341 @@ async function renderAcademicAdministrationWorkspace(container) {
         }
     };
 
+    const renderLearnerWorkspace = () => {
+        const learnerName =
+            sessionStorage.getItem("loggedUser") || "Learner";
+
+        const learnerViews = [
+            ["overview", "My Overview", "▦"],
+            ["myLearningAreas", "My Learning Areas", "◈"],
+            ["registerAreas", "Register Learning Areas", "☷"],
+            ["myTeachers", "My Teachers", "♙"],
+            ["myClubs", "Clubs & Societies", "◎"],
+            ["myHouse", "My House", "⌂"],
+            ["myProgress", "My Academic Progress", "↗"]
+        ];
+
+        const learnerContent = {
+            overview: {
+                kicker: "LEARNER DASHBOARD",
+                title: "My Academic Overview",
+                description:
+                    "Your personal academic workspace, learning-area registrations, academic team and learning progress.",
+                panels: [
+                    {
+                        title: "My Class Information",
+                        description:
+                            "Your current grade, class, stream and assigned Class Manager will appear here."
+                    },
+                    {
+                        title: "My Learning-Area Summary",
+                        description:
+                            "Your verified, pending and previously registered learning areas will appear here."
+                    },
+                    {
+                        title: "My Academic Team",
+                        description:
+                            "Your Class Manager and the teachers allocated to your registered learning areas will appear here."
+                    },
+                    {
+                        title: "My Learning Progress",
+                        description:
+                            "Your individual assessment performance, learning progress and teacher feedback will appear here."
+                    }
+                ]
+            },
+
+            myLearningAreas: {
+                kicker: "MY CURRICULUM",
+                title: "My Learning Areas",
+                description:
+                    "View your current registrations and complete learning-area registration history.",
+                panels: [
+                    {
+                        title: "Verified Learning Areas",
+                        description:
+                            "Your approved and currently active learning-area registrations will appear here."
+                    },
+                    {
+                        title: "Pending Verification",
+                        description:
+                            "Registrations awaiting review by the authorised Class Manager or relevant Learning Area Teacher will appear here."
+                    },
+                    {
+                        title: "Registration History",
+                        description:
+                            "Your previous registrations, registration dates, academic years, verification decisions and recorded changes will be preserved here."
+                    },
+                    {
+                        title: "Rejected or Deregistered Learning Areas",
+                        description:
+                            "Any rejected or formally deregistered learning areas, together with the recorded reasons and dates, will appear here."
+                    }
+                ]
+            },
+
+            registerAreas: {
+                kicker: "REGISTRATION WORKSPACE",
+                title: "Register Learning Areas",
+                description:
+                    "Browse the learning areas officially offered to your grade and submit eligible registration requests.",
+                panels: [
+                    {
+                        title: "Compulsory Learning Areas",
+                        description:
+                            "Approved compulsory learning areas applicable to your grade will be listed here."
+                    },
+                    {
+                        title: "Elective Learning Areas",
+                        description:
+                            "Approved elective offerings, eligibility requirements and available choices will be listed here."
+                    },
+                    {
+                        title: "Registration Verification",
+                        description:
+                            "After registration is enabled, you will be able to track each request, its responsible verifier and the decision or feedback."
+                    }
+                ]
+            },
+
+            myTeachers: {
+                kicker: "MY ACADEMIC TEAM",
+                title: "My Teachers",
+                description:
+                    "Identify the academic staff responsible for your class and registered learning areas.",
+                panels: [
+                    {
+                        title: "My Class Manager",
+                        description:
+                            "Your currently assigned Class Manager and authorised contact information will appear here."
+                    },
+                    {
+                        title: "My Learning Area Teachers",
+                        description:
+                            "Each verified learning area will be linked to its relevant allocated teacher."
+                    },
+                    {
+                        title: "Academic Support",
+                        description:
+                            "Authorised academic guidance and support information from your teaching team will appear here."
+                    }
+                ]
+            },
+
+            myClubs: {
+                kicker: "STUDENT COMMUNITY",
+                title: "Clubs & Societies",
+                description:
+                    "Discover school-published clubs and societies and manage your membership.",
+                panels: [
+                    {
+                        title: "Published Clubs",
+                        description:
+                            "Approved and published school clubs, their descriptions, membership requirements and available membership opportunities will appear here."
+                    },
+                    {
+                        title: "Published Societies",
+                        description:
+                            "Approved and published societies and their membership information will appear here."
+                    },
+                    {
+                        title: "My Memberships",
+                        description:
+                            "Your membership requests, approval status and currently joined clubs or societies will appear here."
+                    }
+                ]
+            },
+
+            myHouse: {
+                kicker: "SCHOOL COMMUNITY",
+                title: "My House",
+                description:
+                    "View your officially assigned school house and its published information.",
+                panels: [
+                    {
+                        title: "My Assigned House",
+                        description:
+                            "Your current house assignment and authorised house information will appear here."
+                    },
+                    {
+                        title: "House Activities",
+                        description:
+                            "Published house activities, participation information and relevant announcements will appear here."
+                    }
+                ]
+            },
+
+            myProgress: {
+                kicker: "ACADEMIC PERFORMANCE",
+                title: "My Academic Progress",
+                description:
+                    "Follow your individual learning progress using verified academic records.",
+                panels: [
+                    {
+                        title: "Learning-Area Performance",
+                        description:
+                            "Your individual performance in each registered learning area will appear here."
+                    },
+                    {
+                        title: "Assessment History",
+                        description:
+                            "Your recorded assessments, results, dates and academic feedback will appear here."
+                    },
+                    {
+                        title: "Progress Over Time",
+                        description:
+                            "Your academic performance trends and recorded improvements will be presented here."
+                    },
+                    {
+                        title: "Teacher Feedback & Learning Support",
+                        description:
+                            "Published teacher feedback, identified strengths and areas requiring improvement will appear here."
+                    },
+                    {
+                        title: "Syllabus Progress",
+                        description:
+                            "Published syllabus coverage and your relevant learning progress will appear here."
+                    }
+                ]
+            }
+        };
+
+        const renderLearnerPage = () => {
+            const page = learnerContent[state.view] ||
+                learnerContent.overview;
+
+            const shell = create("div", "aa-workspace");
+
+            const hero = create("header", "aa-hero");
+            const heroCopy = create("div");
+
+            heroCopy.appendChild(
+                create(
+                    "span",
+                    "aa-kicker",
+                    "GSU AEGIS  /  LEARNER WORKSPACE"
+                )
+            );
+
+            heroCopy.appendChild(
+                create("h1", "", "My Academic Workspace")
+            );
+
+            heroCopy.appendChild(
+                create(
+                    "p",
+                    "",
+                    "Welcome, " + learnerName +
+                    ". Access your learning areas, academic team, school communities and personal progress."
+                )
+            );
+
+            hero.appendChild(heroCopy);
+
+            const status = create("div", "aa-hero-status");
+            status.appendChild(create("span", "aa-dot"));
+            status.appendChild(
+                document.createTextNode("Learner account")
+            );
+
+            hero.appendChild(status);
+            shell.appendChild(hero);
+
+            const navigation = create("nav", "aa-nav");
+
+            navigation.setAttribute(
+                "aria-label",
+                "Learner academic navigation"
+            );
+
+            learnerViews.forEach(([key, label, icon]) => {
+                const button = makeButton(
+                    "",
+                    state.view === key ? "active" : "",
+                    () => {
+                        state.view = key;
+                        renderLearnerPage();
+                    }
+                );
+
+                button.appendChild(
+                    create("span", "aa-nav-icon", icon)
+                );
+
+                button.appendChild(
+                    document.createTextNode(label)
+                );
+
+                if (state.view === key) {
+                    button.classList.add("active");
+                }
+
+                navigation.appendChild(button);
+            });
+
+            shell.appendChild(navigation);
+
+            const content = create("main", "aa-content");
+
+            content.appendChild(
+                sectionHeading(
+                    page.kicker,
+                    page.title,
+                    page.description
+                )
+            );
+
+            page.panels.forEach(item => {
+                const panel = create("section", "aa-panel");
+
+                panel.appendChild(
+                    create("h3", "", item.title)
+                );
+
+                panel.appendChild(
+                    create("p", "aa-muted", item.description)
+                );
+
+                panel.appendChild(
+                    create(
+                        "div",
+                        "aa-empty",
+                        "Awaiting secure academic data integration."
+                    )
+                );
+
+                content.appendChild(panel);
+            });
+
+            const notice = create("div", "aa-notice");
+
+            notice.textContent =
+                "This learner interface is prepared on the frontend. " +
+                "Registration records, verification decisions, teacher allocations, " +
+                "published clubs and societies, membership actions and academic " +
+                "performance will only appear after their authenticated backend " +
+                "services are connected. No registration or membership action " +
+                "is being falsely presented as completed.";
+
+            content.appendChild(notice);
+
+            shell.appendChild(content);
+
+            container.innerHTML = "";
+            container.appendChild(shell);
+        };
+
+        renderLearnerPage();
+    };
+
+    const currentRole = String(
+        sessionStorage.getItem("userRole") || ""
+    ).trim().toUpperCase();
+
+    if (currentRole === "LEARNER") {
+        renderLearnerWorkspace();
+        return;
+    }
+
     await reload();
 }
