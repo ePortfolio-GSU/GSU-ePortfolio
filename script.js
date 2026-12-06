@@ -11892,388 +11892,1423 @@ window.addEventListener("load", function () {
 });
 
 async function renderAcademicAdministrationWorkspace(container) {
+    if (!container) return;
 
-    container.innerHTML = "";
+    const SESSION_TOKEN = sessionStorage.getItem("sessionToken");
 
-    const title = document.createElement("h2");
-    title.textContent = "ACADEMIC ADMINISTRATION";
-    container.appendChild(title);
+    const state = {
+        data: null,
+        view: "overview",
+        search: "",
+        gradeFilter: "ALL"
+    };
 
-    const description = document.createElement("p");
-    description.textContent =
-        "Grade, class, stream, learner and teacher administration.";
-    container.appendChild(description);
+    const STYLE_ID = "gsu-academic-administration-styles";
 
-    const status = document.createElement("p");
-    status.textContent = "Loading academic records...";
-    container.appendChild(status);
+    const styleContent = `
+        .aa-workspace{--maroon:#4b1727;--maroon-dark:#2d101a;--sky:#8ed3ee;--sky-dark:#3199bd;--silver:#e9eef2;--ink:#26343e;--muted:#74818b;--line:#e2e8ed;color:var(--ink);width:100%;padding:3px 2px 25px}
+        .aa-workspace *{box-sizing:border-box}
+        .aa-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;min-height:160px;padding:27px 28px;border-radius:17px;color:#fff;background:radial-gradient(circle at 86% 8%,rgba(142,211,238,.3),transparent 32%),linear-gradient(120deg,#2d101a,#4b1727 60%,#713149);box-shadow:0 12px 27px rgba(45,16,26,.18)}
+        .aa-kicker{display:block;color:#3199bd;font-size:10px;font-weight:850;letter-spacing:1.5px;text-transform:uppercase}
+        .aa-hero .aa-kicker{color:#a8e5fa}
+        .aa-hero h1{margin:8px 0;color:#fff;font-size:clamp(23px,3vw,31px);font-weight:850}
+        .aa-hero p{max-width:650px;margin:0;color:rgba(255,255,255,.8);font-size:12px;line-height:1.6}
+        .aa-hero-status{flex-shrink:0;padding:9px 13px;border:1px solid rgba(255,255,255,.2);border-radius:30px;background:rgba(255,255,255,.09);font-size:10px;font-weight:750}
+        .aa-dot{display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#7de0a3}
+        .aa-nav{display:flex;gap:6px;overflow-x:auto;padding:13px 1px;margin:5px 0 17px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+        .aa-nav button{display:flex;align-items:center;gap:7px;flex:0 0 auto;padding:10px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:#64717c;font-size:10px;font-weight:800;cursor:pointer}
+        .aa-nav button:hover{background:#f8f1f4;color:var(--maroon)}
+        .aa-nav button.active{border-color:var(--maroon);background:linear-gradient(135deg,var(--maroon),#713149);color:#fff;box-shadow:0 4px 11px rgba(75,23,39,.18)}
+        .aa-nav-icon{font-size:14px}
+        .aa-content{min-width:0;animation:aaAppear .2s ease}
+        @keyframes aaAppear{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:none}}
+        .aa-heading{margin:3px 0 17px}
+        .aa-heading h2{margin:5px 0;color:var(--maroon);font-size:21px;font-weight:850}
+        .aa-heading p{margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+        .aa-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+        .aa-stat{display:flex;align-items:center;gap:11px;min-height:83px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:0 4px 14px rgba(30,48,60,.045)}
+        .aa-stat-icon{display:grid;place-items:center;flex:0 0 37px;width:37px;height:37px;border-radius:11px;background:#f5e9ed;color:var(--maroon);font-size:17px;font-weight:850}
+        .aa-stat:nth-child(2) .aa-stat-icon{background:#e7f5fa;color:#2789ad}
+        .aa-stat:nth-child(3) .aa-stat-icon{background:#edf1f4;color:#687784}
+        .aa-stat:nth-child(4) .aa-stat-icon{background:#fbf3df;color:#a77a20}
+        .aa-stat small{display:block;color:var(--muted);font-size:9px;font-weight:750}
+        .aa-stat strong{display:block;margin-top:4px;color:var(--maroon);font-size:22px;font-weight:850}
+        .aa-grid-two{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:14px}
+        .aa-panel{min-width:0;margin-bottom:13px;padding:17px;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:0 4px 15px rgba(30,48,60,.04)}
+        .aa-panel h3{margin:0 0 12px;color:var(--maroon);font-size:13px;font-weight:850}
+        .aa-muted{color:var(--muted);font-size:10px;line-height:1.6}
+        .aa-gender-row{margin:12px 0}
+        .aa-gender-label{display:flex;justify-content:space-between;margin-bottom:5px;color:#65727c;font-size:10px}
+        .aa-meter{height:7px;overflow:hidden;border-radius:9px;background:#edf1f4}
+        .aa-meter span{display:block;height:100%;border-radius:9px;background:var(--maroon)}
+        .aa-meter .female{background:#55afd1}
+        .aa-meter .other{background:#aab4bd}
+        .aa-big-number{color:var(--maroon);font-size:34px;font-weight:850}
+        .aa-coverage{margin-top:12px;padding:10px;border-left:3px solid var(--sky-dark);border-radius:6px;background:#eff8fb;color:#52616d;font-size:10px}
+        .aa-actions{display:flex;flex-wrap:wrap;gap:8px}
+        .aa-btn{display:inline-flex;justify-content:center;align-items:center;min-height:36px;padding:8px 13px;border:1px solid transparent;border-radius:8px;font-size:10px;font-weight:850;cursor:pointer}
+        .aa-btn-primary{background:linear-gradient(135deg,var(--maroon),#713149);color:#fff}
+        .aa-btn-light{border-color:#e6d8de;background:#fbf7f8;color:var(--maroon)}
+        .aa-btn-danger{border-color:#f0d5d9;background:#fff7f8;color:#a33c49}
+        .aa-btn-small{min-height:28px;padding:5px 9px;font-size:9px}
+        .aa-toolbar{display:grid;grid-template-columns:2fr 1fr;gap:11px;margin-bottom:13px;padding:13px;border:1px solid var(--line);border-radius:11px;background:#f9fbfc}
+        .aa-field{display:grid;gap:5px;min-width:0;margin:8px 0;color:#586570;font-size:10px;font-weight:800}
+        .aa-control{width:100%;min-width:0;min-height:38px;padding:9px 10px;border:1px solid #d8e0e6;border-radius:8px;outline:none;background:#fff;color:#293640;font-size:11px}
+        .aa-control:focus{border-color:#65b9d9;box-shadow:0 0 0 3px rgba(101,185,217,.14)}
+        .aa-grade-list{display:grid;gap:10px}
+        .aa-grade-card{overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff}
+        .aa-grade-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;background:linear-gradient(90deg,#fbf6f8,#fff);cursor:pointer;list-style:none}
+        .aa-grade-summary::-webkit-details-marker,.aa-class-summary::-webkit-details-marker{display:none}
+        .aa-grade-title{display:flex;align-items:center;gap:10px}
+        .aa-grade-mark{display:grid;place-items:center;width:33px;height:33px;border-radius:9px;background:var(--maroon);color:#fff;font-weight:850}
+        .aa-grade-title strong{display:block;color:var(--maroon);font-size:12px}
+        .aa-grade-title small{display:block;margin-top:3px;color:var(--muted);font-size:9px}
+        .aa-grade-count,.aa-roll{padding:6px 9px;border-radius:20px;background:#eaf6fa;color:#287f9f;font-size:9px;font-weight:850;white-space:nowrap}
+        .aa-class-card{margin:0 10px 10px;overflow:hidden;border:1px solid #e4e9ed;border-radius:10px}
+        .aa-class-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 12px;background:#f7fafb;cursor:pointer;list-style:none}
+        .aa-class-summary strong{display:block;color:var(--maroon);font-size:11px}
+        .aa-class-summary small{display:block;margin-top:3px;color:var(--muted);font-size:9px}
+        .aa-mini-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:10px}
+        .aa-mini-stat{padding:8px;border-radius:7px;background:#f6f8fa}
+        .aa-mini-stat small{display:block;color:var(--muted);font-size:8px}
+        .aa-mini-stat strong{display:block;margin-top:3px;color:var(--maroon);font-size:15px}
+        .aa-manager{display:flex;justify-content:space-between;gap:8px;margin:0 10px 10px;padding:9px 11px;border-radius:7px;background:#f8eff2}
+        .aa-manager span{color:#8b6572;font-size:8px;font-weight:850;letter-spacing:.7px}
+        .aa-manager strong{color:var(--maroon);font-size:10px}
+        .aa-subpanel{margin:9px 10px;padding:11px;border:1px solid #edf0f2;border-radius:8px}
+        .aa-subpanel h4{margin:0 0 9px;color:#485660;font-size:10px;font-weight:850}
+        .aa-roster{overflow-x:auto}
+        .aa-roster-row{display:grid;grid-template-columns:1.3fr 1fr .7fr 1.1fr;gap:9px;min-width:550px;padding:8px 6px;border-top:1px solid #edf0f2;color:#5b6872;font-size:9px}
+        .aa-roster-row strong{color:#34414b}
+        .aa-roster-head{border-top:0;background:#f5f8fa;color:#78858e;font-size:8px;font-weight:850;text-transform:uppercase}
+        .aa-record-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #edf0f2;color:#485660;font-size:10px}
+        .aa-record-row:first-of-type{border-top:0}
+        .aa-record-row strong{color:var(--maroon)}
+        .aa-record-row small{display:block;margin-top:3px;color:var(--muted);font-size:9px}
+        .aa-pill,.aa-status{flex-shrink:0;padding:5px 8px;border-radius:20px;background:#eef5f8;color:#397f9a;font-size:8px;font-weight:850}
+        .aa-status-approved{background:#e8f6ed;color:#27784a}
+        .aa-status-pending{background:#fff5df;color:#956d19}
+        .aa-status-rejected{background:#fff0f1;color:#a33c49}
+        .aa-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+        .aa-textarea{min-height:115px;resize:vertical}
+        .aa-notice{margin:11px 0;padding:12px 14px;border:1px solid #f0dfb9;border-left:4px solid #c89a3d;border-radius:8px;background:#fffaf0;color:#725b2c;font-size:10px;line-height:1.65}
+        .aa-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+        .aa-feature{padding:14px;border:1px solid var(--line);border-radius:10px;background:#fff}
+        .aa-feature h3{margin:7px 0 5px;color:var(--maroon);font-size:11px}
+        .aa-feature p{color:var(--muted);font-size:9px;line-height:1.5}
+        .aa-empty{padding:24px;border:1px dashed #ccd6dd;border-radius:10px;background:#fafcfd;color:#78858e;text-align:center;font-size:10px;line-height:1.6}
+        .aa-loading,.aa-error{padding:35px 15px;text-align:center;color:var(--muted);font-size:11px}
+        .aa-spinner{display:inline-block;width:25px;height:25px;border:3px solid #e6edf1;border-top-color:var(--maroon);border-radius:50%;animation:aaSpin .8s linear infinite}
+        @keyframes aaSpin{to{transform:rotate(360deg)}}
+        .aa-toast{margin:10px 0;padding:10px 13px;border-radius:8px;background:#e8f6ed;color:#276b43;font-size:10px;font-weight:750}
+        .aa-toast.error{background:#fff0f1;color:#a33c49}
+        @media(max-width:900px){.aa-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.aa-mini-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.aa-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        @media(max-width:600px){.aa-hero{align-items:flex-start;flex-direction:column;padding:20px 17px}.aa-grid-two,.aa-feature-grid{grid-template-columns:1fr}.aa-toolbar,.aa-form-grid{grid-template-columns:1fr}.aa-stat{min-height:72px;padding:10px;gap:8px}.aa-stat-icon{width:31px;height:31px;flex-basis:31px}.aa-stat strong{font-size:19px}.aa-grade-summary{padding:11px}.aa-class-card{margin:0 6px 8px}.aa-mini-stats{padding:7px}.aa-mini-stat{padding:6px}.aa-mini-stat strong{font-size:14px}.aa-subpanel{margin:7px;padding:8px}.aa-record-row{flex-wrap:wrap}}
+    `;
 
-    const workspace = document.createElement("div");
-    container.appendChild(workspace);
-
-    function addText(parent, tag, value) {
-        const element = document.createElement(tag);
-        element.textContent = value;
-        parent.appendChild(element);
-        return element;
+    if (!document.getElementById(STYLE_ID)) {
+        const style = document.createElement("style");
+        style.id = STYLE_ID;
+        style.textContent = styleContent;
+        document.head.appendChild(style);
     }
 
-    function addSelect(parent, labelText, options) {
-        const wrapper = document.createElement("label");
-        wrapper.style.display = "block";
-        wrapper.style.margin = "8px 0";
-        wrapper.textContent = labelText;
-
-        const select = document.createElement("select");
-        select.style.display = "block";
-        select.style.width = "100%";
-        select.style.padding = "9px";
-
-        options.forEach(option => {
-            const item = document.createElement("option");
-            item.value = option.value;
-            item.textContent = option.label;
-            select.appendChild(item);
-        });
-
-        wrapper.appendChild(select);
-        parent.appendChild(wrapper);
-
-        return select;
-    }
-
-    function addButton(parent, label, callback) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = label;
-        button.style.margin = "8px 6px 8px 0";
-        button.addEventListener("click", callback);
-        parent.appendChild(button);
-        return button;
-    }
-
-    try {
-        const result = await gsuApiRequest({
+    const api = async (operation, extra = {}) => {
+        const response = await gsuApiRequest(Object.assign({
             action: "academicAdministration",
-            operation: "getData",
-            sessionToken: sessionStorage.getItem("sessionToken")
-        });
+            operation: operation,
+            sessionToken: SESSION_TOKEN
+        }, extra));
 
-        if (!result || result.success !== true) {
+        if (!response || response.success !== true) {
             throw new Error(
-                result && result.message
-                    ? result.message
-                    : "Unable to load academic records."
+                response && response.message
+                    ? response.message
+                    : "The academic request could not be completed."
             );
         }
 
-        status.textContent =
-            "Academic records loaded successfully.";
+        return response;
+    };
 
-        const isAdmin = result.isAdministrator === true;
+    const create = (tag, className, text) => {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) {
+            node.textContent = String(text);
+        }
+        return node;
+    };
 
-        if (isAdmin) {
-            const allocationSection = document.createElement("section");
-            allocationSection.className = "academic-allocation-panel";
-            workspace.appendChild(allocationSection);
+    const makeButton = (label, className, callback) => {
+        const node = create("button", className, label);
+        node.type = "button";
+        node.addEventListener("click", callback);
+        return node;
+    };
 
-            addText(allocationSection, "h3", "TEACHER ALLOCATION");
+    const makeField = (label, control) => {
+        const wrapper = create("label", "aa-field");
+        wrapper.appendChild(create("span", "", label));
+        wrapper.appendChild(control);
+        return wrapper;
+    };
 
-            const gradeOptions = [];
-            const classOptions = [];
-            const streamOptions = [];
+    const makeInput = (placeholder, value = "", type = "text") => {
+        const node = create("input", "aa-control");
+        node.type = type;
+        node.placeholder = placeholder;
+        node.value = value;
+        return node;
+    };
 
-            result.grades.forEach(group => {
-                gradeOptions.push({
-                    value: group.grade,
-                    label: group.grade
-                });
+    const makeSelect = options => {
+        const node = create("select", "aa-control");
+        options.forEach(item => {
+            const option = create("option", "", item.label);
+            option.value = item.value;
+            node.appendChild(option);
+        });
+        return node;
+    };
 
-                group.classes.forEach(item => {
-                    classOptions.push({
-                        value: JSON.stringify({
-                            grade: item.grade,
-                            className: item.className,
-                            stream: item.stream
-                        }),
-                        label: item.className + " / " + item.stream
+    const allClasses = () =>
+        (state.data.grades || []).flatMap(grade => grade.classes || []);
+
+    const classKey = item =>
+        [
+            item.grade,
+            item.className,
+            item.stream || ""
+        ].map(value => String(value || "").trim().toLowerCase()).join("|");
+
+    const showToast = (message, isError = false) => {
+        const oldToast = container.querySelector(".aa-toast");
+        if (oldToast) oldToast.remove();
+
+        const toast = create(
+            "div",
+            "aa-toast" + (isError ? " error" : ""),
+            message
+        );
+
+        container.insertBefore(toast, container.firstChild);
+    };
+
+    const sectionHeading = (kicker, heading, description) => {
+        const section = create("div", "aa-heading");
+        section.appendChild(create("span", "aa-kicker", kicker));
+        section.appendChild(create("h2", "", heading));
+        if (description) {
+            section.appendChild(create("p", "", description));
+        }
+        return section;
+    };
+
+    const statCard = (label, value, icon) => {
+        const card = create("article", "aa-stat");
+        card.appendChild(create("span", "aa-stat-icon", icon));
+
+        const copy = create("div");
+        copy.appendChild(create("small", "", label));
+        copy.appendChild(create("strong", "", value));
+
+        card.appendChild(copy);
+        return card;
+    };
+
+    const reload = async () => {
+        container.innerHTML = "";
+
+        const loading = create("div", "aa-loading");
+        loading.appendChild(create("span", "aa-spinner"));
+        loading.appendChild(create("p", "", "Loading authorised academic records…"));
+        container.appendChild(loading);
+
+        try {
+            state.data = await api("getData");
+            render();
+        } catch (error) {
+            container.innerHTML = "";
+
+            const panel = create("div", "aa-error");
+            panel.appendChild(create("h3", "", "Academic Administration unavailable"));
+            panel.appendChild(create("p", "", error.message));
+            panel.appendChild(
+                makeButton("Retry", "aa-btn aa-btn-primary", reload)
+            );
+
+            container.appendChild(panel);
+            console.error("Academic Administration:", error);
+        }
+    };
+
+    const renderShell = () => {
+        container.innerHTML = "";
+
+        const shell = create("div", "aa-workspace");
+
+        const hero = create("header", "aa-hero");
+        const heroCopy = create("div");
+
+        heroCopy.appendChild(
+            create("span", "aa-kicker", "GSU AEGIS  /  ACADEMIC OPERATIONS")
+        );
+        heroCopy.appendChild(
+            create("h1", "", "Academic Administration")
+        );
+        heroCopy.appendChild(
+            create(
+                "p",
+                "",
+                "Manage grade structures, class leadership, learning areas and learner administration."
+            )
+        );
+
+        hero.appendChild(heroCopy);
+
+        const roleLabel = state.data.isAdministrator
+            ? "Administrative oversight"
+            : state.data.role === "TEACHER"
+                ? "Teacher workspace"
+                : "Academic workspace";
+
+        const roleStatus = create("div", "aa-hero-status");
+        roleStatus.appendChild(create("span", "aa-dot"));
+        roleStatus.appendChild(document.createTextNode(roleLabel));
+        hero.appendChild(roleStatus);
+
+        shell.appendChild(hero);
+
+        const navigation = create("nav", "aa-nav");
+        navigation.setAttribute(
+            "aria-label",
+            "Academic Administration navigation"
+        );
+
+        const navItems = [
+            ["overview", "Overview", "▦"],
+            ["register", "Grade & Class Register", "▤"],
+            ["learning", "Learning Areas", "◈"],
+            ["allocations", "Teacher Allocations", "♙"],
+            ["registration", "Learner Registration", "☷"],
+            ["clubs", "Clubs & Societies", "◎"],
+            ["houses", "Houses", "⌂"],
+            ["monitoring", "Class Monitoring", "◷"],
+            ["progression", "Learner Progression", "⇄"]
+        ];
+
+        navItems.forEach(([key, label, icon]) => {
+            const button = makeButton(
+                "",
+                state.view === key ? "active" : "",
+                () => {
+                    state.view = key;
+                    render();
+                }
+            );
+
+            button.appendChild(create("span", "aa-nav-icon", icon));
+            button.appendChild(document.createTextNode(label));
+
+            if (state.view === key) {
+                button.classList.add("active");
+            }
+
+            navigation.appendChild(button);
+        });
+
+        shell.appendChild(navigation);
+
+        const content = create("main", "aa-content");
+        shell.appendChild(content);
+
+        container.appendChild(shell);
+
+        return content;
+    };
+
+    const renderOverview = content => {
+        const classes = allClasses();
+        const learners = classes.flatMap(item => item.learners || []);
+
+        const male = classes.reduce(
+            (sum, item) => sum + Number(item.male || 0), 0
+        );
+        const female = classes.reduce(
+            (sum, item) => sum + Number(item.female || 0), 0
+        );
+        const special = classes.reduce(
+            (sum, item) => sum + Number(item.specialCases || 0), 0
+        );
+
+        content.appendChild(
+            sectionHeading(
+                "COMMAND OVERVIEW",
+                "Academic snapshot",
+                "A summary of the learner groups and teacher allocations available to your account."
+            )
+        );
+
+        const stats = create("div", "aa-stats");
+        stats.appendChild(statCard("Grades", state.data.grades.length, "▦"));
+        stats.appendChild(statCard("Class / stream groups", classes.length, "▤"));
+        stats.appendChild(statCard("Learners in scope", learners.length, "♙"));
+        stats.appendChild(statCard("Special cases recorded", special, "✚"));
+        content.appendChild(stats);
+
+        const split = create("div", "aa-grid-two");
+
+        const population = create("section", "aa-panel");
+        population.appendChild(create("h3", "", "Learner population"));
+
+        const total = Math.max(learners.length, 1);
+
+        [
+            ["Male", male, "male"],
+            ["Female", female, "female"],
+            [
+                "Other / unspecified",
+                Math.max(0, learners.length - male - female),
+                "other"
+            ]
+        ].forEach(([label, count, className]) => {
+            const row = create("div", "aa-gender-row");
+            const labelRow = create("div", "aa-gender-label");
+            labelRow.appendChild(create("span", "", label));
+            labelRow.appendChild(create("strong", "", count));
+            row.appendChild(labelRow);
+
+            const meter = create("div", "aa-meter");
+            const fill = create("span", className);
+            fill.style.width = Math.min(100, count / total * 100) + "%";
+            meter.appendChild(fill);
+            row.appendChild(meter);
+
+            population.appendChild(row);
+        });
+
+        split.appendChild(population);
+
+        const allocations = create("section", "aa-panel");
+        allocations.appendChild(
+            create("h3", "", "Teacher allocation coverage")
+        );
+
+        const assignmentCount = (state.data.assignments || []).length;
+        allocations.appendChild(
+            create("div", "aa-big-number", assignmentCount)
+        );
+        allocations.appendChild(
+            create(
+                "p",
+                "aa-muted",
+                "Active allocation records visible to this account."
+            )
+        );
+
+        const managedCount = classes.filter(
+            item => item.classTeacher
+        ).length;
+
+        allocations.appendChild(
+            create(
+                "div",
+                "aa-coverage",
+                managedCount + " of " + classes.length +
+                " class/stream groups have a Class Manager."
+            )
+        );
+
+        split.appendChild(allocations);
+        content.appendChild(split);
+
+        const quick = create("section", "aa-panel");
+        quick.appendChild(create("h3", "", "Quick access"));
+
+        const actions = create("div", "aa-actions");
+
+        [
+            ["Open class register", "register"],
+            ["View learning areas", "learning"],
+            ...(state.data.isAdministrator
+                ? [["Manage allocations", "allocations"]]
+                : []),
+            ...(state.data.role === "TEACHER"
+                ? [["Class monitoring", "monitoring"]]
+                : [])
+        ].forEach(([label, view]) => {
+            actions.appendChild(
+                makeButton(label, "aa-btn aa-btn-light", () => {
+                    state.view = view;
+                    render();
+                })
+            );
+        });
+
+        quick.appendChild(actions);
+        content.appendChild(quick);
+    };
+
+    const renderRegister = content => {
+        content.appendChild(
+            sectionHeading(
+                "LEARNER DIRECTORY",
+                "Grade & Class Register",
+                "Expand each grade and class/stream to inspect the learner roll, gender profile, Class Manager and learning-area allocations."
+            )
+        );
+
+        const toolbar = create("div", "aa-toolbar");
+
+        const search = makeInput(
+            "Search learner, username, class or stream…",
+            state.search
+        );
+
+        const gradeSelect = makeSelect([
+            { value: "ALL", label: "All grades" },
+            ...(state.data.grades || []).map(grade => ({
+                value: grade.grade,
+                label: grade.grade
+            }))
+        ]);
+
+        gradeSelect.value = state.gradeFilter;
+
+        const list = create("div", "aa-grade-list");
+
+        const buildList = () => {
+            list.innerHTML = "";
+
+            const term = state.search.trim().toLowerCase();
+
+            const grades = state.data.grades.filter(grade =>
+                state.gradeFilter === "ALL" ||
+                grade.grade === state.gradeFilter
+            );
+
+            if (!grades.length) {
+                list.appendChild(
+                    create("div", "aa-empty", "No grades are available in your authorised scope.")
+                );
+                return;
+            }
+
+            grades.forEach(grade => {
+                const gradeDetails = create("details", "aa-grade-card");
+
+                const gradeSummary = create("summary", "aa-grade-summary");
+                const title = create("div", "aa-grade-title");
+
+                title.appendChild(create("span", "aa-grade-mark", "G"));
+
+                const titleCopy = create("div");
+                titleCopy.appendChild(create("strong", "", grade.grade));
+                titleCopy.appendChild(
+                    create(
+                        "small",
+                        "",
+                        (grade.classes || []).length + " class/stream groups"
+                    )
+                );
+
+                title.appendChild(titleCopy);
+                gradeSummary.appendChild(title);
+
+                const learnerCount = (grade.classes || []).reduce(
+                    (sum, group) => sum + (group.learners || []).length,
+                    0
+                );
+
+                gradeSummary.appendChild(
+                    create("span", "aa-grade-count", learnerCount + " learners")
+                );
+
+                gradeDetails.appendChild(gradeSummary);
+
+                (grade.classes || []).forEach(group => {
+                    const matchingLearners = (group.learners || []).filter(
+                        learner => {
+                            if (!term) return true;
+
+                            return [
+                                learner.fullName,
+                                learner.username,
+                                group.grade,
+                                group.className,
+                                group.stream
+                            ].join(" ").toLowerCase().includes(term);
+                        }
+                    );
+
+                    if (term && !matchingLearners.length) return;
+
+                    const classDetails = create("details", "aa-class-card");
+
+                    const classSummary = create("summary", "aa-class-summary");
+                    const identity = create("div");
+
+                    identity.appendChild(
+                        create(
+                            "strong",
+                            "",
+                            group.className + " / " + (group.stream || "No stream")
+                        )
+                    );
+                    identity.appendChild(
+                        create("small", "", group.grade)
+                    );
+
+                    classSummary.appendChild(identity);
+                    classSummary.appendChild(
+                        create("span", "aa-roll", "Roll " + group.total)
+                    );
+
+                    classDetails.appendChild(classSummary);
+
+                    const metrics = create("div", "aa-mini-stats");
+
+                    [
+                        ["Total roll", group.total],
+                        ["Male", group.male],
+                        ["Female", group.female],
+                        ["Other", group.other],
+                        ["Unspecified", group.unspecifiedGender],
+                        ["Special cases", group.specialCases]
+                    ].forEach(([label, value]) => {
+                        const metric = create("div", "aa-mini-stat");
+                        metric.appendChild(create("small", "", label));
+                        metric.appendChild(create("strong", "", value));
+                        metrics.appendChild(metric);
                     });
+
+                    classDetails.appendChild(metrics);
+
+                    const manager = create("div", "aa-manager");
+                    manager.appendChild(
+                        create("span", "", "CLASS MANAGER")
+                    );
+                    manager.appendChild(
+                        create(
+                            "strong",
+                            "",
+                            group.classTeacher
+                                ? group.classTeacher.teacherUsername
+                                : "Not allocated"
+                        )
+                    );
+
+                    classDetails.appendChild(manager);
+
+                    const areasPanel = create("div", "aa-subpanel");
+                    areasPanel.appendChild(
+                        create("h4", "", "Learning-area teacher allocations")
+                    );
+
+                    if (!(group.subjectTeachers || []).length) {
+                        areasPanel.appendChild(
+                            create(
+                                "p",
+                                "aa-muted",
+                                "No learning-area teachers are allocated to this class/stream."
+                            )
+                        );
+                    } else {
+                        group.subjectTeachers.forEach(item => {
+                            const row = create("div", "aa-record-row");
+                            row.appendChild(
+                                create("span", "", item.subject)
+                            );
+                            row.appendChild(
+                                create("strong", "", item.teacherUsername)
+                            );
+                            areasPanel.appendChild(row);
+                        });
+                    }
+
+                    classDetails.appendChild(areasPanel);
+
+                    const roster = create("div", "aa-subpanel");
+                    const rosterHeading = create("h4", "");
+                    rosterHeading.textContent =
+                        "Registered learners (" + matchingLearners.length + ")";
+                    roster.appendChild(rosterHeading);
+
+                    if (!matchingLearners.length) {
+                        roster.appendChild(
+                            create("p", "aa-muted", "No learners match this search.")
+                        );
+                    } else {
+                        const table = create("div", "aa-roster");
+
+                        const header = create(
+                            "div",
+                            "aa-roster-row aa-roster-head"
+                        );
+
+                        [
+                            "Learner",
+                            "Username / admission no.",
+                            "Gender",
+                            "Special case"
+                        ].forEach(label => {
+                            header.appendChild(create("span", "", label));
+                        });
+
+                        table.appendChild(header);
+
+                        matchingLearners.forEach(learner => {
+                            const row = create("div", "aa-roster-row");
+
+                            row.appendChild(
+                                create(
+                                    "strong",
+                                    "",
+                                    learner.fullName || "Unnamed learner"
+                                )
+                            );
+                            row.appendChild(
+                                create("span", "", learner.username || "—")
+                            );
+                            row.appendChild(
+                                create("span", "", learner.gender || "Unspecified")
+                            );
+                            row.appendChild(
+                                create("span", "", learner.specialCases || "—")
+                            );
+
+                            table.appendChild(row);
+                        });
+
+                        roster.appendChild(table);
+                    }
+
+                    classDetails.appendChild(roster);
+
+                    const groupRecords = (state.data.groups || []).filter(
+                        item =>
+                            item.grade === group.grade &&
+                            item.className === group.className &&
+                            item.stream === group.stream
+                    );
+
+                    const groupPanel = create("div", "aa-subpanel");
+                    groupPanel.appendChild(
+                        create("h4", "", "Clubs, societies and houses")
+                    );
+
+                    if (!groupRecords.length) {
+                        groupPanel.appendChild(
+                            create("p", "aa-muted", "No group submissions are recorded.")
+                        );
+                    }
+
+                    groupRecords.forEach(item => {
+                        const row = create("div", "aa-record-row");
+                        const details = create("div");
+
+                        details.appendChild(
+                            create("strong", "", item.name)
+                        );
+                        details.appendChild(
+                            create(
+                                "small",
+                                "",
+                                item.type + " · " +
+                                (item.members || []).length + " learners"
+                            )
+                        );
+
+                        row.appendChild(details);
+
+                        row.appendChild(
+                            create(
+                                "span",
+                                "aa-status aa-status-" +
+                                String(item.status || "").toLowerCase(),
+                                item.status
+                            )
+                        );
+
+                        if (
+                            state.data.isAdministrator &&
+                            item.status === "PENDING"
+                        ) {
+                            const approve = makeButton(
+                                "Approve",
+                                "aa-btn aa-btn-small aa-btn-primary",
+                                async () => {
+                                    await reviewGroup(item.id, "APPROVED");
+                                }
+                            );
+
+                            const reject = makeButton(
+                                "Reject",
+                                "aa-btn aa-btn-small aa-btn-danger",
+                                async () => {
+                                    await reviewGroup(item.id, "REJECTED");
+                                }
+                            );
+
+                            row.appendChild(approve);
+                            row.appendChild(reject);
+                        }
+
+                        groupPanel.appendChild(row);
+                    });
+
+                    classDetails.appendChild(groupPanel);
+                    gradeDetails.appendChild(classDetails);
                 });
+
+                list.appendChild(gradeDetails);
+            });
+        };
+
+        search.addEventListener("input", () => {
+            state.search = search.value;
+            buildList();
+        });
+
+        gradeSelect.addEventListener("change", () => {
+            state.gradeFilter = gradeSelect.value;
+            buildList();
+        });
+
+        toolbar.appendChild(makeField("Search register", search));
+        toolbar.appendChild(makeField("Grade filter", gradeSelect));
+
+        content.appendChild(toolbar);
+        content.appendChild(list);
+
+        buildList();
+    };
+
+    const reviewGroup = async (groupId, decision) => {
+        try {
+            await api("reviewGroup", {
+                groupId: groupId,
+                decision: decision
             });
 
-            const gradeSelect = addSelect(
-                allocationSection,
-                "Grade",
-                gradeOptions
+            showToast("Group review completed.");
+            await reload();
+        } catch (error) {
+            showToast(error.message, true);
+        }
+    };
+
+    const renderAllocations = content => {
+        content.appendChild(
+            sectionHeading(
+                "STAFF DEPLOYMENT",
+                "Teacher Allocations",
+                "Assign Class Managers and Learning Area Teachers to the appropriate grade, class and stream."
+            )
+        );
+
+        if (!state.data.isAdministrator) {
+            content.appendChild(
+                create(
+                    "div",
+                    "aa-notice",
+                    "School-wide teacher allocation and reassignment are restricted to ICT Admin and School Admin."
+                )
             );
 
-            const classSelect = addSelect(
-                allocationSection,
-                "Class and stream",
-                classOptions
-            );
+            const panel = create("section", "aa-panel");
+            panel.appendChild(create("h3", "", "My active allocations"));
 
-            const teacherInput = document.createElement("input");
-            teacherInput.placeholder = "Teacher username";
-            teacherInput.style.display = "block";
-            teacherInput.style.width = "100%";
-            teacherInput.style.padding = "9px";
-            allocationSection.appendChild(teacherInput);
+            (state.data.assignments || []).forEach(item => {
+                const row = create("div", "aa-record-row");
 
-            const typeSelect = addSelect(
-                allocationSection,
-                "Allocation type",
-                [
-                    { value: "CLASS_TEACHER", label: "Class Teacher" },
-                    { value: "SUBJECT_TEACHER", label: "Subject Teacher" }
-                ]
-            );
+                row.appendChild(
+                    create(
+                        "span",
+                        "",
+                        (item.type === "CLASS_TEACHER"
+                            ? "Class Manager"
+                            : "Learning Area Teacher") +
+                        " · " + item.grade + " / " + item.className +
+                        " / " + (item.stream || "No stream")
+                    )
+                );
 
-            const subjectOptions = [
-                { value: "", label: "Select offered subject" }
-            ].concat((result.subjects || []).map(subject => ({
-                value: subject.name,
-                label: subject.name
-            })));
+                row.appendChild(
+                    create(
+                        "strong",
+                        "",
+                        item.type === "CLASS_TEACHER"
+                            ? "Class leadership"
+                            : item.subject
+                    )
+                );
 
-            const subjectSelect = addSelect(
-                allocationSection,
-                "Subject",
-                subjectOptions
-            );
-
-            typeSelect.addEventListener("change", () => {
-                subjectSelect.parentElement.hidden =
-                    typeSelect.value !== "SUBJECT_TEACHER";
+                panel.appendChild(row);
             });
 
-            subjectSelect.parentElement.hidden = true;
+            content.appendChild(panel);
+            return;
+        }
 
-            const yearInput = document.createElement("input");
-            yearInput.placeholder = "Academic year";
-            yearInput.value = String(new Date().getFullYear());
-            yearInput.style.display = "block";
-            yearInput.style.width = "100%";
-            yearInput.style.padding = "9px";
-            allocationSection.appendChild(yearInput);
+        const panel = create("section", "aa-panel");
+        panel.appendChild(create("h3", "", "Create or change an allocation"));
+        panel.appendChild(
+            create(
+                "p",
+                "aa-muted",
+                "Choose a registered class/stream and an active teacher account."
+            )
+        );
 
-            addButton(
-                allocationSection,
-                "Save Teacher Allocation",
+        const classes = allClasses();
+
+        const gradeSelect = makeSelect(
+            state.data.grades.map(grade => ({
+                value: grade.grade,
+                label: grade.grade
+            }))
+        );
+
+        const classSelect = makeSelect([]);
+
+        const teacherInput = makeInput("Enter active teacher username");
+
+        const typeSelect = makeSelect([
+            { value: "CLASS_TEACHER", label: "Class Manager" },
+            { value: "SUBJECT_TEACHER", label: "Learning Area Teacher" }
+        ]);
+
+        const areaSelect = makeSelect([
+            { value: "", label: "Select offered learning area" },
+            ...(state.data.subjects || []).map(item => ({
+                value: item.name,
+                label: item.name
+            }))
+        ]);
+
+        const yearInput = makeInput(
+            "Academic year",
+            String(new Date().getFullYear())
+        );
+
+        const gradeField = makeField("Grade", gradeSelect);
+        const classField = makeField("Class / stream", classSelect);
+        const teacherField = makeField("Teacher username", teacherInput);
+        const typeField = makeField("Allocation role", typeSelect);
+        const areaField = makeField("Learning area", areaSelect);
+        const yearField = makeField("Academic year", yearInput);
+
+        const form = create("div", "aa-form-grid");
+
+        [
+            gradeField,
+            classField,
+            teacherField,
+            typeField,
+            areaField,
+            yearField
+        ].forEach(field => form.appendChild(field));
+
+        panel.appendChild(form);
+
+        const updateClassOptions = () => {
+            classSelect.innerHTML = "";
+
+            const available = classes.filter(
+                item => item.grade === gradeSelect.value
+            );
+
+            available.forEach(item => {
+                const option = create(
+                    "option",
+                    "",
+                    item.className + " / " + (item.stream || "No stream")
+                );
+
+                option.value = classKey(item);
+                classSelect.appendChild(option);
+            });
+        };
+
+        gradeSelect.addEventListener("change", updateClassOptions);
+        updateClassOptions();
+
+        const updateAreaVisibility = () => {
+            areaField.hidden = typeSelect.value !== "SUBJECT_TEACHER";
+        };
+
+        typeSelect.addEventListener("change", updateAreaVisibility);
+        updateAreaVisibility();
+
+        panel.appendChild(
+            makeButton(
+                "Save allocation",
+                "aa-btn aa-btn-primary",
                 async () => {
                     try {
-                        const selectedClass = JSON.parse(classSelect.value);
+                        const selected = classes.find(
+                            item => classKey(item) === classSelect.value
+                        );
 
-                        const saved = await gsuApiRequest({
-                            action: "academicAdministration",
-                            operation: "saveAllocation",
-                            sessionToken: sessionStorage.getItem("sessionToken"),
+                        if (!selected) {
+                            throw new Error("Select a valid class and stream.");
+                        }
+
+                        if (!teacherInput.value.trim()) {
+                            throw new Error("Enter the teacher username.");
+                        }
+
+                        if (
+                            typeSelect.value === "SUBJECT_TEACHER" &&
+                            !areaSelect.value
+                        ) {
+                            throw new Error("Select an offered learning area.");
+                        }
+
+                        await api("saveAllocation", {
                             data: {
-                                grade: gradeSelect.value,
-                                className: selectedClass.className,
-                                stream: selectedClass.stream,
-                                academicYear: yearInput.value,
+                                grade: selected.grade,
+                                className: selected.className,
+                                stream: selected.stream || "",
+                                academicYear: yearInput.value.trim(),
                                 type: typeSelect.value,
-                                subject: subjectSelect.value,
+                                subject: areaSelect.value,
                                 teacherUsername: teacherInput.value.trim()
                             }
                         });
 
-                        if (!saved || !saved.success) {
-                            throw new Error(saved.message || "Allocation failed.");
-                        }
-
-                        alert(saved.message);
-                        renderAcademicAdministrationWorkspace(container);
+                        showToast("Teacher allocation saved successfully.");
+                        await reload();
 
                     } catch (error) {
-                        alert(error.message);
+                        showToast(error.message, true);
                     }
                 }
+            )
+        );
+
+        content.appendChild(panel);
+
+        const current = create("section", "aa-panel");
+        current.appendChild(
+            create("h3", "", "Current allocation register")
+        );
+
+        (state.data.assignments || []).forEach(item => {
+            const row = create("div", "aa-record-row");
+            const details = create("div");
+
+            details.appendChild(
+                create("strong", "", item.teacherUsername)
             );
-        }
+            details.appendChild(
+                create(
+                    "small",
+                    "",
+                    item.grade + " / " + item.className +
+                    " / " + (item.stream || "No stream")
+                )
+            );
 
-        result.grades.forEach(grade => {
-            const gradeDetails = document.createElement("details");
-            gradeDetails.className = "academic-grade-card";
-            gradeDetails.open = false;
-            workspace.appendChild(gradeDetails);
+            row.appendChild(details);
+            row.appendChild(
+                create(
+                    "span",
+                    "aa-pill",
+                    item.type === "CLASS_TEACHER"
+                        ? "CLASS MANAGER"
+                        : item.subject
+                )
+            );
 
-            addText(gradeDetails, "summary", grade.grade);
-
-            grade.classes.forEach(group => {
-                const classDetails = document.createElement("details");
-                classDetails.className = "academic-stream-card";
-                classDetails.style.margin = "12px";
-                gradeDetails.appendChild(classDetails);
-
-                addText(
-                    classDetails,
-                    "summary",
-                    group.className + " — " + (group.stream || "No stream")
-                );
-
-                addText(
-                    classDetails,
-                    "p",
-                    "Roll: " + group.total +
-                    " | Male: " + group.male +
-                    " | Female: " + group.female +
-                    " | Other: " + group.other +
-                    " | Unspecified gender: " + group.unspecifiedGender +
-                    " | Special cases: " + group.specialCases
-                );
-
-                if (group.classTeacher) {
-                    addText(
-                        classDetails,
-                        "p",
-                        "Class Teacher: " +
-                        group.classTeacher.teacherUsername
-                    );
-                }
-
-                addText(classDetails, "h4", "Registered Learners");
-
-                const learnerList = document.createElement("ul");
-                classDetails.appendChild(learnerList);
-
-                group.learners.forEach(learner => {
-                    addText(
-                        learnerList,
-                        "li",
-                        learner.fullName + " (" + learner.username + ")" +
-                        (learner.specialCases
-                            ? " — Special case: " + learner.specialCases
-                            : "")
-                    );
-                });
-
-                addText(classDetails, "h4", "Subject Teacher Allocations");
-
-                if (!group.subjectTeachers.length) {
-                    addText(classDetails, "p", "No subject teachers allocated yet.");
-                } else {
-                    group.subjectTeachers.forEach(item => {
-                        addText(
-                            classDetails,
-                            "p",
-                            item.subject + " — " + item.teacherUsername
-                        );
-                    });
-                }
-
-                addText(classDetails, "h4", "Clubs, Societies and Houses");
-
-                const groupRecords = (result.groups || []).filter(item =>
-                    item.grade === group.grade &&
-                    item.className === group.className &&
-                    item.stream === group.stream
-                );
-
-                if (!groupRecords.length) {
-                    addText(classDetails, "p", "No group submissions.");
-                }
-
-                groupRecords.forEach(item => {
-                    addText(
-                        classDetails,
-                        "p",
-                        item.type + ": " + item.name +
-                        " — " + item.status +
-                        " — " + item.members.length + " learners"
-                    );
-
-                    if (isAdmin && item.status === "PENDING") {
-                        addButton(classDetails, "Approve", async () => {
-                            const response = await gsuApiRequest({
-                                action: "academicAdministration",
-                                operation: "reviewGroup",
-                                sessionToken: sessionStorage.getItem("sessionToken"),
-                                groupId: item.id,
-                                decision: "APPROVED"
-                            });
-
-                            alert(response.message || "Review completed.");
-                            renderAcademicAdministrationWorkspace(container);
-                        });
-
-                        addButton(classDetails, "Reject", async () => {
-                            const response = await gsuApiRequest({
-                                action: "academicAdministration",
-                                operation: "reviewGroup",
-                                sessionToken: sessionStorage.getItem("sessionToken"),
-                                groupId: item.id,
-                                decision: "REJECTED"
-                            });
-
-                            alert(response.message || "Review completed.");
-                            renderAcademicAdministrationWorkspace(container);
-                        });
-                    }
-                });
-            });
+            current.appendChild(row);
         });
 
-        if (result.role === "TEACHER") {
-            addText(workspace, "h3", "CLASS REPORTS");
+        content.appendChild(current);
+    };
 
-            const reportType = document.createElement("input");
-            reportType.placeholder = "Report type";
-            reportType.style.display = "block";
-            reportType.style.width = "100%";
-            reportType.style.padding = "9px";
-            workspace.appendChild(reportType);
+    const renderLearningAreas = content => {
+        content.appendChild(
+            sectionHeading(
+                "CURRICULUM STRUCTURE",
+                "Learning Areas",
+                "Review the institutional learning-area catalogue and the learning areas allocated to your teaching role."
+            )
+        );
 
-            const reportDetails = document.createElement("textarea");
-            reportDetails.placeholder =
-                "Describe class changes, learner progress, subject coverage or class concerns.";
-            reportDetails.style.display = "block";
-            reportDetails.style.width = "100%";
-            reportDetails.style.minHeight = "100px";
-            workspace.appendChild(reportDetails);
+        const catalogue = create("section", "aa-panel");
+        catalogue.appendChild(
+            create("h3", "", "Institutional learning-area catalogue")
+        );
 
-            addButton(workspace, "Submit Class Report", async () => {
-                try {
-                    const firstClass = result.grades[0].classes[0];
+        const available = state.data.isAdministrator
+            ? (state.data.subjects || [])
+            : (state.data.assignments || [])
+                .filter(item => item.type === "SUBJECT_TEACHER")
+                .map(item => ({
+                    name: item.subject,
+                    code: ""
+                }));
 
-                    const response = await gsuApiRequest({
-                        action: "academicAdministration",
-                        operation: "submitClassReport",
-                        sessionToken: sessionStorage.getItem("sessionToken"),
-                        data: {
-                            grade: firstClass.grade,
-                            className: firstClass.className,
-                            stream: firstClass.stream,
-                            reportType: reportType.value,
-                            details: reportDetails.value
-                        }
-                    });
-
-                    if (!response.success) {
-                        throw new Error(response.message);
-                    }
-
-                    alert(response.message);
-                    reportDetails.value = "";
-
-                } catch (error) {
-                    alert(error.message);
-                }
-            });
-        }
-
-        if (!result.grades.length) {
-            addText(
-                workspace,
-                "p",
-                "No learner enrolments are available within your authorised academic scope."
+        if (!available.length) {
+            catalogue.appendChild(
+                create(
+                    "p",
+                    "aa-muted",
+                    "No learning areas are available in the current data returned to your account."
+                )
             );
         }
 
-    } catch (error) {
-        status.textContent = "Academic Administration could not load.";
-        addText(workspace, "p", error.message);
-        console.error("Academic Administration:", error);
-    }
+        available.forEach(item => {
+            const row = create("div", "aa-record-row");
+            row.appendChild(create("strong", "", item.name));
+            row.appendChild(
+                create("span", "aa-pill", item.code || "ALLOCATED")
+            );
+            catalogue.appendChild(row);
+        });
+
+        content.appendChild(catalogue);
+
+        content.appendChild(
+            create(
+                "div",
+                "aa-notice",
+                "The current backend still stores the institutional catalogue under the legacy SUBJECT record type. The display uses Learning Areas, but the underlying record type has not been migrated. Compulsory/elective offerings and learner registration approvals require a separate secured backend workflow."
+            )
+        );
+
+        const features = create("div", "aa-feature-grid");
+
+        [
+            [
+                "Compulsory learning areas",
+                "Grade and class-level required learning-area offerings."
+            ],
+            [
+                "Elective learning areas",
+                "Optional learning-area offerings and eligibility."
+            ],
+            [
+                "Learner registration",
+                "Learner selection and approval of registered learning areas."
+            ],
+            [
+                "Registration approvals",
+                "Class Manager and relevant Learning Area Teacher review."
+            ]
+        ].forEach(([title, description]) => {
+            const card = create("article", "aa-feature");
+            card.appendChild(create("span", "aa-kicker", "WORKFLOW"));
+            card.appendChild(create("h3", "", title));
+            card.appendChild(create("p", "", description));
+            card.appendChild(
+                create("span", "aa-status aa-status-pending", "Backend workflow required")
+            );
+            features.appendChild(card);
+        });
+
+        content.appendChild(features);
+    };
+
+    const renderLearnerRegistration = content => {
+        content.appendChild(
+            sectionHeading(
+                "LEARNER ENROLMENT",
+                "Learner Learning-Area Registration",
+                "Manage learner registration for approved compulsory and elective learning areas."
+            )
+        );
+
+        content.appendChild(
+            create(
+                "div",
+                "aa-notice",
+                "Registration, approval, deregistration and compulsory/elective offering operations are not yet supported by the current backend. This section is reserved for the secured workflow; it does not display controls that would falsely suggest registrations are being saved."
+            )
+        );
+
+        content.appendChild(
+            create(
+                "div",
+                "aa-empty",
+                "The registration workspace will be enabled after the corresponding server-side offering, registration and approval operations are implemented."
+            )
+        );
+    };
+
+    const renderGroups = (content, type) => {
+        const title = type === "HOUSE" ? "Houses" : "Clubs & Societies";
+
+        content.appendChild(
+            sectionHeading(
+                "LEARNER COMMUNITIES",
+                title,
+                "Review group submissions associated with the classes and streams available to your account."
+            )
+        );
+
+        const records = (state.data.groups || []).filter(item =>
+            type === "HOUSE"
+                ? item.type === "HOUSE"
+                : item.type === "CLUB" || item.type === "SOCIETY"
+        );
+
+        const panel = create("section", "aa-panel");
+        panel.appendChild(create("h3", "", "Submitted groups"));
+
+        if (!records.length) {
+            panel.appendChild(
+                create(
+                    "p",
+                    "aa-muted",
+                    "No " + title.toLowerCase() + " records are available in your authorised scope."
+                )
+            );
+        }
+
+        records.forEach(item => {
+            const row = create("div", "aa-record-row");
+            const details = create("div");
+
+            details.appendChild(create("strong", "", item.name));
+            details.appendChild(
+                create(
+                    "small",
+                    "",
+                    item.grade + " / " + item.className +
+                    " / " + (item.stream || "No stream") +
+                    " · " + (item.members || []).length + " learners"
+                )
+            );
+
+            row.appendChild(details);
+            row.appendChild(
+                create(
+                    "span",
+                    "aa-status aa-status-" +
+                    String(item.status || "").toLowerCase(),
+                    item.status
+                )
+            );
+
+            if (
+                state.data.isAdministrator &&
+                item.status === "PENDING"
+            ) {
+                row.appendChild(
+                    makeButton(
+                        "Approve",
+                        "aa-btn aa-btn-small aa-btn-primary",
+                        () => reviewGroup(item.id, "APPROVED")
+                    )
+                );
+
+                row.appendChild(
+                    makeButton(
+                        "Reject",
+                        "aa-btn aa-btn-small aa-btn-danger",
+                        () => reviewGroup(item.id, "REJECTED")
+                    )
+                );
+            }
+
+            panel.appendChild(row);
+        });
+
+        content.appendChild(panel);
+
+        if (state.data.role === "TEACHER") {
+            content.appendChild(
+                create(
+                    "div",
+                    "aa-notice",
+                    "The current backend permits group submission by a teacher with a Class Manager allocation. Publication of approved groups into Institutional Management is not yet connected."
+                )
+            );
+        }
+    };
+
+    const renderMonitoring = content => {
+        content.appendChild(
+            sectionHeading(
+                "CLASS OVERSIGHT",
+                "Class Monitoring",
+                "Submit class reports and updates to School Admin."
+            )
+        );
+
+        if (state.data.role !== "TEACHER") {
+            content.appendChild(
+                create(
+                    "div",
+                    "aa-notice",
+                    "The current academic service does not yet return a School Admin report inbox or a full class monitoring history."
+                )
+            );
+            return;
+        }
+
+        const classManagerAssignments = (state.data.assignments || [])
+            .filter(item => item.type === "CLASS_TEACHER");
+
+        if (!classManagerAssignments.length) {
+            content.appendChild(
+                create(
+                    "div",
+                    "aa-notice",
+                    "Your account has no Class Manager allocation. Class-wide monitoring reports are restricted to the allocated Class Manager."
+                )
+            );
+            return;
+        }
+
+        const panel = create("section", "aa-panel");
+        panel.appendChild(
+            create("h3", "", "Submit class report to School Admin")
+        );
+
+        const classSelect = makeSelect(
+            classManagerAssignments.map(item => ({
+                value: item.id,
+                label: item.grade + " / " + item.className +
+                    " / " + (item.stream || "No stream")
+            }))
+        );
+
+        const reportType = makeInput(
+            "e.g. Learner progress, syllabus coverage, class changes"
+        );
+
+        const details = create("textarea", "aa-control aa-textarea");
+        details.placeholder =
+            "Describe the update, evidence, action taken and support required…";
+
+        panel.appendChild(
+            makeField("Allocated class / stream", classSelect)
+        );
+        panel.appendChild(
+            makeField("Report category", reportType)
+        );
+        panel.appendChild(
+            makeField("Report details", details)
+        );
+
+        panel.appendChild(
+            makeButton(
+                "Submit class report",
+                "aa-btn aa-btn-primary",
+                async () => {
+                    try {
+                        const selected = classManagerAssignments.find(
+                            item => item.id === classSelect.value
+                        );
+
+                        if (!selected) {
+                            throw new Error("Select an allocated class.");
+                        }
+
+                        if (!reportType.value.trim() || !details.value.trim()) {
+                            throw new Error("Complete the report category and details.");
+                        }
+
+                        await api("submitClassReport", {
+                            data: {
+                                grade: selected.grade,
+                                className: selected.className,
+                                stream: selected.stream || "",
+                                reportType: reportType.value.trim(),
+                                details: details.value.trim()
+                            }
+                        });
+
+                        details.value = "";
+                        reportType.value = "";
+                        showToast("Class report submitted successfully.");
+
+                    } catch (error) {
+                        showToast(error.message, true);
+                    }
+                }
+            )
+        );
+
+        content.appendChild(panel);
+    };
+
+    const renderProgression = content => {
+        content.appendChild(
+            sectionHeading(
+                "LEARNER MOVEMENT",
+                "Learner Progression",
+                "Promotion, dismissal, transfers and grade/stream status management."
+            )
+        );
+
+        content.appendChild(
+            create(
+                "div",
+                "aa-notice",
+                "The existing system has a separate learner-transfer workflow in Institutional Management. Promotion, dismissal and grade/stream closure are not yet exposed through this academic service. These actions require dedicated server-side approval, audit and enrolment-history controls."
+            )
+        );
+
+        content.appendChild(
+            create(
+                "div",
+                "aa-empty",
+                "Progression controls are intentionally unavailable until the complete approval and audit workflow is implemented."
+            )
+        );
+    };
+
+    const render = () => {
+        const content = renderShell();
+
+        switch (state.view) {
+            case "overview":
+                renderOverview(content);
+                break;
+
+            case "register":
+                renderRegister(content);
+                break;
+
+            case "learning":
+                renderLearningAreas(content);
+                break;
+
+            case "allocations":
+                renderAllocations(content);
+                break;
+
+            case "registration":
+                renderLearnerRegistration(content);
+                break;
+
+            case "clubs":
+                renderGroups(content, "CLUB");
+                break;
+
+            case "houses":
+                renderGroups(content, "HOUSE");
+                break;
+
+            case "monitoring":
+                renderMonitoring(content);
+                break;
+
+            case "progression":
+                renderProgression(content);
+                break;
+
+            default:
+                renderOverview(content);
+        }
+    };
+
+    await reload();
 }
