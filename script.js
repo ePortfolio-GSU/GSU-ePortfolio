@@ -4333,6 +4333,8 @@ function renderInstitutionalManagementWorkspace(root) {
         "The " + item[1] + " workspace is being prepared.";
 
     moduleView.appendChild(moduleMessage);
+}
+    
     // Close Menu
     const closeItem = document.createElement("li");
     const closeLink = document.createElement("a");
