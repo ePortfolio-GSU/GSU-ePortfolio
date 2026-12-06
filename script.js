@@ -4300,6 +4300,12 @@ function renderInstitutionalManagementWorkspace(root) {
     const currentRole =
         sessionStorage.getItem("userRole");
 
+    // Academic Administration workspace.
+    if (item[2] === "academic_operations") {
+        renderAcademicAdministrationWorkspace(moduleView);
+        return;
+    }
+
     // One shared Institutional Management implementation.
     if (item[2] === "institutional_management") {
         renderInstitutionalManagementWorkspace(moduleView);
@@ -4327,7 +4333,6 @@ function renderInstitutionalManagementWorkspace(root) {
         "The " + item[1] + " workspace is being prepared.";
 
     moduleView.appendChild(moduleMessage);
-}
     // Close Menu
     const closeItem = document.createElement("li");
     const closeLink = document.createElement("a");
@@ -11883,3 +11888,390 @@ window.addEventListener("load", function () {
     }
 
 });
+
+async function renderAcademicAdministrationWorkspace(container) {
+
+    container.innerHTML = "";
+
+    const title = document.createElement("h2");
+    title.textContent = "ACADEMIC ADMINISTRATION";
+    container.appendChild(title);
+
+    const description = document.createElement("p");
+    description.textContent =
+        "Grade, class, stream, learner and teacher administration.";
+    container.appendChild(description);
+
+    const status = document.createElement("p");
+    status.textContent = "Loading academic records...";
+    container.appendChild(status);
+
+    const workspace = document.createElement("div");
+    container.appendChild(workspace);
+
+    function addText(parent, tag, value) {
+        const element = document.createElement(tag);
+        element.textContent = value;
+        parent.appendChild(element);
+        return element;
+    }
+
+    function addSelect(parent, labelText, options) {
+        const wrapper = document.createElement("label");
+        wrapper.style.display = "block";
+        wrapper.style.margin = "8px 0";
+        wrapper.textContent = labelText;
+
+        const select = document.createElement("select");
+        select.style.display = "block";
+        select.style.width = "100%";
+        select.style.padding = "9px";
+
+        options.forEach(option => {
+            const item = document.createElement("option");
+            item.value = option.value;
+            item.textContent = option.label;
+            select.appendChild(item);
+        });
+
+        wrapper.appendChild(select);
+        parent.appendChild(wrapper);
+
+        return select;
+    }
+
+    function addButton(parent, label, callback) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.style.margin = "8px 6px 8px 0";
+        button.addEventListener("click", callback);
+        parent.appendChild(button);
+        return button;
+    }
+
+    try {
+        const result = await gsuApiRequest({
+            action: "academicAdministration",
+            operation: "getData",
+            sessionToken: sessionStorage.getItem("sessionToken")
+        });
+
+        if (!result || result.success !== true) {
+            throw new Error(
+                result && result.message
+                    ? result.message
+                    : "Unable to load academic records."
+            );
+        }
+
+        status.textContent =
+            "Academic records loaded successfully.";
+
+        const isAdmin = result.isAdministrator === true;
+
+        if (isAdmin) {
+            const allocationSection = document.createElement("section");
+            allocationSection.className = "academic-allocation-panel";
+            workspace.appendChild(allocationSection);
+
+            addText(allocationSection, "h3", "TEACHER ALLOCATION");
+
+            const gradeOptions = [];
+            const classOptions = [];
+            const streamOptions = [];
+
+            result.grades.forEach(group => {
+                gradeOptions.push({
+                    value: group.grade,
+                    label: group.grade
+                });
+
+                group.classes.forEach(item => {
+                    classOptions.push({
+                        value: JSON.stringify({
+                            grade: item.grade,
+                            className: item.className,
+                            stream: item.stream
+                        }),
+                        label: item.className + " / " + item.stream
+                    });
+                });
+            });
+
+            const gradeSelect = addSelect(
+                allocationSection,
+                "Grade",
+                gradeOptions
+            );
+
+            const classSelect = addSelect(
+                allocationSection,
+                "Class and stream",
+                classOptions
+            );
+
+            const teacherInput = document.createElement("input");
+            teacherInput.placeholder = "Teacher username";
+            teacherInput.style.display = "block";
+            teacherInput.style.width = "100%";
+            teacherInput.style.padding = "9px";
+            allocationSection.appendChild(teacherInput);
+
+            const typeSelect = addSelect(
+                allocationSection,
+                "Allocation type",
+                [
+                    { value: "CLASS_TEACHER", label: "Class Teacher" },
+                    { value: "SUBJECT_TEACHER", label: "Subject Teacher" }
+                ]
+            );
+
+            const subjectOptions = [
+                { value: "", label: "Select offered subject" }
+            ].concat((result.subjects || []).map(subject => ({
+                value: subject.name,
+                label: subject.name
+            })));
+
+            const subjectSelect = addSelect(
+                allocationSection,
+                "Subject",
+                subjectOptions
+            );
+
+            typeSelect.addEventListener("change", () => {
+                subjectSelect.parentElement.hidden =
+                    typeSelect.value !== "SUBJECT_TEACHER";
+            });
+
+            subjectSelect.parentElement.hidden = true;
+
+            const yearInput = document.createElement("input");
+            yearInput.placeholder = "Academic year";
+            yearInput.value = String(new Date().getFullYear());
+            yearInput.style.display = "block";
+            yearInput.style.width = "100%";
+            yearInput.style.padding = "9px";
+            allocationSection.appendChild(yearInput);
+
+            addButton(
+                allocationSection,
+                "Save Teacher Allocation",
+                async () => {
+                    try {
+                        const selectedClass = JSON.parse(classSelect.value);
+
+                        const saved = await gsuApiRequest({
+                            action: "academicAdministration",
+                            operation: "saveAllocation",
+                            sessionToken: sessionStorage.getItem("sessionToken"),
+                            data: {
+                                grade: gradeSelect.value,
+                                className: selectedClass.className,
+                                stream: selectedClass.stream,
+                                academicYear: yearInput.value,
+                                type: typeSelect.value,
+                                subject: subjectSelect.value,
+                                teacherUsername: teacherInput.value.trim()
+                            }
+                        });
+
+                        if (!saved || !saved.success) {
+                            throw new Error(saved.message || "Allocation failed.");
+                        }
+
+                        alert(saved.message);
+                        renderAcademicAdministrationWorkspace(container);
+
+                    } catch (error) {
+                        alert(error.message);
+                    }
+                }
+            );
+        }
+
+        result.grades.forEach(grade => {
+            const gradeDetails = document.createElement("details");
+            gradeDetails.className = "academic-grade-card";
+            gradeDetails.open = false;
+            workspace.appendChild(gradeDetails);
+
+            addText(gradeDetails, "summary", grade.grade);
+
+            grade.classes.forEach(group => {
+                const classDetails = document.createElement("details");
+                classDetails.className = "academic-stream-card";
+                classDetails.style.margin = "12px";
+                gradeDetails.appendChild(classDetails);
+
+                addText(
+                    classDetails,
+                    "summary",
+                    group.className + " — " + (group.stream || "No stream")
+                );
+
+                addText(
+                    classDetails,
+                    "p",
+                    "Roll: " + group.total +
+                    " | Male: " + group.male +
+                    " | Female: " + group.female +
+                    " | Other: " + group.other +
+                    " | Unspecified gender: " + group.unspecifiedGender +
+                    " | Special cases: " + group.specialCases
+                );
+
+                if (group.classTeacher) {
+                    addText(
+                        classDetails,
+                        "p",
+                        "Class Teacher: " +
+                        group.classTeacher.teacherUsername
+                    );
+                }
+
+                addText(classDetails, "h4", "Registered Learners");
+
+                const learnerList = document.createElement("ul");
+                classDetails.appendChild(learnerList);
+
+                group.learners.forEach(learner => {
+                    addText(
+                        learnerList,
+                        "li",
+                        learner.fullName + " (" + learner.username + ")" +
+                        (learner.specialCases
+                            ? " — Special case: " + learner.specialCases
+                            : "")
+                    );
+                });
+
+                addText(classDetails, "h4", "Subject Teacher Allocations");
+
+                if (!group.subjectTeachers.length) {
+                    addText(classDetails, "p", "No subject teachers allocated yet.");
+                } else {
+                    group.subjectTeachers.forEach(item => {
+                        addText(
+                            classDetails,
+                            "p",
+                            item.subject + " — " + item.teacherUsername
+                        );
+                    });
+                }
+
+                addText(classDetails, "h4", "Clubs, Societies and Houses");
+
+                const groupRecords = (result.groups || []).filter(item =>
+                    item.grade === group.grade &&
+                    item.className === group.className &&
+                    item.stream === group.stream
+                );
+
+                if (!groupRecords.length) {
+                    addText(classDetails, "p", "No group submissions.");
+                }
+
+                groupRecords.forEach(item => {
+                    addText(
+                        classDetails,
+                        "p",
+                        item.type + ": " + item.name +
+                        " — " + item.status +
+                        " — " + item.members.length + " learners"
+                    );
+
+                    if (isAdmin && item.status === "PENDING") {
+                        addButton(classDetails, "Approve", async () => {
+                            const response = await gsuApiRequest({
+                                action: "academicAdministration",
+                                operation: "reviewGroup",
+                                sessionToken: sessionStorage.getItem("sessionToken"),
+                                groupId: item.id,
+                                decision: "APPROVED"
+                            });
+
+                            alert(response.message || "Review completed.");
+                            renderAcademicAdministrationWorkspace(container);
+                        });
+
+                        addButton(classDetails, "Reject", async () => {
+                            const response = await gsuApiRequest({
+                                action: "academicAdministration",
+                                operation: "reviewGroup",
+                                sessionToken: sessionStorage.getItem("sessionToken"),
+                                groupId: item.id,
+                                decision: "REJECTED"
+                            });
+
+                            alert(response.message || "Review completed.");
+                            renderAcademicAdministrationWorkspace(container);
+                        });
+                    }
+                });
+            });
+        });
+
+        if (result.role === "TEACHER") {
+            addText(workspace, "h3", "CLASS REPORTS");
+
+            const reportType = document.createElement("input");
+            reportType.placeholder = "Report type";
+            reportType.style.display = "block";
+            reportType.style.width = "100%";
+            reportType.style.padding = "9px";
+            workspace.appendChild(reportType);
+
+            const reportDetails = document.createElement("textarea");
+            reportDetails.placeholder =
+                "Describe class changes, learner progress, subject coverage or class concerns.";
+            reportDetails.style.display = "block";
+            reportDetails.style.width = "100%";
+            reportDetails.style.minHeight = "100px";
+            workspace.appendChild(reportDetails);
+
+            addButton(workspace, "Submit Class Report", async () => {
+                try {
+                    const firstClass = result.grades[0].classes[0];
+
+                    const response = await gsuApiRequest({
+                        action: "academicAdministration",
+                        operation: "submitClassReport",
+                        sessionToken: sessionStorage.getItem("sessionToken"),
+                        data: {
+                            grade: firstClass.grade,
+                            className: firstClass.className,
+                            stream: firstClass.stream,
+                            reportType: reportType.value,
+                            details: reportDetails.value
+                        }
+                    });
+
+                    if (!response.success) {
+                        throw new Error(response.message);
+                    }
+
+                    alert(response.message);
+                    reportDetails.value = "";
+
+                } catch (error) {
+                    alert(error.message);
+                }
+            });
+        }
+
+        if (!result.grades.length) {
+            addText(
+                workspace,
+                "p",
+                "No learner enrolments are available within your authorised academic scope."
+            );
+        }
+
+    } catch (error) {
+        status.textContent = "Academic Administration could not load.";
+        addText(workspace, "p", error.message);
+        console.error("Academic Administration:", error);
+    }
+}
