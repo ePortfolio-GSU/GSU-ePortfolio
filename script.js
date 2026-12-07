@@ -10566,14 +10566,14 @@ ${documentHTML}
             });
 
             integrityStatus(
-                "Role compliance records returned by the backend. " +
-                "Summary role-change events: " +
+                "Role compliance overview. " +
+                "Recorded role changes: " +
                 integrityCount(summary.roleChangeEvents) + "."
             );
 
             renderIntegrityRecords(
                 records,
-                "No role compliance records were returned."
+                "No role compliance records are currently available."
             );
         }
 
@@ -10609,8 +10609,8 @@ ${documentHTML}
 
             renderIntegrityRecords(
                 records,
-                "No individual access records are available. " +
-                "The summary above reflects the backend totals."
+                "No individual access records are currently available. " +
+                "The summary figures are displayed above."
             );
         }
 
@@ -10622,12 +10622,12 @@ ${documentHTML}
 
             integrityStatus(
                 integrityCount(summary.securityAlertEvents) +
-                " security alert events reported in the backend summary."
+                " security alert events recorded."
             );
 
             renderIntegrityRecords(
                 records,
-                "No security alert records were returned."
+                "No security alert records are currently available."
             );
         }
 
@@ -10681,7 +10681,7 @@ ${documentHTML}
 
             renderIntegrityRecords(
                 records,
-                "No non-access audit events were returned."
+                "No non-access audit events are currently available."
             );
         }
 
