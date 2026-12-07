@@ -13523,17 +13523,13 @@ async function renderAcademicAdministrationWorkspace(container) {
         content.appendChild(current);
     };
     const renderLearningAreas = content => {
+
     content.appendChild(
         sectionHeading(
             "CURRICULUM STRUCTURE",
-            "Learning Areas",
-            "Review the institutional learning-area catalogue and the learning areas allocated to your teaching role."
+            "Learning Area Catalogue",
+            "Create, maintain and review the official learning areas that power academic operations and the Digital Learning Centre."
         )
-    );
-
-    const catalogue = create("section", "aa-panel");
-    catalogue.appendChild(
-        create("h3", "", "Institutional learning-area catalogue")
     );
 
     const available = state.data.isAdministrator
@@ -13545,24 +13541,182 @@ async function renderAcademicAdministrationWorkspace(container) {
                 code: ""
             }));
 
-    if (!available.length) {
-        catalogue.appendChild(
+    const catalogue = create("section", "aa-panel");
+
+    const catalogueHeading = create("div");
+    catalogueHeading.appendChild(
+        create("h3", "", "Institutional Learning Areas")
+    );
+    catalogueHeading.appendChild(
+        create(
+            "p",
+            "aa-muted",
+            available.length + " learning area(s) currently available."
+        )
+    );
+
+    catalogue.appendChild(catalogueHeading);
+
+    if (state.data.isAdministrator) {
+
+        const formPanel = create("section", "aa-feature");
+
+        formPanel.appendChild(
+            create("span", "aa-kicker", "CURRICULUM CONFIGURATION")
+        );
+
+        formPanel.appendChild(
+            create("h3", "", "Add a Learning Area")
+        );
+
+        formPanel.appendChild(
             create(
                 "p",
                 "aa-muted",
-                "No learning areas are currently available for your account."
+                "Register a new official learning area. Active records become available for class offerings and LMS activities."
             )
         );
+
+        const codeInput = makeInput("e.g. ENG-001");
+        const nameInput = makeInput("Enter learning area name");
+        const descriptionInput = create("textarea", "aa-control aa-textarea");
+        descriptionInput.placeholder =
+            "Learning area description (optional)";
+        descriptionInput.maxLength = 2000;
+
+        const form = create("div", "aa-form-grid");
+
+        form.appendChild(makeField("Learning Area Code", codeInput));
+        form.appendChild(makeField("Learning Area Name", nameInput));
+        form.appendChild(makeField("Description", descriptionInput));
+
+        const feedback = create("p", "aa-muted", "");
+
+        const saveButton = makeButton(
+            "＋ Create Learning Area",
+            "aa-btn aa-btn-primary",
+            async () => {
+
+                const code = codeInput.value.trim();
+                const name = nameInput.value.trim();
+
+                if (!code || !name) {
+                    showToast(
+                        "Enter both the learning-area code and name.",
+                        true
+                    );
+                    return;
+                }
+
+                saveButton.disabled = true;
+                saveButton.textContent = "Creating...";
+
+                feedback.textContent =
+                    "Saving the learning area to the institutional catalogue...";
+
+                try {
+
+                    const result = await gsuApiRequest({
+                        action: "saveInstitutionalRecord",
+                        sessionToken: SESSION_TOKEN,
+                        record: {
+                            recordType: "SUBJECT",
+                            code: code,
+                            name: name,
+                            parentId: "",
+                            description: descriptionInput.value.trim(),
+                            status: "ACTIVE",
+                            metadata: {}
+                        }
+                    });
+
+                    if (!result || result.success !== true) {
+                        throw new Error(
+                            result && result.message
+                                ? result.message
+                                : "The learning area could not be created."
+                        );
+                    }
+
+                    showToast(
+                        result.message ||
+                        "Learning area created successfully."
+                    );
+
+                    await reload();
+
+                } catch (error) {
+
+                    feedback.textContent = error.message;
+                    showToast(error.message, true);
+
+                } finally {
+
+                    saveButton.disabled = false;
+                    saveButton.textContent = "＋ Create Learning Area";
+
+                }
+            }
+        );
+
+        formPanel.appendChild(form);
+        formPanel.appendChild(saveButton);
+        formPanel.appendChild(feedback);
+
+        content.appendChild(formPanel);
     }
 
-    available.forEach(item => {
-        const row = create("div", "aa-record-row");
-        row.appendChild(create("strong", "", item.name));
-        row.appendChild(
-            create("span", "aa-pill", item.code || "ALLOCATED")
+    if (!available.length) {
+
+        catalogue.appendChild(
+            create(
+                "div",
+                "aa-empty",
+                state.data.isAdministrator
+                    ? "The institutional catalogue is empty. Use the form above to create the first learning area."
+                    : "No learning areas are currently allocated to your account."
+            )
         );
-        catalogue.appendChild(row);
-    });
+
+    } else {
+
+        const grid = create("div", "aa-feature-grid");
+
+        available.forEach(item => {
+
+            const card = create("article", "aa-feature");
+
+            card.appendChild(
+                create("span", "aa-kicker", "OFFICIAL LEARNING AREA")
+            );
+
+            card.appendChild(
+                create("h3", "", item.name || "Unnamed Learning Area")
+            );
+
+            card.appendChild(
+                create(
+                    "p",
+                    "aa-muted",
+                    item.code
+                        ? "Catalogue code: " + item.code
+                        : "Your allocated learning area"
+                )
+            );
+
+            card.appendChild(
+                create(
+                    "span",
+                    "aa-pill",
+                    item.status || "ACTIVE"
+                )
+            );
+
+            grid.appendChild(card);
+        });
+
+        catalogue.appendChild(grid);
+    }
 
     content.appendChild(catalogue);
 
@@ -13570,26 +13724,32 @@ async function renderAcademicAdministrationWorkspace(container) {
 
     [
         [
-            "Compulsory learning areas",
-            "Grade and class-level required learning-area offerings."
+            "Compulsory Learning Areas",
+            "Required learning-area offerings assigned to grades and classes."
         ],
         [
-            "Elective learning areas",
+            "Elective Learning Areas",
             "Optional learning-area offerings and eligibility."
         ],
         [
-            "Learner registration",
-            "Learner selection and registration of learning areas."
+            "Learner Registration",
+            "Learner selection and registration of approved offerings."
         ],
         [
-            "Registration approvals",
-            "Review and approval of learner learning-area registrations."
+            "Registration Approvals",
+            "Verification and supervision of learner registrations."
         ]
     ].forEach(([title, description]) => {
+
         const card = create("article", "aa-feature");
-        card.appendChild(create("span", "aa-kicker", "ACADEMIC PROCESS"));
+
+        card.appendChild(
+            create("span", "aa-kicker", "ACADEMIC PROCESS")
+        );
+
         card.appendChild(create("h3", "", title));
         card.appendChild(create("p", "", description));
+
         features.appendChild(card);
     });
 
