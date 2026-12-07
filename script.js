@@ -13289,7 +13289,7 @@ async function renderAcademicAdministrationWorkspace(container) {
             sectionHeading(
                 "LEARNER COMMUNITIES",
                 title,
-                "Review group submissions associated with the classes and streams available to your account."
+                "Review group submissions and membership details for the classes and streams available to your account."
             )
         );
 
@@ -13300,14 +13300,14 @@ async function renderAcademicAdministrationWorkspace(container) {
         );
 
         const panel = create("section", "aa-panel");
-        panel.appendChild(create("h3", "", "Submitted groups"));
+        panel.appendChild(create("h3", "", "Group register"));
 
         if (!records.length) {
             panel.appendChild(
                 create(
                     "p",
                     "aa-muted",
-                    "No " + title.toLowerCase() + " records are available in your authorised scope."
+                    "No " + title.toLowerCase() + " records are currently available."
                 )
             );
         }
@@ -13362,16 +13362,6 @@ async function renderAcademicAdministrationWorkspace(container) {
         });
 
         content.appendChild(panel);
-
-        if (state.data.role === "TEACHER") {
-            content.appendChild(
-                create(
-                    "div",
-                    "aa-notice",
-                    "The current backend permits group submission by a teacher with a Class Manager allocation. Publication of approved groups into Institutional Management is not yet connected."
-                )
-            );
-        }
     };
 
     const renderMonitoring = content => {
