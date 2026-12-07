@@ -10949,7 +10949,7 @@ ${documentHTML}
 
             if (!result.summary || !result.roleCompliance) {
                 throw new Error(
-                    "The integrity response is incomplete. Check the deployed backend version."
+                    "Account integrity information is incomplete. Please refresh or contact ICT support."
                 );
             }
 
@@ -10963,7 +10963,7 @@ ${documentHTML}
             root.querySelector("#aegisIntegrityUpdated")
                 .textContent = result.generatedAt
                     ? "Last updated: " + integrityTimestamp(result.generatedAt)
-                    : "Backend records retrieved successfully.";
+                    : "Integrity records retrieved successfully.";
 
             if (!integrityDetail.hidden) {
                 const activeView = Object.keys(integritySections).find(
