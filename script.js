@@ -6893,7 +6893,7 @@ function renderUserManagementWorkspace(root) {
 
                             <div>
                                 <strong id="aegisIntegrityDataHeading">
-                                    WAITING FOR BACKEND DATA
+                                    WAITING FOR RECORDS
                                 </strong>
 
                                 <small id="aegisIntegrityDataMessage">
