@@ -13762,12 +13762,71 @@ async function renderAcademicAdministrationWorkspace(container) {
             }
         };
 
-        const renderLearnerPage = () => {
+        const renderLearnerPage = async () => {
+            if (!state.data) {
+                container.innerHTML = "";
+
+                const loading = create("div", "aa-loading");
+                loading.appendChild(create("span", "aa-spinner"));
+                loading.appendChild(
+                    create("p", "", "Loading your academic records...")
+                );
+                container.appendChild(loading);
+
+                try {
+                    state.data = await api("getData");
+                } catch (error) {
+                    container.innerHTML = "";
+
+                    const panel = create("div", "aa-error");
+                    panel.appendChild(
+                        create("h3", "", "Academic workspace unavailable")
+                    );
+                    panel.appendChild(
+                        create(
+                            "p",
+                            "",
+                            "Your academic records could not be loaded. Please try again."
+                        )
+                    );
+                    panel.appendChild(
+                        makeButton(
+                            "Retry",
+                            "aa-btn aa-btn-primary",
+                            () => renderLearnerPage()
+                        )
+                    );
+
+                    container.appendChild(panel);
+                    return;
+                }
+            }
+
+            const data = state.data;
+            const learner = data.learner || {};
+            const registrations = Array.isArray(data.registrations)
+                ? data.registrations
+                : [];
+            const offerings = Array.isArray(data.offerings)
+                ? data.offerings
+                : [];
+            const history = Array.isArray(data.registrationHistory)
+                ? data.registrationHistory
+                : [];
+            const teachers = Array.isArray(data.learningAreaTeachers)
+                ? data.learningAreaTeachers
+                : [];
+            const groups = Array.isArray(data.groups)
+                ? data.groups
+                : [];
+            const memberships = Array.isArray(data.memberships)
+                ? data.memberships
+                : [];
+
             const page = learnerContent[state.view] ||
                 learnerContent.overview;
 
             const shell = create("div", "aa-workspace");
-
             const hero = create("header", "aa-hero");
             const heroCopy = create("div");
 
@@ -13787,8 +13846,9 @@ async function renderAcademicAdministrationWorkspace(container) {
                 create(
                     "p",
                     "",
-                    "Welcome, " + learnerName +
-                    ". Access your learning areas, academic team, school communities and personal progress."
+                    "Welcome, " +
+                    (learner.fullName || learnerName) +
+                    ". Access your learning areas, academic team and school communities."
                 )
             );
 
@@ -13804,7 +13864,6 @@ async function renderAcademicAdministrationWorkspace(container) {
             shell.appendChild(hero);
 
             const navigation = create("nav", "aa-nav");
-
             navigation.setAttribute(
                 "aria-label",
                 "Learner academic navigation"
@@ -13823,14 +13882,9 @@ async function renderAcademicAdministrationWorkspace(container) {
                 button.appendChild(
                     create("span", "aa-nav-icon", icon)
                 );
-
                 button.appendChild(
                     document.createTextNode(label)
                 );
-
-                if (state.view === key) {
-                    button.classList.add("active");
-                }
 
                 navigation.appendChild(button);
             });
@@ -13847,39 +13901,401 @@ async function renderAcademicAdministrationWorkspace(container) {
                 )
             );
 
-            page.panels.forEach(item => {
+            const addPanel = (heading, description) => {
                 const panel = create("section", "aa-panel");
+                panel.appendChild(create("h3", "", heading));
 
-                panel.appendChild(
-                    create("h3", "", item.title)
-                );
-
-                panel.appendChild(
-                    create("p", "aa-muted", item.description)
-                );
-
-                panel.appendChild(
-                    create(
-                        "div",
-                        "aa-empty",
-                        "Awaiting secure academic data integration."
-                    )
-                );
+                if (description) {
+                    panel.appendChild(
+                        create("p", "aa-muted", description)
+                    );
+                }
 
                 content.appendChild(panel);
-            });
+                return panel;
+            };
 
-            const notice = create("div", "aa-notice");
+            const addEmpty = (panel, message) => {
+                panel.appendChild(
+                    create("div", "aa-empty", message)
+                );
+            };
 
-            notice.textContent =
-                "This learner interface is prepared on the frontend. " +
-                "Registration records, verification decisions, teacher allocations, " +
-                "published clubs and societies, membership actions and academic " +
-                "performance will only appear after their authenticated backend " +
-                "services are connected. No registration or membership action " +
-                "is being falsely presented as completed.";
+            const addRecord = (panel, heading, detail, statusText) => {
+                const row = create("div", "aa-record-row");
+                const copy = create("div");
 
-            content.appendChild(notice);
+                copy.appendChild(create("strong", "", heading));
+
+                if (detail) {
+                    copy.appendChild(create("small", "", detail));
+                }
+
+                row.appendChild(copy);
+
+                if (statusText) {
+                    const statusClass = String(statusText)
+                        .toLowerCase()
+                        .replace(/[^a-z0-9_-]/g, "");
+
+                    row.appendChild(
+                        create(
+                            "span",
+                            "aa-status aa-status-" + statusClass,
+                            statusText.replace(/_/g, " ")
+                        )
+                    );
+                }
+
+                panel.appendChild(row);
+                return row;
+            };
+
+            const refreshLearnerData = async () => {
+                state.data = await api("getData");
+                await renderLearnerPage();
+            };
+
+            const runLearnerAction = async (
+                button,
+                operation,
+                payload,
+                successMessage
+            ) => {
+                if (button.disabled) return;
+
+                button.disabled = true;
+                button.textContent = "Processing...";
+
+                try {
+                    await api(operation, payload);
+                    showToast(successMessage);
+                    await refreshLearnerData();
+                } catch (error) {
+                    showToast(
+                        "The request could not be completed. Please try again or contact School Administration.",
+                        true
+                    );
+                    button.disabled = false;
+                    button.textContent = "Try again";
+                }
+            };
+
+            if (state.view === "overview") {
+                const panel = addPanel("My Class Information");
+
+                addRecord(
+                    panel,
+                    learner.grade || "Grade not available",
+                    (learner.className || "") +
+                    (learner.stream ? " / " + learner.stream : ""),
+                    "CURRENT"
+                );
+
+                const summary = addPanel("My Learning-Area Summary");
+
+                const verified = registrations.filter(
+                    item => item.status === "VERIFIED"
+                ).length;
+
+                const pending = registrations.filter(
+                    item => item.status === "PENDING"
+                ).length;
+
+                addRecord(summary, "Verified learning areas", verified);
+                addRecord(summary, "Pending registrations", pending);
+                addRecord(
+                    summary,
+                    "Total registration records",
+                    registrations.length
+                );
+
+                const manager = addPanel("My Class Manager");
+
+                if (data.classManager) {
+                    addRecord(
+                        manager,
+                        data.classManager.username,
+                        "Your allocated Class Manager"
+                    );
+                } else {
+                    addEmpty(
+                        manager,
+                        "A Class Manager has not been assigned to your class."
+                    );
+                }
+
+                const progress = addPanel("My Academic Progress");
+
+                addEmpty(
+                    progress,
+                    "Assessment results and academic progress are not currently available."
+                );
+            }
+
+            if (state.view === "myLearningAreas") {
+                const panel = addPanel(
+                    "My Learning-Area Registrations",
+                    "Your current registration records and their verification status."
+                );
+
+                if (!registrations.length) {
+                    addEmpty(
+                        panel,
+                        "You do not have any learning-area registration records yet."
+                    );
+                }
+
+                registrations.forEach(item => {
+                    const row = addRecord(
+                        panel,
+                        item.learningArea,
+                        item.grade + " / " + item.className +
+                        " / " + (item.academicYear || ""),
+                        item.status
+                    );
+
+                    if (item.status === "VERIFIED") {
+                        row.appendChild(
+                            makeButton(
+                                "Request deregistration",
+                                "aa-btn aa-btn-danger aa-btn-small",
+                                button => runLearnerAction(
+                                    button,
+                                    "requestDeregistration",
+                                    { registrationId: item.id },
+                                    "Your deregistration request has been submitted."
+                                )
+                            )
+                        );
+                    }
+                });
+
+                const historyPanel = addPanel(
+                    "Registration History",
+                    "Recorded changes to your learning-area registrations."
+                );
+
+                if (!history.length) {
+                    addEmpty(
+                        historyPanel,
+                        "No registration history is available."
+                    );
+                }
+
+                history.forEach(item => {
+                    addRecord(
+                        historyPanel,
+                        item.eventType.replace(/_/g, " "),
+                        item.date
+                            ? new Date(item.date).toLocaleString()
+                            : "",
+                        item.status || "RECORDED"
+                    );
+                });
+            }
+
+            if (state.view === "registerAreas") {
+                const compulsory = offerings.filter(
+                    item => item.category === "COMPULSORY"
+                );
+
+                const elective = offerings.filter(
+                    item => item.category === "ELECTIVE"
+                );
+
+                const renderOfferings = (heading, records) => {
+                    const panel = addPanel(heading);
+
+                    if (!records.length) {
+                        addEmpty(
+                            panel,
+                            "No offerings are currently available in this category for your class."
+                        );
+                        return;
+                    }
+
+                    records.forEach(item => {
+                        const existing = registrations.find(registration =>
+                            registration.offeringId === item.id &&
+                            [
+                                "PENDING",
+                                "VERIFIED",
+                                "PENDING_DEREGISTRATION"
+                            ].includes(registration.status)
+                        );
+
+                        const row = addRecord(
+                            panel,
+                            item.learningArea,
+                            item.grade + " / " + item.className +
+                            (item.stream ? " / " + item.stream : "") +
+                            " · " + item.academicYear,
+                            existing
+                                ? existing.status
+                                : item.category
+                        );
+
+                        if (!existing) {
+                            row.appendChild(
+                                makeButton(
+                                    "Request registration",
+                                    "aa-btn aa-btn-primary aa-btn-small",
+                                    button => runLearnerAction(
+                                        button,
+                                        "registerLearningArea",
+                                        { offeringId: item.id },
+                                        "Your registration request has been submitted for verification."
+                                    )
+                                )
+                            );
+                        }
+                    });
+                };
+
+                renderOfferings(
+                    "Compulsory Learning Areas",
+                    compulsory
+                );
+
+                renderOfferings(
+                    "Elective Learning Areas",
+                    elective
+                );
+            }
+
+            if (state.view === "myTeachers") {
+                const manager = addPanel("My Class Manager");
+
+                if (data.classManager) {
+                    addRecord(
+                        manager,
+                        data.classManager.username,
+                        data.classManager.grade + " / " +
+                        data.classManager.className
+                    );
+                } else {
+                    addEmpty(
+                        manager,
+                        "No Class Manager is currently assigned."
+                    );
+                }
+
+                const teacherPanel = addPanel(
+                    "My Learning Area Teachers",
+                    "Teachers associated with your verified learning areas."
+                );
+
+                const verifiedAreas = registrations.filter(
+                    item => item.status === "VERIFIED"
+                );
+
+                if (!verifiedAreas.length) {
+                    addEmpty(
+                        teacherPanel,
+                        "Your Learning Area Teachers will appear after your registrations are verified."
+                    );
+                }
+
+                verifiedAreas.forEach(registration => {
+                    const teacher = teachers.find(item =>
+                        item.learningArea.toLowerCase() ===
+                        registration.learningArea.toLowerCase()
+                    );
+
+                    addRecord(
+                        teacherPanel,
+                        registration.learningArea,
+                        teacher && teacher.allocationAvailable
+                            ? "Allocated teacher account: " +
+                                teacher.teacherUsername
+                            : "A teacher allocation is not currently available."
+                    );
+                });
+            }
+
+            if (state.view === "myClubs") {
+                const panel = addPanel(
+                    "Published Clubs & Societies",
+                    "Request membership in a published school group."
+                );
+
+                if (!groups.length) {
+                    addEmpty(
+                        panel,
+                        "No clubs or societies are currently available to your class."
+                    );
+                }
+
+                groups.forEach(item => {
+                    const row = addRecord(
+                        panel,
+                        item.name,
+                        item.type,
+                        item.membershipStatus
+                    );
+
+                    if (
+                        item.membershipStatus === "NOT_JOINED" ||
+                        item.membershipStatus === "REJECTED"
+                    ) {
+                        row.appendChild(
+                            makeButton(
+                                "Request membership",
+                                "aa-btn aa-btn-primary aa-btn-small",
+                                button => runLearnerAction(
+                                    button,
+                                    "requestGroupMembership",
+                                    { groupId: item.id },
+                                    "Your membership request has been submitted."
+                                )
+                            )
+                        );
+                    }
+                });
+
+                const membershipPanel = addPanel("My Membership Requests");
+
+                if (!memberships.length) {
+                    addEmpty(
+                        membershipPanel,
+                        "You have not submitted any membership requests."
+                    );
+                }
+
+                memberships.forEach(item => {
+                    addRecord(
+                        membershipPanel,
+                        item.groupId,
+                        item.requestedAt
+                            ? new Date(item.requestedAt).toLocaleDateString()
+                            : "",
+                        item.status
+                    );
+                });
+            }
+
+            if (state.view === "myHouse") {
+                const panel = addPanel("My Assigned House");
+
+                if (data.house) {
+                    addRecord(panel, data.house.name, "Current house assignment");
+                } else {
+                    addEmpty(
+                        panel,
+                        "A house assignment is not currently available."
+                    );
+                }
+            }
+
+            if (state.view === "myProgress") {
+                const panel = addPanel("Academic Performance");
+
+                addEmpty(
+                    panel,
+                    "Verified assessment results, learning progress and teacher feedback are not currently available."
+                );
+            }
 
             shell.appendChild(content);
 
