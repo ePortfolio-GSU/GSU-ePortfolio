@@ -12930,89 +12930,78 @@ async function renderAcademicAdministrationWorkspace(container) {
     };
 
     const renderLearningAreas = content => {
-        content.appendChild(
-            sectionHeading(
-                "CURRICULUM STRUCTURE",
-                "Learning Areas",
-                "Review the institutional learning-area catalogue and the learning areas allocated to your teaching role."
-            )
-        );
+    content.appendChild(
+        sectionHeading(
+            "CURRICULUM STRUCTURE",
+            "Learning Areas",
+            "Review the institutional learning-area catalogue and the learning areas allocated to your teaching role."
+        )
+    );
 
-        const catalogue = create("section", "aa-panel");
+    const catalogue = create("section", "aa-panel");
+    catalogue.appendChild(
+        create("h3", "", "Institutional learning-area catalogue")
+    );
+
+    const available = state.data.isAdministrator
+        ? (state.data.subjects || [])
+        : (state.data.assignments || [])
+            .filter(item => item.type === "SUBJECT_TEACHER")
+            .map(item => ({
+                name: item.subject,
+                code: ""
+            }));
+
+    if (!available.length) {
         catalogue.appendChild(
-            create("h3", "", "Institutional learning-area catalogue")
-        );
-
-        const available = state.data.isAdministrator
-            ? (state.data.subjects || [])
-            : (state.data.assignments || [])
-                .filter(item => item.type === "SUBJECT_TEACHER")
-                .map(item => ({
-                    name: item.subject,
-                    code: ""
-                }));
-
-        if (!available.length) {
-            catalogue.appendChild(
-                create(
-                    "p",
-                    "aa-muted",
-                    "No learning areas are available in the current data returned to your account."
-                )
-            );
-        }
-
-        available.forEach(item => {
-            const row = create("div", "aa-record-row");
-            row.appendChild(create("strong", "", item.name));
-            row.appendChild(
-                create("span", "aa-pill", item.code || "ALLOCATED")
-            );
-            catalogue.appendChild(row);
-        });
-
-        content.appendChild(catalogue);
-
-        content.appendChild(
             create(
-                "div",
-                "aa-notice",
-                "The current backend still stores the institutional catalogue under the legacy SUBJECT record type. The display uses Learning Areas, but the underlying record type has not been migrated. Compulsory/elective offerings and learner registration approvals require a separate secured backend workflow."
+                "p",
+                "aa-muted",
+                "No learning areas are currently available for your account."
             )
         );
+    }
 
-        const features = create("div", "aa-feature-grid");
+    available.forEach(item => {
+        const row = create("div", "aa-record-row");
+        row.appendChild(create("strong", "", item.name));
+        row.appendChild(
+            create("span", "aa-pill", item.code || "ALLOCATED")
+        );
+        catalogue.appendChild(row);
+    });
 
+    content.appendChild(catalogue);
+
+    const features = create("div", "aa-feature-grid");
+
+    [
         [
-            [
-                "Compulsory learning areas",
-                "Grade and class-level required learning-area offerings."
-            ],
-            [
-                "Elective learning areas",
-                "Optional learning-area offerings and eligibility."
-            ],
-            [
-                "Learner registration",
-                "Learner selection and approval of registered learning areas."
-            ],
-            [
-                "Registration approvals",
-                "Class Manager and relevant Learning Area Teacher review."
-            ]
-        ].forEach(([title, description]) => {
-            const card = create("article", "aa-feature");
-            card.appendChild(create("span", "aa-kicker", "WORKFLOW"));
-            card.appendChild(create("h3", "", title));
-            card.appendChild(create("p", "", description));
-            card.appendChild(
-                create("span", "aa-status aa-status-pending", "Backend workflow required")
-            );
-            features.appendChild(card);
-        });
+            "Compulsory learning areas",
+            "Grade and class-level required learning-area offerings."
+        ],
+        [
+            "Elective learning areas",
+            "Optional learning-area offerings and eligibility."
+        ],
+        [
+            "Learner registration",
+            "Learner selection and registration of learning areas."
+        ],
+        [
+            "Registration approvals",
+            "Review and approval of learner learning-area registrations."
+        ]
+    ].forEach(([title, description]) => {
+        const card = create("article", "aa-feature");
+        card.appendChild(create("span", "aa-kicker", "ACADEMIC PROCESS"));
+        card.appendChild(create("h3", "", title));
+        card.appendChild(create("p", "", description));
+        features.appendChild(card);
+    });
 
-        content.appendChild(features);
-    };
+    content.appendChild(features);
+};
 
     const renderLearnerRegistration = content => {
         const role = String(state.data?.role || "").toUpperCase();
