@@ -13015,29 +13015,282 @@ async function renderAcademicAdministrationWorkspace(container) {
     };
 
     const renderLearnerRegistration = content => {
+        const role = String(state.data?.role || "").toUpperCase();
+        const isAdministrator = state.data?.isAdministrator === true;
+        const isTeacher = role === "TEACHER";
+
         content.appendChild(
             sectionHeading(
                 "LEARNER ENROLMENT",
-                "Learner Learning-Area Registration",
-                "Manage learner registration for approved compulsory and elective learning areas."
+                "Learning-Area Registration",
+                "Manage compulsory and elective learning-area offerings and learner registration."
             )
         );
 
-        content.appendChild(
+        if (!isAdministrator && !isTeacher) {
+            content.appendChild(
+                create(
+                    "div",
+                    "aa-notice",
+                    "You are not authorised to access this workspace."
+                )
+            );
+            return;
+        }
+
+        const assignments = Array.isArray(state.data?.assignments)
+            ? state.data.assignments
+            : [];
+
+        const classManagerAssignments = assignments.filter(item =>
+            item &&
+            item.type === "CLASS_TEACHER"
+        );
+
+        if (!isAdministrator && !classManagerAssignments.length) {
+            content.appendChild(
+                create(
+                    "div",
+                    "aa-notice",
+                    "Your account does not have permission to manage learning-area offerings."
+                )
+            );
+
+            content.appendChild(
+                create(
+                    "div",
+                    "aa-empty",
+                    "No registration management actions are currently available."
+                )
+            );
+            return;
+        }
+
+        const learningAreas = Array.isArray(state.data?.subjects)
+            ? state.data.subjects.filter(item =>
+                item &&
+                typeof item.id === "string" &&
+                typeof item.name === "string" &&
+                item.id.trim() &&
+                item.name.trim()
+            )
+            : [];
+
+        const classes = Array.isArray(allClasses())
+            ? allClasses()
+            : [];
+
+        if (!learningAreas.length || !classes.length) {
+            content.appendChild(
+                create(
+                    "div",
+                    "aa-notice",
+                    "The registration workspace is temporarily unavailable. Please contact your system administrator."
+                )
+            );
+            return;
+        }
+
+        const panel = create("section", "aa-panel");
+
+        panel.appendChild(
             create(
-                "div",
-                "aa-notice",
-                "Registration, approval, deregistration and compulsory/elective offering operations are not yet supported by the current backend. This section is reserved for the secured workflow; it does not display controls that would falsely suggest registrations are being saved."
+                "h3",
+                "",
+                "Create learning-area offering"
             )
         );
 
-        content.appendChild(
+        panel.appendChild(
             create(
-                "div",
-                "aa-empty",
-                "The registration workspace will be enabled after the corresponding server-side offering, registration and approval operations are implemented."
+                "p",
+                "aa-muted",
+                "Create an offering for an authorised grade, class and stream."
             )
         );
+
+        const classSelect = makeSelect(
+            classes.map(item => ({
+                value: classKey(item),
+                label:
+                    item.grade + " / " +
+                    item.className + " / " +
+                    (item.stream || "No stream")
+            }))
+        );
+
+        const areaSelect = makeSelect([
+            {
+                value: "",
+                label: "Select learning area"
+            },
+            ...learningAreas.map(item => ({
+                value: item.id,
+                label: item.name
+            }))
+        ]);
+
+        const categorySelect = makeSelect([
+            {
+                value: "COMPULSORY",
+                label: "Compulsory"
+            },
+            {
+                value: "ELECTIVE",
+                label: "Elective"
+            }
+        ]);
+
+        const yearInput = makeInput(
+            "Academic year",
+            String(new Date().getFullYear())
+        );
+
+        const form = create("div", "aa-form-grid");
+
+        form.appendChild(
+            makeField("Grade / class / stream", classSelect)
+        );
+
+        form.appendChild(
+            makeField("Learning area", areaSelect)
+        );
+
+        form.appendChild(
+            makeField("Registration category", categorySelect)
+        );
+
+        form.appendChild(
+            makeField("Academic year", yearInput)
+        );
+
+        panel.appendChild(form);
+
+        const submitButton = makeButton(
+            "Create offering",
+            "aa-btn aa-btn-primary",
+            async () => {
+                if (submitButton.disabled) return;
+
+                const selectedClass = classes.find(item =>
+                    classKey(item) === classSelect.value
+                );
+
+                const selectedArea = learningAreas.find(item =>
+                    item.id === areaSelect.value
+                );
+
+                if (!selectedClass || !selectedArea) {
+                    showToast(
+                        "Select a valid class and learning area.",
+                        true
+                    );
+                    return;
+                }
+
+                const academicYear = yearInput.value.trim();
+
+                if (!/^[0-9]{4}$/.test(academicYear)) {
+                    showToast(
+                        "Enter a valid four-digit academic year.",
+                        true
+                    );
+                    return;
+                }
+
+                if (
+                    !["COMPULSORY", "ELECTIVE"].includes(
+                        categorySelect.value
+                    )
+                ) {
+                    showToast(
+                        "Select a valid registration category.",
+                        true
+                    );
+                    return;
+                }
+
+                submitButton.disabled = true;
+                submitButton.textContent = "Processing...";
+
+                try {
+                    await api("createOffering", {
+                        data: {
+                            grade: selectedClass.grade,
+                            className: selectedClass.className,
+                            stream: selectedClass.stream || "",
+                            academicYear: academicYear,
+                            learningAreaId: selectedArea.id,
+                            category: categorySelect.value
+                        }
+                    });
+
+                    showToast(
+                        "Learning-area offering created successfully."
+                    );
+
+                    await reload();
+
+                } catch (error) {
+                    showToast(
+                        "The request could not be completed. Please verify your access and try again.",
+                        true
+                    );
+
+                } finally {
+                    submitButton.disabled = false;
+                    submitButton.textContent = "Create offering";
+                }
+            }
+        );
+
+        panel.appendChild(submitButton);
+        content.appendChild(panel);
+
+        const workflow = create("section", "aa-panel");
+
+        workflow.appendChild(
+            create("h3", "", "Registration workflow")
+        );
+
+        [
+            [
+                "01",
+                "Offering creation",
+                "Authorised administrators and Class Managers create compulsory or elective offerings."
+            ],
+            [
+                "02",
+                "Learner registration",
+                "Learners request registration for offerings available to their current class."
+            ],
+            [
+                "03",
+                "Registration verification",
+                "Authorised Class Managers and relevant Learning Area Teachers review requests."
+            ],
+            [
+                "04",
+                "Deregistration",
+                "Learners submit deregistration requests for authorised review."
+            ]
+        ].forEach(([number, title, description]) => {
+            const row = create("div", "aa-record-row");
+            const details = create("div");
+
+            details.appendChild(
+                create("strong", "", number + " · " + title)
+            );
+
+            details.appendChild(
+                create("small", "", description)
+            );
+
+            row.appendChild(details);
+            workflow.appendChild(row);
+        });
+
+        content.appendChild(workflow);
     };
 
     const renderGroups = (content, type) => {
