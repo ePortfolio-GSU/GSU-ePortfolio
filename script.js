@@ -13364,109 +13364,84 @@ async function renderAcademicAdministrationWorkspace(container) {
         content.appendChild(panel);
     };
 
-    const renderMonitoring = content => {
+    const renderGroups = (content, type) => {
+        const title = type === "HOUSE" ? "Houses" : "Clubs & Societies";
+
         content.appendChild(
             sectionHeading(
-                "CLASS OVERSIGHT",
-                "Class Monitoring",
-                "Submit class reports and updates to School Admin."
+                "LEARNER COMMUNITIES",
+                title,
+                "Review group submissions and membership details for the classes and streams available to your account."
             )
         );
 
-        if (state.data.role !== "TEACHER") {
-            content.appendChild(
-                create(
-                    "div",
-                    "aa-notice",
-                    "The current academic service does not yet return a School Admin report inbox or a full class monitoring history."
-                )
-            );
-            return;
-        }
-
-        const classManagerAssignments = (state.data.assignments || [])
-            .filter(item => item.type === "CLASS_TEACHER");
-
-        if (!classManagerAssignments.length) {
-            content.appendChild(
-                create(
-                    "div",
-                    "aa-notice",
-                    "Your account has no Class Manager allocation. Class-wide monitoring reports are restricted to the allocated Class Manager."
-                )
-            );
-            return;
-        }
+        const records = (state.data.groups || []).filter(item =>
+            type === "HOUSE"
+                ? item.type === "HOUSE"
+                : item.type === "CLUB" || item.type === "SOCIETY"
+        );
 
         const panel = create("section", "aa-panel");
-        panel.appendChild(
-            create("h3", "", "Submit class report to School Admin")
-        );
+        panel.appendChild(create("h3", "", "Group register"));
 
-        const classSelect = makeSelect(
-            classManagerAssignments.map(item => ({
-                value: item.id,
-                label: item.grade + " / " + item.className +
-                    " / " + (item.stream || "No stream")
-            }))
-        );
+        if (!records.length) {
+            panel.appendChild(
+                create(
+                    "p",
+                    "aa-muted",
+                    "No " + title.toLowerCase() + " records are currently available."
+                )
+            );
+        }
 
-        const reportType = makeInput(
-            "e.g. Learner progress, syllabus coverage, class changes"
-        );
+        records.forEach(item => {
+            const row = create("div", "aa-record-row");
+            const details = create("div");
 
-        const details = create("textarea", "aa-control aa-textarea");
-        details.placeholder =
-            "Describe the update, evidence, action taken and support required…";
+            details.appendChild(create("strong", "", item.name));
+            details.appendChild(
+                create(
+                    "small",
+                    "",
+                    item.grade + " / " + item.className +
+                    " / " + (item.stream || "No stream") +
+                    " · " + (item.members || []).length + " learners"
+                )
+            );
 
-        panel.appendChild(
-            makeField("Allocated class / stream", classSelect)
-        );
-        panel.appendChild(
-            makeField("Report category", reportType)
-        );
-        panel.appendChild(
-            makeField("Report details", details)
-        );
+            row.appendChild(details);
+            row.appendChild(
+                create(
+                    "span",
+                    "aa-status aa-status-" +
+                    String(item.status || "").toLowerCase(),
+                    item.status
+                )
+            );
 
-        panel.appendChild(
-            makeButton(
-                "Submit class report",
-                "aa-btn aa-btn-primary",
-                async () => {
-                    try {
-                        const selected = classManagerAssignments.find(
-                            item => item.id === classSelect.value
-                        );
+            if (
+                state.data.isAdministrator &&
+                item.status === "PENDING"
+            ) {
+                row.appendChild(
+                    makeButton(
+                        "Approve",
+                        "aa-btn aa-btn-small aa-btn-primary",
+                        () => reviewGroup(item.id, "APPROVED")
+                    )
+                );
 
-                        if (!selected) {
-                            throw new Error("Select an allocated class.");
-                        }
+                row.appendChild(
+                    makeButton(
+                        "Reject",
+                        "aa-btn aa-btn-small aa-btn-danger",
+                        () => reviewGroup(item.id, "REJECTED")
+                    )
+                );
+            }
 
-                        if (!reportType.value.trim() || !details.value.trim()) {
-                            throw new Error("Complete the report category and details.");
-                        }
-
-                        await api("submitClassReport", {
-                            data: {
-                                grade: selected.grade,
-                                className: selected.className,
-                                stream: selected.stream || "",
-                                reportType: reportType.value.trim(),
-                                details: details.value.trim()
-                            }
-                        });
-
-                        details.value = "";
-                        reportType.value = "";
-                        showToast("Class report submitted successfully.");
-
-                    } catch (error) {
-                        showToast(error.message, true);
-                    }
-                }
-            )
-        );
+            panel.appendChild(row);
+        });
 
         content.appendChild(panel);
     };
