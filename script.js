@@ -4475,6 +4475,12 @@ async function renderDigitalLearningCentreWorkspace(container) {
     const currentRole =
         sessionStorage.getItem("userRole");
 
+    // Digital Learning Centre workspace.
+    if (item[2] === "digital_learning_centre") {
+        renderDigitalLearningCentreWorkspace(moduleView);
+        return;
+    }
+
     // Academic Administration workspace.
     if (item[2] === "academic_operations") {
         renderAcademicAdministrationWorkspace(moduleView);
