@@ -13450,15 +13450,7 @@ async function renderAcademicAdministrationWorkspace(container) {
             sectionHeading(
                 "LEARNER MOVEMENT",
                 "Learner Progression",
-                "Promotion, dismissal, transfers and grade/stream status management."
-            )
-        );
-
-        content.appendChild(
-            create(
-                "div",
-                "aa-notice",
-                "The existing system has a separate learner-transfer workflow in Institutional Management. Promotion, dismissal and grade/stream closure are not yet exposed through this academic service. These actions require dedicated server-side approval, audit and enrolment-history controls."
+                "Manage learner transfers, promotion, dismissal and grade or stream changes."
             )
         );
 
@@ -13466,7 +13458,7 @@ async function renderAcademicAdministrationWorkspace(container) {
             create(
                 "div",
                 "aa-empty",
-                "Progression controls are intentionally unavailable until the complete approval and audit workflow is implemented."
+                "Learner progression services are currently unavailable."
             )
         );
     };
