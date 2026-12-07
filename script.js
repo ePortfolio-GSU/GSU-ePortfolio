@@ -4236,6 +4236,181 @@ function renderInstitutionalManagementWorkspace(root) {
     refreshWorkspace();
 }
 
+/************************************************
+ * GSU DIGITAL LEARNING CENTRE — SUBJECT WORKSPACE
+ ************************************************/
+
+async function renderDigitalLearningCentreWorkspace(container) {
+
+    container.replaceChildren();
+
+    const heading = document.createElement("div");
+    heading.className = "aa-section-heading";
+
+    const title = document.createElement("h2");
+    title.textContent = "Digital Learning Centre";
+
+    const description = document.createElement("p");
+    description.textContent =
+        "Access your registered learning areas, subject offerings and learning activities.";
+
+    heading.append(title, description);
+    container.appendChild(heading);
+
+    const panel = document.createElement("section");
+    panel.className = "aa-panel";
+
+    const panelHeading = document.createElement("h3");
+    panelHeading.textContent = "My Learning Areas";
+
+    const status = document.createElement("p");
+    status.className = "aa-muted";
+    status.textContent = "Loading learning areas...";
+
+    const subjectList = document.createElement("div");
+
+    panel.append(panelHeading, status, subjectList);
+    container.appendChild(panel);
+
+    async function loadSubjects() {
+
+        status.textContent = "Loading learning areas...";
+        subjectList.replaceChildren();
+
+        try {
+
+            const result = await gsuApiRequest({
+                action: "getLearningCentreData",
+                sessionToken:
+                    sessionStorage.getItem("sessionToken")
+            });
+
+            if (!result.success) {
+                throw new Error(
+                    result.message ||
+                    "Unable to load your learning areas."
+                );
+            }
+
+            const subjects = Array.isArray(result.subjects)
+                ? result.subjects
+                : [];
+
+            status.textContent =
+                subjects.length +
+                " learning area(s) available";
+
+            if (!subjects.length) {
+
+                const empty = document.createElement("p");
+                empty.className = "aa-empty";
+                empty.textContent =
+                    "No registered learning areas are currently available for your account.";
+
+                subjectList.appendChild(empty);
+                return;
+            }
+
+            subjects.forEach(subject => {
+
+                const card = document.createElement("article");
+                card.className = "aa-feature";
+
+                const subjectButton =
+                    document.createElement("button");
+
+                subjectButton.type = "button";
+                subjectButton.className = "aa-btn aa-btn-primary";
+                subjectButton.style.width = "100%";
+                subjectButton.style.textAlign = "left";
+                subjectButton.style.justifyContent = "space-between";
+
+                subjectButton.textContent =
+                    subject.name +
+                    (subject.code ? " · " + subject.code : "");
+
+                const details = document.createElement("div");
+                details.className = "aa-muted";
+                details.hidden = true;
+                details.style.marginTop = "12px";
+
+                const offerings = Array.isArray(subject.offerings)
+                    ? subject.offerings
+                    : [];
+
+                subjectButton.addEventListener("click", () => {
+
+                    details.hidden = !details.hidden;
+
+                });
+
+                const learnerCount = document.createElement("p");
+                learnerCount.textContent =
+                    "Registered learners: " +
+                    Number(subject.registeredLearners || 0);
+
+                details.appendChild(learnerCount);
+
+                if (!offerings.length) {
+
+                    const emptyOffering =
+                        document.createElement("p");
+
+                    emptyOffering.textContent =
+                        "No verified class offerings are currently available.";
+
+                    details.appendChild(emptyOffering);
+
+                } else {
+
+                    offerings.forEach(offering => {
+
+                        const row = document.createElement("p");
+
+                        row.textContent =
+                            offering.grade + " / " +
+                            offering.className + " / " +
+                            (offering.stream || "No stream") +
+                            " · " +
+                            offering.academicYear +
+                            " · " +
+                            offering.registeredLearners +
+                            " learner(s)";
+
+                        details.appendChild(row);
+
+                    });
+
+                }
+
+                card.append(subjectButton, details);
+                subjectList.appendChild(card);
+
+            });
+
+        } catch (error) {
+
+            status.textContent =
+                error.message ||
+                "The learning workspace could not be loaded.";
+
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "aa-btn aa-btn-primary";
+            retry.textContent = "Retry";
+
+            retry.addEventListener("click", loadSubjects);
+
+            subjectList.appendChild(retry);
+
+        }
+
+    }
+
+    await loadSubjects();
+
+}
+    
    function showModulePage(item) {
 
     const oldView =
