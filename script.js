@@ -13966,21 +13966,41 @@ async function renderAcademicAdministrationWorkspace(container) {
 
                 if (!button || button.disabled) return;
 
+                const originalLabel = button.textContent;
+
                 button.disabled = true;
                 button.textContent = "Processing...";
 
                 try {
                     await api(operation, payload);
-                    showToast(successMessage);
-                    await refreshLearnerData();
                 } catch (error) {
                     showToast(
-                        "The request could not be completed. Please try again or contact School Administration.",
+                        "Your request could not be submitted. Please try again or contact School Administration.",
                         true
                     );
 
                     button.disabled = false;
-                    button.textContent = "Try again";
+                    button.textContent = originalLabel;
+                    return;
+                }
+
+                button.textContent = "Submitted";
+                showToast(successMessage);
+
+                try {
+                    await refreshLearnerData();
+                } catch (error) {
+                    console.error(
+                        "Academic learner data refresh failed after successful submission:",
+                        error
+                    );
+
+                    button.textContent = "Submitted — refresh required";
+
+                    showToast(
+                        "Your request was submitted successfully, but your records could not be refreshed. Reload your academic workspace before making another request.",
+                        true
+                    );
                 }
             };
 
