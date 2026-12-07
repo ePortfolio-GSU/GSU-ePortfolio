@@ -12713,7 +12713,7 @@ async function renderAcademicAdministrationWorkspace(container) {
                 create(
                     "div",
                     "aa-notice",
-                    "School-wide teacher allocation and reassignment are restricted to ICT Admin and School Admin."
+                    "Your account provides access to your assigned teaching responsibilities. For allocation changes, contact the authorised school administration team."
                 )
             );
 
@@ -12928,7 +12928,6 @@ async function renderAcademicAdministrationWorkspace(container) {
 
         content.appendChild(current);
     };
-
     const renderLearningAreas = content => {
     content.appendChild(
         sectionHeading(
