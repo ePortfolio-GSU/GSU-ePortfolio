@@ -13957,12 +13957,14 @@ async function renderAcademicAdministrationWorkspace(container) {
             };
 
             const runLearnerAction = async (
-                button,
+                event,
                 operation,
                 payload,
                 successMessage
             ) => {
-                if (button.disabled) return;
+                const button = event.currentTarget;
+
+                if (!button || button.disabled) return;
 
                 button.disabled = true;
                 button.textContent = "Processing...";
@@ -13976,6 +13978,7 @@ async function renderAcademicAdministrationWorkspace(container) {
                         "The request could not be completed. Please try again or contact School Administration.",
                         true
                     );
+
                     button.disabled = false;
                     button.textContent = "Try again";
                 }
