@@ -10459,7 +10459,7 @@ ${documentHTML}
         if (!entries.length) {
             return [{
                 label: "Monitoring coverage",
-                value: "Not returned by backend"
+                value: "Coverage information currently unavailable"
             }];
         }
 
