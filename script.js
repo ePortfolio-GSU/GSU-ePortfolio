@@ -4239,10 +4239,18 @@ function renderInstitutionalManagementWorkspace(root) {
 /************************************************
  * GSU DIGITAL LEARNING CENTRE — SUBJECT WORKSPACE
  ************************************************/
-
 async function renderDigitalLearningCentreWorkspace(container) {
 
     container.replaceChildren();
+
+    const role = sessionStorage.getItem("userRole");
+    const canManageTasks = [
+        "ICT_ADMIN",
+        "SCHOOL_ADMIN",
+        "TEACHER"
+    ].includes(role);
+
+    const sessionToken = sessionStorage.getItem("sessionToken");
 
     const heading = document.createElement("div");
     heading.className = "aa-section-heading";
@@ -4252,7 +4260,7 @@ async function renderDigitalLearningCentreWorkspace(container) {
 
     const description = document.createElement("p");
     description.textContent =
-        "Access your registered learning areas, subject offerings and learning activities.";
+        "Access learning areas, assignments, projects, tests and other learning activities.";
 
     heading.append(title, description);
     container.appendChild(heading);
@@ -4272,6 +4280,373 @@ async function renderDigitalLearningCentreWorkspace(container) {
     panel.append(panelHeading, status, subjectList);
     container.appendChild(panel);
 
+    const taskCache = new Map();
+
+    function createElement(tag, className, text) {
+        const element = document.createElement(tag);
+
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+
+        return element;
+    }
+
+    function getTaskValue(task, ...keys) {
+        for (const key of keys) {
+            if (task[key] !== undefined && task[key] !== null) {
+                return task[key];
+            }
+        }
+
+        return "";
+    }
+
+    function formatTaskDate(value) {
+        if (!value) return "Not specified";
+
+        const date = new Date(value);
+
+        return Number.isNaN(date.getTime())
+            ? String(value)
+            : date.toLocaleString();
+    }
+
+    async function loadTasks(subject, offering, taskContainer) {
+
+        taskContainer.replaceChildren();
+
+        const loading = createElement(
+            "p",
+            "aa-muted",
+            "Loading learning activities..."
+        );
+
+        taskContainer.appendChild(loading);
+
+        try {
+
+            const result = await gsuApiRequest({
+                action: "manageLearningCentreTasks",
+                operation: "LIST",
+                sessionToken: sessionToken
+            });
+
+            if (!result.success) {
+                throw new Error(
+                    result.message ||
+                    "Unable to load learning activities."
+                );
+            }
+
+            const allTasks = Array.isArray(result.tasks)
+                ? result.tasks
+                : [];
+
+            const subjectID = String(
+                subject.subjectID ||
+                subject.SubjectID ||
+                subject.id ||
+                ""
+            );
+
+            const offeringID = String(
+                offering.offeringID ||
+                offering.OfferingID ||
+                offering.id ||
+                ""
+            );
+
+            const tasks = allTasks.filter(task => {
+
+                const taskSubjectID = String(
+                    getTaskValue(task, "subjectID", "SubjectID")
+                );
+
+                const taskOfferingID = String(
+                    getTaskValue(task, "offeringID", "OfferingID")
+                );
+
+                return (
+                    (!subjectID || taskSubjectID === subjectID) &&
+                    (!offeringID || taskOfferingID === offeringID)
+                );
+
+            });
+
+            taskContainer.replaceChildren();
+
+            const taskHeading = createElement(
+                "h4",
+                "",
+                "Learning Activities (" + tasks.length + ")"
+            );
+
+            taskContainer.appendChild(taskHeading);
+
+            if (!tasks.length) {
+                taskContainer.appendChild(
+                    createElement(
+                        "p",
+                        "aa-empty",
+                        "No published activities are available for this offering."
+                    )
+                );
+            }
+
+            tasks.forEach(task => {
+
+                const taskCard = createElement("article", "aa-feature");
+
+                const taskTitle = createElement(
+                    "h4",
+                    "",
+                    getTaskValue(task, "title", "Title") ||
+                    "Untitled activity"
+                );
+
+                const taskType = createElement(
+                    "p",
+                    "aa-muted",
+                    "Type: " +
+                    (getTaskValue(task, "taskType", "TaskType") || "Activity")
+                );
+
+                const instructions = createElement(
+                    "p",
+                    "",
+                    getTaskValue(task, "instructions", "Instructions") ||
+                    "No instructions provided."
+                );
+
+                const deadline = createElement(
+                    "p",
+                    "aa-muted",
+                    "Deadline: " +
+                    formatTaskDate(
+                        getTaskValue(task, "deadline", "Deadline")
+                    )
+                );
+
+                taskCard.append(
+                    taskTitle,
+                    taskType,
+                    instructions,
+                    deadline
+                );
+
+                taskContainer.appendChild(taskCard);
+
+            });
+
+            taskCache.set(
+                subjectID + "|" + offeringID,
+                tasks
+            );
+
+        } catch (error) {
+
+            taskContainer.replaceChildren();
+
+            taskContainer.appendChild(
+                createElement(
+                    "p",
+                    "aa-muted",
+                    error.message ||
+                    "Unable to load learning activities."
+                )
+            );
+
+            const retry = createElement(
+                "button",
+                "aa-btn aa-btn-primary",
+                "Retry"
+            );
+
+            retry.type = "button";
+
+            retry.addEventListener("click", () => {
+                loadTasks(subject, offering, taskContainer);
+            });
+
+            taskContainer.appendChild(retry);
+
+        }
+    }
+
+    function createTaskForm(subject, offering, taskContainer) {
+
+        const form = document.createElement("form");
+        form.className = "aa-feature";
+
+        const formHeading = createElement(
+            "h4",
+            "",
+            "Create Learning Activity"
+        );
+
+        const titleLabel = createElement("label", "", "Activity title");
+        const titleInput = document.createElement("input");
+        titleInput.type = "text";
+        titleInput.required = true;
+        titleInput.maxLength = 180;
+        titleInput.placeholder = "Enter activity title";
+
+        const typeLabel = createElement("label", "", "Activity type");
+        const typeSelect = document.createElement("select");
+        typeSelect.required = true;
+
+        [
+            ["ASSIGNMENT", "Assignment"],
+            ["PROJECT", "Project"],
+            ["CLASS_TEST", "Class Test"],
+            ["SELF_TEST", "Self-Test"],
+            ["READING_TEST", "Reading Test"],
+            ["WRITING_TEST", "Writing Test"],
+            ["GUIDED_TEST", "Guided Test"],
+            ["GROUP_TASK", "Group Task"],
+            ["INDIVIDUAL_TASK", "Individual Task"]
+        ].forEach(([value, label]) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = label;
+            typeSelect.appendChild(option);
+        });
+
+        const instructionsLabel = createElement(
+            "label",
+            "",
+            "Instructions"
+        );
+
+        const instructionsInput = document.createElement("textarea");
+        instructionsInput.required = true;
+        instructionsInput.rows = 4;
+        instructionsInput.placeholder =
+            "Provide instructions and requirements";
+
+        const deadlineLabel = createElement(
+            "label",
+            "",
+            "Submission deadline"
+        );
+
+        const deadlineInput = document.createElement("input");
+        deadlineInput.type = "datetime-local";
+        deadlineInput.required = true;
+
+        const timeLabel = createElement(
+            "label",
+            "",
+            "Time limit in minutes (optional)"
+        );
+
+        const timeInput = document.createElement("input");
+        timeInput.type = "number";
+        timeInput.min = "1";
+        timeInput.step = "1";
+        timeInput.placeholder = "Leave blank if not timed";
+
+        const submit = createElement(
+            "button",
+            "aa-btn aa-btn-primary",
+            "Publish Activity"
+        );
+
+        submit.type = "submit";
+
+        const message = createElement("p", "aa-muted", "");
+
+        titleLabel.appendChild(titleInput);
+typeLabel.appendChild(typeSelect);
+instructionsLabel.appendChild(instructionsInput);
+deadlineLabel.appendChild(deadlineInput);
+timeLabel.appendChild(timeInput);
+
+form.append(
+    formHeading,
+    titleLabel,
+    typeLabel,
+    instructionsLabel,
+    deadlineLabel,
+    timeLabel,
+    submit,
+    message
+);
+
+        form.addEventListener("submit", async event => {
+
+            event.preventDefault();
+
+            const deadline = new Date(deadlineInput.value);
+
+            if (
+                !deadlineInput.value ||
+                Number.isNaN(deadline.getTime()) ||
+                deadline <= new Date()
+            ) {
+                message.textContent =
+                    "Select a valid future submission deadline.";
+                return;
+            }
+
+            submit.disabled = true;
+            message.textContent = "Publishing activity...";
+
+            try {
+
+                const result = await gsuApiRequest({
+                    action: "manageLearningCentreTasks",
+                    operation: "CREATE",
+                    sessionToken: sessionToken,
+                    subjectID:
+                        subject.subjectID ||
+                        subject.SubjectID ||
+                        subject.id,
+                    subjectName: subject.name,
+                    offeringID:
+                        offering.offeringID ||
+                        offering.OfferingID ||
+                        offering.id,
+                    taskType: typeSelect.value,
+                    title: titleInput.value.trim(),
+                    instructions: instructionsInput.value.trim(),
+                    deadline: deadline.toISOString(),
+                    timeLimitMinutes: timeInput.value
+                        ? Number(timeInput.value)
+                        : ""
+                });
+
+                if (!result.success) {
+                    throw new Error(
+                        result.message ||
+                        "The activity could not be published."
+                    );
+                }
+
+                message.textContent =
+                    result.message || "Activity published successfully.";
+
+                form.reset();
+
+                await loadTasks(subject, offering, taskContainer);
+
+            } catch (error) {
+
+                message.textContent =
+                    error.message ||
+                    "Unable to publish this activity.";
+
+            } finally {
+
+                submit.disabled = false;
+
+            }
+
+        });
+
+        return form;
+    }
+
     async function loadSubjects() {
 
         status.textContent = "Loading learning areas...";
@@ -4281,8 +4656,7 @@ async function renderDigitalLearningCentreWorkspace(container) {
 
             const result = await gsuApiRequest({
                 action: "getLearningCentreData",
-                sessionToken:
-                    sessionStorage.getItem("sessionToken")
+                sessionToken: sessionToken
             });
 
             if (!result.success) {
@@ -4302,82 +4676,120 @@ async function renderDigitalLearningCentreWorkspace(container) {
 
             if (!subjects.length) {
 
-                const empty = document.createElement("p");
-                empty.className = "aa-empty";
-                empty.textContent =
-                    "No registered learning areas are currently available for your account.";
+                subjectList.appendChild(
+                    createElement(
+                        "p",
+                        "aa-empty",
+                        "No registered learning areas are currently available for your account."
+                    )
+                );
 
-                subjectList.appendChild(empty);
                 return;
             }
 
             subjects.forEach(subject => {
 
-                const card = document.createElement("article");
-                card.className = "aa-feature";
+                const card = createElement("article", "aa-feature");
 
-                const subjectButton =
-                    document.createElement("button");
+                const subjectButton = createElement(
+                    "button",
+                    "aa-btn aa-btn-primary",
+                    subject.name +
+                    (subject.code ? " · " + subject.code : "")
+                );
 
                 subjectButton.type = "button";
-                subjectButton.className = "aa-btn aa-btn-primary";
                 subjectButton.style.width = "100%";
                 subjectButton.style.textAlign = "left";
-                subjectButton.style.justifyContent = "space-between";
-
-                subjectButton.textContent =
-                    subject.name +
-                    (subject.code ? " · " + subject.code : "");
 
                 const details = document.createElement("div");
-                details.className = "aa-muted";
                 details.hidden = true;
-                details.style.marginTop = "12px";
+                details.style.marginTop = "14px";
+
+                subjectButton.addEventListener("click", () => {
+                    details.hidden = !details.hidden;
+                });
+
+                details.appendChild(
+                    createElement(
+                        "p",
+                        "aa-muted",
+                        "Registered learners: " +
+                        Number(subject.registeredLearners || 0)
+                    )
+                );
 
                 const offerings = Array.isArray(subject.offerings)
                     ? subject.offerings
                     : [];
 
-                subjectButton.addEventListener("click", () => {
-
-                    details.hidden = !details.hidden;
-
-                });
-
-                const learnerCount = document.createElement("p");
-                learnerCount.textContent =
-                    "Registered learners: " +
-                    Number(subject.registeredLearners || 0);
-
-                details.appendChild(learnerCount);
-
                 if (!offerings.length) {
 
-                    const emptyOffering =
-                        document.createElement("p");
-
-                    emptyOffering.textContent =
-                        "No verified class offerings are currently available.";
-
-                    details.appendChild(emptyOffering);
+                    details.appendChild(
+                        createElement(
+                            "p",
+                            "aa-empty",
+                            "No verified class offerings are currently available."
+                        )
+                    );
 
                 } else {
 
                     offerings.forEach(offering => {
 
-                        const row = document.createElement("p");
+                        const offeringCard =
+                            createElement("section", "aa-feature");
 
-                        row.textContent =
+                        const offeringTitle = createElement(
+                            "h4",
+                            "",
                             offering.grade + " / " +
                             offering.className + " / " +
                             (offering.stream || "No stream") +
                             " · " +
-                            offering.academicYear +
-                            " · " +
-                            offering.registeredLearners +
-                            " learner(s)";
+                            offering.academicYear
+                        );
 
-                        details.appendChild(row);
+                        const offeringCount = createElement(
+                            "p",
+                            "aa-muted",
+                            Number(offering.registeredLearners || 0) +
+                            " registered learner(s)"
+                        );
+
+                        const taskContainer =
+                            document.createElement("div");
+
+                        const viewTasks = createElement(
+                            "button",
+                            "aa-btn",
+                            "View Learning Activities"
+                        );
+
+                        viewTasks.type = "button";
+
+                        viewTasks.addEventListener("click", () => {
+                            loadTasks(subject, offering, taskContainer);
+                        });
+
+                        offeringCard.append(
+                            offeringTitle,
+                            offeringCount,
+                            viewTasks,
+                            taskContainer
+                        );
+
+                        if (canManageTasks) {
+                            offeringCard.appendChild(
+                                createTaskForm(
+                                    subject,
+                                    offering,
+                                    taskContainer
+                                )
+                            );
+                        }
+
+                        details.appendChild(offeringCard);
 
                     });
 
@@ -4394,17 +4806,18 @@ async function renderDigitalLearningCentreWorkspace(container) {
                 error.message ||
                 "The learning workspace could not be loaded.";
 
-            const retry = document.createElement("button");
-            retry.type = "button";
-            retry.className = "aa-btn aa-btn-primary";
-            retry.textContent = "Retry";
+            const retry = createElement(
+                "button",
+                "aa-btn aa-btn-primary",
+                "Retry"
+            );
 
+            retry.type = "button";
             retry.addEventListener("click", loadSubjects);
 
             subjectList.appendChild(retry);
 
         }
-
     }
 
     await loadSubjects();
