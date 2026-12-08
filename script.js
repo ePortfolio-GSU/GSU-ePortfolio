@@ -363,13 +363,18 @@ function showFirstLoginPasswordChange(user) {
 
             feedback.style.color = "#16713b";
             feedback.textContent =
-                "Password changed successfully. Opening your workspace...";
+                "Password changed. Complete your profile to continue.";
 
-            submitButton.textContent = "SUCCESS";
+            submitButton.textContent = "PASSWORD SECURED";
+
+            sessionStorage.setItem(
+                "profileCompletionRequired",
+                "YES"
+            );
 
             setTimeout(function () {
                 overlay.remove();
-                openDashboard(user.role);
+                openUserProfilePreview(user.username);
             }, 700);
 
         } catch (error) {
