@@ -3797,49 +3797,63 @@ function renderEditEnrolmentForm() {
 
 
     function renderEnrolments() {
-        content.innerHTML = `
-            ${renderViewHeading(
-                "Enrolment Register",
-                "Authoritative register of learners enrolled in the institution."
-            )}
+    content.innerHTML = `
+        ${renderViewHeading(
+            "Enrolment Register",
+            "Authoritative register of learners enrolled in the institution."
+        )}
 
-            <div class="im-toolbar">
-                <button type="button" class="im-primary-button" data-im-new-enrolment>
-                    Enrol Existing Learner
-                </button>
+        <div class="im-toolbar">
+            <button type="button" class="im-primary-button" data-im-new-enrolment>
+                Enrol Existing Learner
+            </button>
+        </div>
+
+        ${state.showEnrolmentForm ? renderEnrolmentForm() : ""}
+
+        ${state.editingEnrolment ? renderEditEnrolmentForm() : ""}
+
+        ${state.data.enrolments.length ? `
+            <div class="im-record-grid">
+                ${state.data.enrolments.map(item => `
+                    <article class="im-record-card">
+                        <div class="im-record-heading">
+                            <div>
+                                <span class="im-reference">${escapeHTML(item.username)}</span>
+                                <h4>${escapeHTML(item.fullName)}</h4>
+                            </div>
+                            <span class="im-status">${escapeHTML(item.status)}</span>
+                        </div>
+
+                        <div class="im-record-details">
+                            <div><span>Class</span><strong>${escapeHTML(item.className)}</strong></div>
+                            <div><span>Stream</span><strong>${escapeHTML(item.stream || "—")}</strong></div>
+                            <div><span>Academic Year</span><strong>${escapeHTML(item.academicYear)}</strong></div>
+                            <div><span>Enrolled By</span><strong>${escapeHTML(item.enrolledBy)}</strong></div>
+                            <div><span>Enrolment Date</span><strong>${formatDate(item.enrolledAt)}</strong></div>
+                        </div>
+
+                        ${state.canManage ? `
+                            <div class="im-form-actions">
+                                <button
+                                    type="button"
+                                    class="im-edit-button"
+                                    data-im-edit-enrolment="${escapeHTML(item.enrolmentId)}">
+                                    Edit Enrolment
+                                </button>
+                            </div>
+                        ` : ""}
+                    </article>
+                `).join("")}
             </div>
-
-            ${state.showEnrolmentForm ? renderEnrolmentForm() : ""}
-
-            ${state.data.enrolments.length ? `
-                <div class="im-record-grid">
-                    ${state.data.enrolments.map(item => `
-                        <article class="im-record-card">
-                            <div class="im-record-heading">
-                                <div>
-                                    <span class="im-reference">${escapeHTML(item.username)}</span>
-                                    <h4>${escapeHTML(item.fullName)}</h4>
-                                </div>
-                                <span class="im-status">${escapeHTML(item.status)}</span>
-                            </div>
-                            <div class="im-record-details">
-                                <div><span>Class</span><strong>${escapeHTML(item.className)}</strong></div>
-                                <div><span>Stream</span><strong>${escapeHTML(item.stream || "—")}</strong></div>
-                                <div><span>Academic Year</span><strong>${escapeHTML(item.academicYear)}</strong></div>
-                                <div><span>Enrolled By</span><strong>${escapeHTML(item.enrolledBy)}</strong></div>
-                                <div><span>Enrolment Date</span><strong>${formatDate(item.enrolledAt)}</strong></div>
-                            </div>
-                        </article>
-                    `).join("")}
-                </div>
-            ` : `
-                <div class="im-empty-state">
-                    <strong>No enrolment records</strong>
-                    <p>Enrolment records will appear here after learners are enrolled.</p>
-                </div>
-            `}
-        `;
-    }
+        ` : `
+            <div class="im-empty-state">
+                <strong>No enrolment records</strong>
+                <p>Enrolment records will appear here after learners are enrolled.</p>
+            </div>
+        `}
+    `;
+}
 
 
     function renderTransferRequestForm() {
