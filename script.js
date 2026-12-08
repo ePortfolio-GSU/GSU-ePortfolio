@@ -3862,37 +3862,81 @@ function renderEditEnrolmentForm() {
 
 
     function renderTransferRequestForm() {
+
     const learnerField = role === "LEARNER"
-        ? `<input type="hidden" name="username" value="${escapeHTML(username)}">`
-        : `
-            <label class="im-field">
-                <span>Learner Username *</span>
-                <input name="username" required>
-            </label>
-        `;
+        ? `
+            <input
+                type="hidden"
+                name="username"
+                value="${escapeHTML(username)}"
+            >
+        `
+        : role === "PARENT"
+            ? ""
+            : `
+                <label class="im-field">
+                    <span>Learner Username *</span>
+                    <input name="username" required>
+                </label>
+            `;
+
+    const requesterNote = role === "PARENT"
+        ? `
+            <p class="im-information-note">
+                This request will automatically be linked to your registered
+                learner. You do not need to enter a learner username.
+            </p>
+        `
+        : "";
 
     return `
         <form class="im-record-form" id="imTransferRequestForm">
             <div class="im-form-grid">
                 ${learnerField}
+
                 <label class="im-field">
                     <span>Requested Destination Class *</span>
-                    <input name="toClass" maxlength="60" required>
+                    <input
+                        name="toClass"
+                        maxlength="60"
+                        required
+                    >
                 </label>
+
                 <label class="im-field">
                     <span>Reason for Transfer *</span>
-                    <textarea name="reason" maxlength="1500" required></textarea>
+                    <textarea
+                        name="reason"
+                        maxlength="1500"
+                        required
+                    ></textarea>
                 </label>
             </div>
+
+            ${requesterNote}
+
             <div class="im-form-actions">
-                <button type="button" class="im-cancel-button" data-im-cancel>
+                <button
+                    type="button"
+                    class="im-cancel-button"
+                    data-im-cancel
+                >
                     Cancel
                 </button>
-                <button type="submit" class="im-primary-button">
+
+                <button
+                    type="submit"
+                    class="im-primary-button"
+                >
                     Submit Transfer Request
                 </button>
             </div>
-            <p class="im-message" id="imFormMessage" role="status"></p>
+
+            <p
+                class="im-message"
+                id="imFormMessage"
+                role="status"
+            ></p>
         </form>
     `;
 }
