@@ -4090,14 +4090,15 @@ function renderEditEnrolmentForm() {
         }
 
         if (event.target.closest("[data-im-cancel]")) {
-            state.editingRecord = null;
-            state.editingProfile = false;
-            state.showApplicationForm = false;
-            state.showEnrolmentForm = false;
-            state.showTransferForm = false;
-            renderCurrentView();
-            return;
-        }
+    state.editingRecord = null;
+    state.editingProfile = false;
+    state.editingEnrolment = null;
+    state.showApplicationForm = false;
+    state.showEnrolmentForm = false;
+    state.showTransferForm = false;
+    renderCurrentView();
+    return;
+}
 
         if (event.target.closest("[data-im-edit-profile]")) {
             state.editingProfile = !state.editingProfile;
