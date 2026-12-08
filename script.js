@@ -4227,14 +4227,15 @@ if (enrolmentEditButton) {
         const form = event.target;
 
         if (![
-            "imProfileForm",
-            "imRecordForm",
-            "imAdmissionForm",
-            "imEnrolmentForm",
-            "imTransferRequestForm"
-        ].includes(form.id)) {
-            return;
-        }
+    "imProfileForm",
+    "imRecordForm",
+    "imAdmissionForm",
+    "imEnrolmentForm",
+    "imEditEnrolmentForm",
+    "imTransferRequestForm"
+].includes(form.id)) {
+    return;
+}
 
         event.preventDefault();
 
