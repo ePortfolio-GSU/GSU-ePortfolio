@@ -4119,10 +4119,26 @@ function renderEditEnrolmentForm() {
         }
 
         if (event.target.closest("[data-im-new-enrolment]")) {
-            state.showEnrolmentForm = !state.showEnrolmentForm;
-            renderCurrentView();
-            return;
-        }
+    state.showEnrolmentForm = !state.showEnrolmentForm;
+    state.editingEnrolment = null;
+    renderCurrentView();
+    return;
+}
+
+const enrolmentEditButton = event.target.closest("[data-im-edit-enrolment]");
+
+if (enrolmentEditButton) {
+    if (!state.canManage) return;
+
+    state.showEnrolmentForm = false;
+
+    state.editingEnrolment = state.data.enrolments.find(item =>
+        item.enrolmentId === enrolmentEditButton.dataset.imEditEnrolment
+    ) || null;
+
+    renderCurrentView();
+    return;
+}
 
         if (event.target.closest("[data-im-new-transfer]")) {
             state.showTransferForm = !state.showTransferForm;
