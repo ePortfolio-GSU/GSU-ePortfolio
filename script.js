@@ -2971,37 +2971,42 @@ function renderInstitutionalManagementWorkspace(root) {
 
     async function loadInstitutionalData() {
 
-        const profileResult = await requestAPI({
-            action: "getInstitutionProfile"
+    const profileResult = await requestAPI({
+        action: "getInstitutionProfile"
+    });
+
+    state.data.profile = profileResult.profile || {};
+
+    if (!state.canManage) {
+        state.data.records = [];
+        state.data.applications = [];
+        state.data.enrolments = [];
+
+        const transfersResult = await requestAPI({
+            action: "getLearnerTransfers"
         });
 
-        state.data.profile = profileResult.profile || {};
-
-        if (!state.canManage) {
-            state.data.records = [];
-            state.data.applications = [];
-            state.data.enrolments = [];
-            state.data.transfers = [];
-            return;
-        }
-
-        const [
-            recordsResult,
-            applicationsResult,
-            enrolmentsResult,
-            transfersResult
-        ] = await Promise.all([
-            requestAPI({ action: "getInstitutionalRecords" }),
-            requestAPI({ action: "getAdmissionApplications" }),
-            requestAPI({ action: "getLearnerEnrolments" }),
-            requestAPI({ action: "getLearnerTransfers" })
-        ]);
-
-        state.data.records = recordsResult.records || [];
-        state.data.applications = applicationsResult.applications || [];
-        state.data.enrolments = enrolmentsResult.enrolments || [];
         state.data.transfers = transfersResult.transfers || [];
+        return;
     }
+
+    const [
+        recordsResult,
+        applicationsResult,
+        enrolmentsResult,
+        transfersResult
+    ] = await Promise.all([
+        requestAPI({ action: "getInstitutionalRecords" }),
+        requestAPI({ action: "getAdmissionApplications" }),
+        requestAPI({ action: "getLearnerEnrolments" }),
+        requestAPI({ action: "getLearnerTransfers" })
+    ]);
+
+    state.data.records = recordsResult.records || [];
+    state.data.applications = applicationsResult.applications || [];
+    state.data.enrolments = enrolmentsResult.enrolments || [];
+    state.data.transfers = transfersResult.transfers || [];
+}
 
 
     function renderViewHeading(title, subtitle) {
