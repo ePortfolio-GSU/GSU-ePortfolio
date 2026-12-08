@@ -3945,215 +3945,218 @@ function renderEditEnrolmentForm() {
 
     function renderTransferRequest() {
 
-    const transfers = state.data.transfers || [];
+        const transfers = state.data.transfers || [];
 
-    content.innerHTML = `
-        ${renderViewHeading(
-            "Learner Transfer Requests",
-            "Submit, monitor and track the progress of learner class-transfer requests."
-        )}
+        content.innerHTML = `
+            ${renderViewHeading(
+                "Learner Transfer Requests",
+                "Submit, monitor and track the progress of learner class-transfer requests."
+            )}
 
-        <div class="im-information-panel">
-            <strong>Transfer request process</strong>
-            <p>
-                Learners and parents submit requests to the assigned Class Manager.
-                Class Managers forward requests to the School Admin or ICT Admin.
-                All administrative decisions are recorded in the transfer history.
-            </p>
-        </div>
+            <div class="im-information-panel">
+                <strong>Transfer request process</strong>
+                <p>
+                    Learners and parents submit requests to the assigned Class Manager.
+                    Class Managers forward requests to the School Admin or ICT Admin.
+                    All administrative decisions are recorded in the transfer history.
+                </p>
+            </div>
 
-        <div class="im-toolbar">
-            <button
-                type="button"
-                class="im-primary-button"
-                data-im-new-transfer>
-                Create Transfer Request
-            </button>
-        </div>
+            <div class="im-toolbar">
+                <button
+                    type="button"
+                    class="im-primary-button"
+                    data-im-new-transfer>
+                    Create Transfer Request
+                </button>
+            </div>
 
-        ${state.showTransferForm ? renderTransferRequestForm() : ""}
+            ${state.showTransferForm ? renderTransferRequestForm() : ""}
 
-        ${transfers.length ? `
-            <div class="im-record-grid">
-                ${transfers.map(item => {
+            ${transfers.length ? `
+                <div class="im-record-grid">
+                    ${transfers.map(item => {
 
-                    const canForward =
-                        role === "TEACHER" &&
-                        String(item.status || "").toUpperCase() ===
-                            "SUBMITTED_TO_CLASS_MANAGER";
+                        const canForward =
+                            role === "TEACHER" &&
+                            String(item.status || "").toUpperCase() ===
+                                "SUBMITTED_TO_CLASS_MANAGER";
 
-                    return `
-                        <article
-                            class="im-record-card"
-                            data-transfer-card="${escapeHTML(item.transferId)}">
+                        return `
+                            <article
+                                class="im-record-card"
+                                data-transfer-card="${escapeHTML(item.transferId)}">
 
-                            <div class="im-record-heading">
-                                <div>
-                                    <span class="im-reference">
-                                        ${escapeHTML(item.transferId)}
-                                    </span>
-                                    <h4>${escapeHTML(item.fullName)}</h4>
-                                </div>
-
-                                <span class="im-status">
-                                    ${escapeHTML(item.status)}
-                                </span>
-                            </div>
-
-                            <div class="im-record-details">
-                                <div>
-                                    <span>Current Class</span>
-                                    <strong>${escapeHTML(item.fromClass)}</strong>
-                                </div>
-
-                                <div>
-                                    <span>Requested Class</span>
-                                    <strong>${escapeHTML(item.toClass)}</strong>
-                                </div>
-
-                                <div>
-                                    <span>Reason</span>
-                                    <strong>${escapeHTML(item.reason || "—")}</strong>
-                                </div>
-
-                                <div>
-                                    <span>Requested By</span>
-                                    <strong>${escapeHTML(item.requestedBy || "—")}</strong>
-                                </div>
-
-                                <div>
-                                    <span>Submitted On</span>
-                                    <strong>${formatDate(item.requestedAt)}</strong>
-                                </div>
-
-                                ${item.forwardedToRole ? `
+                                <div class="im-record-heading">
                                     <div>
-                                        <span>Forwarded To</span>
-                                        <strong>${escapeHTML(item.forwardedToRole)}</strong>
+                                        <span class="im-reference">
+                                            ${escapeHTML(item.transferId)}
+                                        </span>
+                                        <h4>${escapeHTML(item.fullName)}</h4>
+                                    </div>
+
+                                    <span class="im-status">
+                                        ${escapeHTML(item.status)}
+                                    </span>
+                                </div>
+
+                                <div class="im-record-details">
+                                    <div>
+                                        <span>Current Class</span>
+                                        <strong>${escapeHTML(item.fromClass)}</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Requested Class</span>
+                                        <strong>${escapeHTML(item.toClass)}</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Reason</span>
+                                        <strong>${escapeHTML(item.reason || "—")}</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Requested By</span>
+                                        <strong>${escapeHTML(item.requestedBy || "—")}</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Submitted On</span>
+                                        <strong>${formatDate(item.requestedAt)}</strong>
+                                    </div>
+
+                                    ${item.forwardedToRole ? `
+                                        <div>
+                                            <span>Forwarded To</span>
+                                            <strong>${escapeHTML(item.forwardedToRole)}</strong>
+                                        </div>
+                                    ` : ""}
+                                </div>
+
+                                ${canForward ? `
+                                    <div class="im-information-panel">
+                                        <strong>Class Manager Action</strong>
+                                        <p>
+                                            Forward this request to the appropriate
+                                            administrator for review.
+                                        </p>
+
+                                        <div class="im-form-actions">
+                                            <button
+                                                type="button"
+                                                class="im-primary-button"
+                                                data-im-transfer-forward="SCHOOL_ADMIN"
+                                                data-im-transfer-id="${escapeHTML(item.transferId)}">
+                                                Forward to School Admin
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                class="im-cancel-button"
+                                                data-im-transfer-forward="ICT_ADMIN"
+                                                data-im-transfer-id="${escapeHTML(item.transferId)}">
+                                                Forward to ICT Admin
+                                            </button>
+                                        </div>
                                     </div>
                                 ` : ""}
-                            </div>
 
-                            ${canForward ? `
-                                <div class="im-information-panel">
-                                    <strong>Class Manager Action</strong>
-                                    <p>
-                                        Forward this request for administrative review.
-                                    </p>
+                                <div class="im-transfer-history">
+                                    <h4>Request History</h4>
 
-                                    <div class="im-form-actions">
-                                        <button
-                                            type="button"
-                                            class="im-primary-button"
-                                            data-im-transfer-forward="SCHOOL_ADMIN"
-                                            data-im-transfer-id="${escapeHTML(item.transferId)}">
-                                            Forward to School Admin
-                                        </button>
-
-                                        <button
-                                            type="button"
-                                            class="im-edit-button"
-                                            data-im-transfer-forward="ICT_ADMIN"
-                                            data-im-transfer-id="${escapeHTML(item.transferId)}">
-                                            Forward to ICT Admin
-                                        </button>
+                                    <div
+                                        class="im-transfer-history-content"
+                                        data-transfer-history="${escapeHTML(item.transferId)}">
+                                        <p class="im-loading">
+                                            Loading request history...
+                                        </p>
                                     </div>
                                 </div>
-                            ` : ""}
 
-                            <div class="im-transfer-history">
-                                <h4>Request History</h4>
+                            </article>
+                        `;
+                    }).join("")}
+                </div>
+            ` : `
+                <div class="im-empty-state">
+                    <strong>No transfer requests found</strong>
+                    <p>
+                        Your submitted and accessible transfer requests
+                        will appear here.
+                    </p>
+                </div>
+            `}
+        `;
 
-                                <div
-                                    class="im-transfer-history-content"
-                                    data-transfer-history="${escapeHTML(item.transferId)}">
-                                    <p class="im-loading">
-                                        Loading request history...
-                                    </p>
-                                </div>
-                            </div>
+        transfers.forEach(async item => {
 
-                        </article>
+            const transferId = String(item.transferId || "");
+
+            const historyContainer = content.querySelector(
+                `[data-transfer-history="${CSS.escape(transferId)}"]`
+            );
+
+            if (!historyContainer) return;
+
+            try {
+
+                const result = await requestAPI({
+                    action: "getLearnerTransferHistory",
+                    transferId
+                });
+
+                const history = result.history || [];
+
+                if (!history.length) {
+                    historyContainer.innerHTML = `
+                        <p class="im-empty-state">
+                            No history entries are available yet.
+                        </p>
                     `;
-                }).join("")}
-            </div>
-        ` : `
-            <div class="im-empty-state">
-                <strong>No transfer requests found</strong>
-                <p>
-                    Your submitted and accessible transfer requests
-                    will appear here.
-                </p>
-            </div>
-        `}
-    `;
+                    return;
+                }
 
-    transfers.forEach(async item => {
-
-        const transferId = String(item.transferId || "");
-
-        const historyContainer = content.querySelector(
-            `[data-transfer-history="${CSS.escape(transferId)}"]`
-        );
-
-        if (!historyContainer) return;
-
-        try {
-
-            const result = await requestAPI({
-                action: "getLearnerTransferHistory",
-                transferId
-            });
-
-            const history = result.history || [];
-
-            if (!history.length) {
                 historyContainer.innerHTML = `
-                    <p class="im-empty-state">
-                        No history entries are available yet.
+                    <div class="im-record-details">
+                        ${history.map(event => `
+                            <div>
+                                <span>
+                                    ${escapeHTML(event.eventType)}
+                                </span>
+
+                                <strong>
+                                    ${escapeHTML(event.previousStatus || "—")}
+                                    →
+                                    ${escapeHTML(event.newStatus || "—")}
+                                </strong>
+
+                                <p>
+                                    ${escapeHTML(event.note || "No additional note.")}
+                                </p>
+
+                                <small>
+                                    ${escapeHTML(event.actorRole || "")}
+                                    ${escapeHTML(event.actorUsername || "")}
+                                    ·
+                                    ${formatDate(event.eventAt)}
+                                </small>
+                            </div>
+                        `).join("")}
+                    </div>
+                `;
+
+            } catch (error) {
+
+                historyContainer.innerHTML = `
+                    <p class="im-error-state">
+                        Unable to load this request's history:
+                        ${escapeHTML(error.message)}
                     </p>
                 `;
-                return;
             }
-
-            historyContainer.innerHTML = `
-                <div class="im-record-details">
-                    ${history.map(event => `
-                        <div>
-                            <span>${escapeHTML(event.eventType)}</span>
-
-                            <strong>
-                                ${escapeHTML(event.previousStatus || "—")}
-                                →
-                                ${escapeHTML(event.newStatus || "—")}
-                            </strong>
-
-                            <p>
-                                ${escapeHTML(event.note || "No additional note.")}
-                            </p>
-
-                            <small>
-                                ${escapeHTML(event.actorRole || "")}
-                                ${escapeHTML(event.actorUsername || "")}
-                                ·
-                                ${formatDate(event.eventAt)}
-                            </small>
-                        </div>
-                    `).join("")}
-                </div>
-            `;
-
-        } catch (error) {
-
-            historyContainer.innerHTML = `
-                <p class="im-error-state">
-                    Unable to load this request's history:
-                    ${escapeHTML(error.message)}
-                </p>
-            `;
-        }
-    });
-}
+        });
+    }
 
 
     function renderTransfers() {
