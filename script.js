@@ -5240,7 +5240,26 @@ async function openUserProfilePreview(username) {
 
     document.body.appendChild(modal);
 
-    const closeModal = () => {
+    const onboarding =
+        sessionStorage.getItem("profileCompletionRequired") === "YES";
+
+    if (onboarding) {
+        const heading = modal.querySelector("h2");
+        const closeButton = modal.querySelector("[data-profile-close]");
+
+        if (heading) {
+            heading.textContent = "Complete Your Profile";
+        }
+
+        if (closeButton) {
+            closeButton.style.display = "none";
+        }
+    }
+
+    const closeModal = (force = false) => {
+
+        if (onboarding && !force) return;
+
         document.removeEventListener("keydown", escapeHandler);
         modal.remove();
     };
@@ -5252,7 +5271,7 @@ async function openUserProfilePreview(username) {
     };
 
     modal.querySelector("[data-profile-close]")
-        .addEventListener("click", closeModal);
+        .addEventListener("click", () => closeModal());
 
     modal.addEventListener("click", event => {
         if (event.target === modal) closeModal();
