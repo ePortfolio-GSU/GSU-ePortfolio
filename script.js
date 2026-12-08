@@ -3926,10 +3926,15 @@ function renderEditEnrolmentForm() {
 
 
     function renderTransfers() {
+    const reviewableStatuses = [
+        "PENDING_ADMIN_APPROVAL",
+        "FORWARDED_FOR_APPROVAL"
+    ];
+
     content.innerHTML = `
         ${renderViewHeading(
             "Learner Transfers",
-            "Review and process learner class-transfer requests."
+            "Review, approve or reject learner class-transfer requests."
         )}
 
         <div class="im-toolbar">
@@ -3944,43 +3949,90 @@ function renderEditEnrolmentForm() {
 
         ${state.data.transfers.length ? `
             <div class="im-record-grid">
-                ${state.data.transfers.map(item => `
-                    <article class="im-record-card">
-                        <div class="im-record-heading">
-                            <div>
-                                <span class="im-reference">${escapeHTML(item.transferId)}</span>
-                                <h4>${escapeHTML(item.fullName)}</h4>
-                            </div>
-                            <span class="im-status">${escapeHTML(item.status)}</span>
-                        </div>
+                ${state.data.transfers.map(item => {
+                    const status = String(item.status || "").toUpperCase();
 
-                        <div class="im-record-details">
-                            <div><span>Username</span><strong>${escapeHTML(item.username)}</strong></div>
-                            <div><span>Current Class</span><strong>${escapeHTML(item.fromClass)}</strong></div>
-                            <div><span>Requested Class</span><strong>${escapeHTML(item.toClass)}</strong></div>
-                            <div><span>Reason</span><strong>${escapeHTML(item.reason || "—")}</strong></div>
-                            <div><span>Requested By</span><strong>${escapeHTML(item.requestedBy)}</strong></div>
-                            <div><span>Requested On</span><strong>${formatDate(item.requestedAt)}</strong></div>
-                        </div>
+                    const canReview =
+                        reviewableStatuses.includes(status) &&
+                        (
+                            !item.forwardedToRole ||
+                            item.forwardedToRole === role
+                        );
 
-                        ${String(item.status).toUpperCase() === "PENDING" ? `
-                            <div class="im-form-actions">
-                                <button type="button"
-                                    class="im-primary-button"
-                                    data-im-transfer-decision="APPROVED"
-                                    data-im-transfer-id="${escapeHTML(item.transferId)}">
-                                    Approve
-                                </button>
-                                <button type="button"
-                                    class="im-cancel-button"
-                                    data-im-transfer-decision="REJECTED"
-                                    data-im-transfer-id="${escapeHTML(item.transferId)}">
-                                    Reject
-                                </button>
+                    return `
+                        <article class="im-record-card">
+                            <div class="im-record-heading">
+                                <div>
+                                    <span class="im-reference">
+                                        ${escapeHTML(item.transferId)}
+                                    </span>
+                                    <h4>${escapeHTML(item.fullName)}</h4>
+                                </div>
+
+                                <span class="im-status">
+                                    ${escapeHTML(item.status)}
+                                </span>
                             </div>
-                        ` : ""}
-                    </article>
-                `).join("")}
+
+                            <div class="im-record-details">
+                                <div>
+                                    <span>Username</span>
+                                    <strong>${escapeHTML(item.username)}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Current Class</span>
+                                    <strong>${escapeHTML(item.fromClass)}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Requested Class</span>
+                                    <strong>${escapeHTML(item.toClass)}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Reason</span>
+                                    <strong>${escapeHTML(item.reason || "—")}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Requested By</span>
+                                    <strong>${escapeHTML(item.requestedBy)}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Requested On</span>
+                                    <strong>${formatDate(item.requestedAt)}</strong>
+                                </div>
+
+                                ${item.forwardedToRole ? `
+                                    <div>
+                                        <span>Forwarded To</span>
+                                        <strong>${escapeHTML(item.forwardedToRole)}</strong>
+                                    </div>
+                                ` : ""}
+                            </div>
+
+                            ${canReview ? `
+                                <div class="im-form-actions">
+                                    <button type="button"
+                                        class="im-primary-button"
+                                        data-im-transfer-decision="APPROVED"
+                                        data-im-transfer-id="${escapeHTML(item.transferId)}">
+                                        Approve
+                                    </button>
+
+                                    <button type="button"
+                                        class="im-cancel-button"
+                                        data-im-transfer-decision="REJECTED"
+                                        data-im-transfer-id="${escapeHTML(item.transferId)}">
+                                        Reject
+                                    </button>
+                                </div>
+                            ` : ""}
+                        </article>
+                    `;
+                }).join("")}
             </div>
         ` : `
             <div class="im-empty-state">
