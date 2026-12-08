@@ -3857,40 +3857,40 @@ function renderEditEnrolmentForm() {
 
 
     function renderTransferRequestForm() {
-        const learnerField = role === "LEARNER"
-            ? `<input type="hidden" name="username" value="${escapeHTML(username)}">`
-            : `
-                <label class="im-field">
-                    <span>Learner Username *</span>
-                    <input name="username" required>
-                </label>
-            `;
-
-        return `
-            <form class="im-record-form" id="imTransferRequestForm">
-                <div class="im-form-grid">
-                    ${learnerField}
-                    <label class="im-field">
-                        <span>Requested Destination Class *</span>
-                        <input name="toClass" maxlength="60" required>
-                    </label>
-                    <label class="im-field">
-                        <span>Reason for Transfer</span>
-                        <textarea name="reason" maxlength="1000"></textarea>
-                    </label>
-                </div>
-                <div class="im-form-actions">
-                    <button type="button" class="im-cancel-button" data-im-cancel>
-                        Cancel
-                    </button>
-                    <button type="submit" class="im-primary-button">
-                        Submit Transfer Request
-                    </button>
-                </div>
-                <p class="im-message" id="imFormMessage" role="status"></p>
-            </form>
+    const learnerField = role === "LEARNER"
+        ? `<input type="hidden" name="username" value="${escapeHTML(username)}">`
+        : `
+            <label class="im-field">
+                <span>Learner Username *</span>
+                <input name="username" required>
+            </label>
         `;
-    }
+
+    return `
+        <form class="im-record-form" id="imTransferRequestForm">
+            <div class="im-form-grid">
+                ${learnerField}
+                <label class="im-field">
+                    <span>Requested Destination Class *</span>
+                    <input name="toClass" maxlength="60" required>
+                </label>
+                <label class="im-field">
+                    <span>Reason for Transfer *</span>
+                    <textarea name="reason" maxlength="1500" required></textarea>
+                </label>
+            </div>
+            <div class="im-form-actions">
+                <button type="button" class="im-cancel-button" data-im-cancel>
+                    Cancel
+                </button>
+                <button type="submit" class="im-primary-button">
+                    Submit Transfer Request
+                </button>
+            </div>
+            <p class="im-message" id="imFormMessage" role="status"></p>
+        </form>
+    `;
+}
 
 
     function renderTransferRequest() {
