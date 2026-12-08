@@ -2749,23 +2749,24 @@ function renderInstitutionalManagementWorkspace(root) {
     }
 
     const state = {
-        role,
-        canManage: access.canManage,
-        views: access.views,
-        currentView: "overview",
-        editingRecord: null,
-        editingProfile: false,
-        showApplicationForm: false,
-        showEnrolmentForm: false,
-        showTransferForm: false,
-        data: {
-            profile: {},
-            records: [],
-            applications: [],
-            enrolments: [],
-            transfers: []
-        }
-    };
+    role,
+    canManage: access.canManage,
+    views: access.views,
+    currentView: "overview",
+    editingRecord: null,
+    editingProfile: false,
+    editingEnrolment: null,
+    showApplicationForm: false,
+    showEnrolmentForm: false,
+    showTransferForm: false,
+    data: {
+        profile: {},
+        records: [],
+        applications: [],
+        enrolments: [],
+        transfers: []
+    }
+};
 
 
     function escapeHTML(value) {
