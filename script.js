@@ -2764,7 +2764,8 @@ function renderInstitutionalManagementWorkspace(root) {
         records: [],
         applications: [],
         enrolments: [],
-        transfers: []
+        transfers: [],
+        transferHistory: []
     }
 };
 
