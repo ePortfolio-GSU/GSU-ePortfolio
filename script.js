@@ -4312,25 +4312,40 @@ if (enrolmentEditButton) {
 
 
             if (form.id === "imEnrolmentForm") {
-                await requestAPI({
-                    action: "enrolExistingLearner",
-                    ...formData
-                });
+    await requestAPI({
+        action: "enrolExistingLearner",
+        ...formData
+    });
 
-                state.showEnrolmentForm = false;
-                notify("Learner enrolled successfully.", "success");
-            }
+    state.showEnrolmentForm = false;
+    notify("Learner enrolled successfully.", "success");
+}
 
 
-            if (form.id === "imTransferRequestForm") {
-                await requestAPI({
-                    action: "requestLearnerTransfer",
-                    ...formData
-                });
+if (form.id === "imEditEnrolmentForm") {
+    await requestAPI({
+        action: "updateLearnerEnrolment",
+        enrolmentId: state.editingEnrolment.enrolmentId,
+        className: formData.className,
+        stream: formData.stream,
+        academicYear: formData.academicYear,
+        status: formData.status
+    });
 
-                state.showTransferForm = false;
-                notify("Transfer request submitted successfully.", "success");
-            }
+    state.editingEnrolment = null;
+    notify("Learner enrolment updated successfully.", "success");
+}
+
+
+if (form.id === "imTransferRequestForm") {
+    await requestAPI({
+        action: "requestLearnerTransfer",
+        ...formData
+    });
+
+    state.showTransferForm = false;
+    notify("Transfer request submitted successfully.", "success");
+}
 
             await refreshWorkspace();
 
