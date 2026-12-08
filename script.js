@@ -5847,13 +5847,34 @@ async function openUserProfilePreview(username) {
                         );
                     }
 
-                    GSUNotify.success(
-                        "User profile updated successfully."
-                    );
+                    if (
+                        sessionStorage.getItem(
+                            "profileCompletionRequired"
+                        ) === "YES"
+                    ) {
 
-                    closeModal();
+                        sessionStorage.removeItem(
+                            "profileCompletionRequired"
+                        );
 
-                    openUserProfilePreview(account.username);
+                        GSUNotify.success(
+                            "Profile completed successfully."
+                        );
+
+                        closeModal(true);
+
+                        openDashboard(account.role);
+
+                    } else {
+
+                        GSUNotify.success(
+                            "User profile updated successfully."
+                        );
+
+                        closeModal();
+
+                        openUserProfilePreview(account.username);
+                    }
 
                 } catch (error) {
 
