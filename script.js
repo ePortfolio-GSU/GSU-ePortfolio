@@ -4382,142 +4382,217 @@ function renderEditEnrolmentForm() {
 
     root.addEventListener("click", async event => {
 
-        if (event.target.closest("[data-im-refresh]")) {
+    if (event.target.closest("[data-im-refresh]")) {
+        await refreshWorkspace();
+        return;
+    }
+
+    if (event.target.closest("[data-im-cancel]")) {
+        state.editingRecord = null;
+        state.editingProfile = false;
+        state.editingEnrolment = null;
+        state.showApplicationForm = false;
+        state.showEnrolmentForm = false;
+        state.showTransferForm = false;
+        renderCurrentView();
+        return;
+    }
+
+    if (event.target.closest("[data-im-edit-profile]")) {
+        state.editingProfile = !state.editingProfile;
+        renderCurrentView();
+        return;
+    }
+
+    if (event.target.closest("[data-im-new]")) {
+        state.editingRecord = {};
+        renderCurrentView();
+        return;
+    }
+
+    if (event.target.closest("[data-im-new-application]")) {
+        state.showApplicationForm = !state.showApplicationForm;
+        renderCurrentView();
+        return;
+    }
+
+    if (event.target.closest("[data-im-new-enrolment]")) {
+        state.showEnrolmentForm = !state.showEnrolmentForm;
+        state.editingEnrolment = null;
+        renderCurrentView();
+        return;
+    }
+
+    const enrolmentEditButton = event.target.closest("[data-im-edit-enrolment]");
+
+    if (enrolmentEditButton) {
+        if (!state.canManage) return;
+
+        state.showEnrolmentForm = false;
+
+        state.editingEnrolment = state.data.enrolments.find(item =>
+            item.enrolmentId === enrolmentEditButton.dataset.imEditEnrolment
+        ) || null;
+
+        renderCurrentView();
+        return;
+    }
+
+    if (event.target.closest("[data-im-new-transfer]")) {
+        state.showTransferForm = !state.showTransferForm;
+        renderCurrentView();
+        return;
+    }
+
+    const editButton = event.target.closest("[data-im-edit]");
+
+    if (editButton) {
+        const config = INSTITUTIONAL_VIEW_CONFIG[state.currentView];
+
+        if (!config || !state.canManage) return;
+
+        state.editingRecord = state.data.records.find(record =>
+            record.recordId === editButton.dataset.imEdit &&
+            record.recordType === config.type
+        ) || null;
+
+        renderCurrentView();
+        return;
+    }
+
+    const reviewButton = event.target.closest("[data-im-review]");
+
+    if (reviewButton) {
+        const card = reviewButton.closest("[data-im-application-card]");
+        const selector = card?.querySelector("[data-im-review-status]");
+        const status = selector?.value;
+
+        if (!status) return;
+
+        reviewButton.disabled = true;
+        reviewButton.textContent = "Saving...";
+
+        try {
+            await requestAPI({
+                action: "reviewAdmissionApplication",
+                applicationId: reviewButton.dataset.imReview,
+                status
+            });
+
+            notify("Admission application review saved.", "success");
             await refreshWorkspace();
+
+        } catch (error) {
+            notify(error.message, "error");
+            reviewButton.disabled = false;
+            reviewButton.textContent = "Retry Review";
+        }
+
+        return;
+    }
+
+    const forwardButton = event.target.closest("[data-im-transfer-forward]");
+
+    if (forwardButton) {
+
+        if (role !== "TEACHER") {
+            notify(
+                "Only the assigned Class Manager can forward this request.",
+                "error"
+            );
             return;
         }
 
-        if (event.target.closest("[data-im-cancel]")) {
-    state.editingRecord = null;
-    state.editingProfile = false;
-    state.editingEnrolment = null;
-    state.showApplicationForm = false;
-    state.showEnrolmentForm = false;
-    state.showTransferForm = false;
-    renderCurrentView();
-    return;
-}
+        const forwardToRole =
+            forwardButton.dataset.imTransferForward;
 
-        if (event.target.closest("[data-im-edit-profile]")) {
-            state.editingProfile = !state.editingProfile;
-            renderCurrentView();
+        const transferId =
+            forwardButton.dataset.imTransferId;
+
+        if (!["SCHOOL_ADMIN", "ICT_ADMIN"].includes(forwardToRole)) {
+            notify("Invalid forwarding destination.", "error");
             return;
         }
 
-        if (event.target.closest("[data-im-new]")) {
-            state.editingRecord = {};
-            renderCurrentView();
+        if (!transferId) {
+            notify("Transfer request reference is missing.", "error");
             return;
         }
 
-        if (event.target.closest("[data-im-new-application]")) {
-            state.showApplicationForm = !state.showApplicationForm;
-            renderCurrentView();
+        const destination = forwardToRole.replace("_", " ");
+
+        if (!window.confirm(
+            `Forward this transfer request to ${destination}?`
+        )) {
             return;
         }
 
-        if (event.target.closest("[data-im-new-enrolment]")) {
-    state.showEnrolmentForm = !state.showEnrolmentForm;
-    state.editingEnrolment = null;
-    renderCurrentView();
-    return;
-}
+        const originalText = forwardButton.textContent;
 
-const enrolmentEditButton = event.target.closest("[data-im-edit-enrolment]");
+        forwardButton.disabled = true;
+        forwardButton.textContent = "Forwarding...";
 
-if (enrolmentEditButton) {
-    if (!state.canManage) return;
+        try {
 
-    state.showEnrolmentForm = false;
+            await requestAPI({
+                action: "forwardLearnerTransfer",
+                transferId,
+                forwardToRole
+            });
 
-    state.editingEnrolment = state.data.enrolments.find(item =>
-        item.enrolmentId === enrolmentEditButton.dataset.imEditEnrolment
-    ) || null;
+            notify(
+                `Transfer request forwarded to ${destination}.`,
+                "success"
+            );
 
-    renderCurrentView();
-    return;
-}
+            await refreshWorkspace();
 
-        if (event.target.closest("[data-im-new-transfer]")) {
-            state.showTransferForm = !state.showTransferForm;
-            renderCurrentView();
+        } catch (error) {
+
+            notify(error.message, "error");
+            forwardButton.disabled = false;
+            forwardButton.textContent = originalText;
+        }
+
+        return;
+    }
+
+    const transferButton = event.target.closest("[data-im-transfer-decision]");
+
+    if (transferButton) {
+
+        const decision = transferButton.dataset.imTransferDecision;
+
+        if (!window.confirm(
+            `Are you sure you want to ${decision.toLowerCase()} this transfer request?`
+        )) {
             return;
         }
 
-        const editButton = event.target.closest("[data-im-edit]");
+        transferButton.disabled = true;
 
-        if (editButton) {
-            const config = INSTITUTIONAL_VIEW_CONFIG[state.currentView];
+        try {
 
-            if (!config || !state.canManage) return;
+            await requestAPI({
+                action: "approveLearnerTransfer",
+                transferId: transferButton.dataset.imTransferId,
+                status: decision
+            });
 
-            state.editingRecord = state.data.records.find(record =>
-                record.recordId === editButton.dataset.imEdit &&
-                record.recordType === config.type
-            ) || null;
+            notify(
+                `Transfer request ${decision.toLowerCase()} successfully.`,
+                "success"
+            );
 
-            renderCurrentView();
-            return;
+            await refreshWorkspace();
+
+        } catch (error) {
+
+            notify(error.message, "error");
+            transferButton.disabled = false;
         }
-
-        const reviewButton = event.target.closest("[data-im-review]");
-
-        if (reviewButton) {
-            const card = reviewButton.closest("[data-im-application-card]");
-            const selector = card?.querySelector("[data-im-review-status]");
-            const status = selector?.value;
-
-            if (!status) return;
-
-            reviewButton.disabled = true;
-            reviewButton.textContent = "Saving...";
-
-            try {
-                await requestAPI({
-                    action: "reviewAdmissionApplication",
-                    applicationId: reviewButton.dataset.imReview,
-                    status
-                });
-
-                notify("Admission application review saved.", "success");
-                await refreshWorkspace();
-            } catch (error) {
-                notify(error.message, "error");
-                reviewButton.disabled = false;
-                reviewButton.textContent = "Retry Review";
-            }
-
-            return;
-        }
-
-        const transferButton = event.target.closest("[data-im-transfer-decision]");
-
-        if (transferButton) {
-            const decision = transferButton.dataset.imTransferDecision;
-
-            if (!window.confirm(
-                `Are you sure you want to ${decision.toLowerCase()} this transfer request?`
-            )) {
-                return;
-            }
-
-            transferButton.disabled = true;
-
-            try {
-                await requestAPI({
-                    action: "approveLearnerTransfer",
-                    transferId: transferButton.dataset.imTransferId,
-                    status: decision
-                });
-
-                notify(`Transfer request ${decision.toLowerCase()} successfully.`, "success");
-                await refreshWorkspace();
-            } catch (error) {
-                notify(error.message, "error");
-                transferButton.disabled = false;
-            }
-        }
-    });
+    }
+});
 
 
     root.addEventListener("submit", async event => {
