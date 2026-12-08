@@ -3686,38 +3686,114 @@ function renderInstitutionalManagementWorkspace(root) {
 
 
     function renderEnrolmentForm() {
-        return `
-            <form class="im-record-form" id="imEnrolmentForm">
-                <div class="im-form-grid">
-                    <label class="im-field">
-                        <span>Existing Learner Username *</span>
-                        <input name="username" required>
-                    </label>
-                    <label class="im-field">
-                        <span>Class *</span>
-                        <input name="className" maxlength="60" required>
-                    </label>
-                    <label class="im-field">
-                        <span>Stream</span>
-                        <input name="stream" maxlength="60">
-                    </label>
-                    <label class="im-field">
-                        <span>Academic Year *</span>
-                        <input name="academicYear" maxlength="30" required>
-                    </label>
-                </div>
-                <div class="im-form-actions">
-                    <button type="button" class="im-cancel-button" data-im-cancel>
-                        Cancel
-                    </button>
-                    <button type="submit" class="im-primary-button">
-                        Enrol Existing Learner
-                    </button>
-                </div>
-                <p class="im-message" id="imFormMessage" role="status"></p>
-            </form>
-        `;
-    }
+    return `
+        <form class="im-record-form" id="imEnrolmentForm">
+            <div class="im-form-grid">
+                <label class="im-field">
+                    <span>Existing Learner Username *</span>
+                    <input name="username" required>
+                </label>
+                <label class="im-field">
+                    <span>Class *</span>
+                    <input name="className" maxlength="60" required>
+                </label>
+                <label class="im-field">
+                    <span>Stream</span>
+                    <input name="stream" maxlength="60">
+                </label>
+                <label class="im-field">
+                    <span>Academic Year *</span>
+                    <input name="academicYear" maxlength="30" required>
+                </label>
+            </div>
+            <div class="im-form-actions">
+                <button type="button" class="im-cancel-button" data-im-cancel>
+                    Cancel
+                </button>
+                <button type="submit" class="im-primary-button">
+                    Enrol Existing Learner
+                </button>
+            </div>
+            <p class="im-message" id="imFormMessage" role="status"></p>
+        </form>
+    `;
+}
+
+function renderEditEnrolmentForm() {
+    const item = state.editingEnrolment;
+
+    if (!item) return "";
+
+    const statuses = [
+        "ACTIVE",
+        "INACTIVE",
+        "COMPLETED",
+        "TRANSFERRED",
+        "WITHDRAWN"
+    ];
+
+    return `
+        <form class="im-record-form" id="imEditEnrolmentForm">
+            <div class="im-form-grid">
+                <label class="im-field">
+                    <span>Learner Username</span>
+                    <input value="${escapeHTML(item.username)}" readonly>
+                </label>
+
+                <label class="im-field">
+                    <span>Learner Name</span>
+                    <input value="${escapeHTML(item.fullName)}" readonly>
+                </label>
+
+                <label class="im-field">
+                    <span>Class *</span>
+                    <input name="className"
+                        maxlength="60"
+                        value="${escapeHTML(item.className)}"
+                        required>
+                </label>
+
+                <label class="im-field">
+                    <span>Stream</span>
+                    <input name="stream"
+                        maxlength="60"
+                        value="${escapeHTML(item.stream || "")}">
+                </label>
+
+                <label class="im-field">
+                    <span>Academic Year *</span>
+                    <input name="academicYear"
+                        maxlength="30"
+                        value="${escapeHTML(item.academicYear)}"
+                        required>
+                </label>
+
+                <label class="im-field">
+                    <span>Enrolment Status *</span>
+                    <select name="status" required>
+                        ${statuses.map(status => `
+                            <option value="${status}"
+                                ${String(item.status).toUpperCase() === status ? "selected" : ""}>
+                                ${status}
+                            </option>
+                        `).join("")}
+                    </select>
+                </label>
+            </div>
+
+            <div class="im-form-actions">
+                <button type="button" class="im-cancel-button" data-im-cancel>
+                    Cancel
+                </button>
+                <button type="submit" class="im-primary-button">
+                    Update Enrolment
+                </button>
+            </div>
+
+            <p class="im-message" id="imFormMessage" role="status"></p>
+        </form>
+    `;
+}
 
 
     function renderEnrolments() {
