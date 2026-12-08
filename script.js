@@ -4242,6 +4242,7 @@ function renderInstitutionalManagementWorkspace(root) {
 async function renderDigitalLearningCentreWorkspace(container) {
 
     container.replaceChildren();
+    container.classList.add("gsu-lms-workspace");
 
     const role = sessionStorage.getItem("userRole");
     const canManageTasks = [
