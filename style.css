@@ -8334,3 +8334,396 @@ body.dashboard-page .dashboard-content {
         flex: 1 1 100%;
     }
 }
+
+/* =====================================================
+   GSU AEGIS — DIGITAL LEARNING CENTRE
+   Dedicated responsive LMS interface
+===================================================== */
+
+.gsu-lms-workspace {
+    --lms-maroon: #5b1826;
+    --lms-maroon-dark: #3e101b;
+    --lms-blue: #38bdf8;
+    --lms-blue-dark: #167da8;
+    --lms-silver: #edf1f5;
+    --lms-text: #344052;
+    --lms-muted: #778393;
+
+    width: 100%;
+    min-width: 0;
+    padding: 4px 0 28px;
+    color: var(--lms-text);
+}
+
+/* Main heading / hero */
+
+.gsu-lms-workspace > .aa-section-heading {
+    position: relative;
+    overflow: hidden;
+    margin: 0 0 22px;
+    padding: 28px 25px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 17px;
+    background:
+        radial-gradient(circle at 88% 15%, rgba(56,189,248,.28), transparent 32%),
+        linear-gradient(120deg, #3e101b 0%, #5b1826 58%, #174b66 100%);
+    box-shadow: 0 9px 25px rgba(54,24,34,.16);
+}
+
+.gsu-lms-workspace > .aa-section-heading::before {
+    content: "✦";
+    position: absolute;
+    right: 30px;
+    top: 12px;
+    color: rgba(255,255,255,.12);
+    font-size: 100px;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.gsu-lms-workspace > .aa-section-heading h2 {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 9px;
+    color: #ffffff;
+    font-size: clamp(21px, 4vw, 29px);
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.gsu-lms-workspace > .aa-section-heading p {
+    position: relative;
+    z-index: 1;
+    max-width: 580px;
+    margin: 0;
+    color: rgba(255,255,255,.82);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* Learning areas main panel */
+
+.gsu-lms-workspace > .aa-panel {
+    margin: 0;
+    padding: 22px;
+    border: 1px solid #e0e6ed;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 5px 20px rgba(35,49,66,.055);
+}
+
+.gsu-lms-workspace > .aa-panel > h3 {
+    margin: 0 0 7px;
+    color: var(--lms-maroon);
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.gsu-lms-workspace > .aa-panel > .aa-muted {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 19px;
+    padding: 7px 11px;
+    border: 1px solid #d9edf7;
+    border-radius: 30px;
+    background: #eff9fd;
+    color: #286b88;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.gsu-lms-workspace > .aa-panel > .aa-muted::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #20a66a;
+    box-shadow: 0 0 0 4px rgba(32,166,106,.12);
+}
+
+/* Subject card collection */
+
+.gsu-lms-workspace > .aa-panel > div:last-child {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.gsu-lms-workspace .aa-feature {
+    position: relative;
+    min-width: 0;
+    padding: 19px;
+    border: 1px solid #e1e7ee;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #ffffff, #f7fafd);
+    box-shadow: 0 3px 12px rgba(35,49,66,.045);
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.gsu-lms-workspace .aa-feature:hover {
+    transform: translateY(-3px);
+    border-color: #b8ddec;
+    box-shadow: 0 9px 22px rgba(35,49,66,.09);
+}
+
+/* Learning area action */
+
+.gsu-lms-workspace .aa-feature > .aa-btn-primary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 58px;
+    padding: 13px 15px;
+    border: 1px solid #e2d4d8;
+    border-radius: 10px;
+    background: linear-gradient(110deg, #5b1826, #763044);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.5;
+    white-space: normal;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 4px 11px rgba(91,24,38,.15);
+}
+
+.gsu-lms-workspace .aa-feature > .aa-btn-primary::after {
+    content: "↗";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 27px;
+    width: 27px;
+    height: 27px;
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 50%;
+    background: rgba(255,255,255,.12);
+    font-size: 15px;
+}
+
+.gsu-lms-workspace .aa-feature > .aa-btn-primary:hover {
+    background: linear-gradient(110deg, #702235, #167da8);
+}
+
+/* Expanded learning area details */
+
+.gsu-lms-workspace .aa-feature > div[hidden] {
+    display: none !important;
+}
+
+.gsu-lms-workspace .aa-feature > div:not([hidden]) {
+    display: block;
+    margin-top: 17px !important;
+    padding-top: 15px;
+    border-top: 1px solid #e8edf2;
+}
+
+.gsu-lms-workspace .aa-feature > div:not([hidden]) > .aa-muted {
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: #edf7fb;
+    color: #42677e;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Class offering cards */
+
+.gsu-lms-workspace .aa-feature section.aa-feature {
+    margin-top: 13px;
+    padding: 15px;
+    border: 1px solid #dfe7ed;
+    border-left: 4px solid var(--lms-blue);
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: none;
+}
+
+.gsu-lms-workspace .aa-feature section.aa-feature h4 {
+    margin: 0 0 9px;
+    color: var(--lms-maroon);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.gsu-lms-workspace .aa-feature section.aa-feature .aa-muted {
+    color: var(--lms-muted);
+    font-size: 11px;
+}
+
+/* Activity buttons */
+
+.gsu-lms-workspace .aa-btn {
+    min-height: 38px;
+    padding: 9px 13px;
+    border: 1px solid #d8e4ec;
+    border-radius: 8px;
+    background: #eff7fb;
+    color: #315e75;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.gsu-lms-workspace .aa-btn:hover {
+    border-color: var(--lms-blue);
+    background: #e1f3fb;
+}
+
+/* Activity cards */
+
+.gsu-lms-workspace .aa-feature article.aa-feature {
+    margin-top: 12px;
+    padding: 15px;
+    border-left: 4px solid var(--lms-maroon);
+    background: #fafbfd;
+    box-shadow: none;
+}
+
+.gsu-lms-workspace .aa-feature article.aa-feature h4 {
+    margin: 0 0 8px;
+    color: var(--lms-maroon);
+    font-size: 14px;
+}
+
+.gsu-lms-workspace .aa-feature article.aa-feature p {
+    font-size: 12px;
+    line-height: 1.65;
+}
+
+/* Task creation form */
+
+.gsu-lms-workspace form.aa-feature {
+    display: grid;
+    gap: 12px;
+    margin-top: 15px;
+    padding: 18px;
+    border: 1px solid #dce5ec;
+    background: linear-gradient(145deg, #f5f9fc, #ffffff);
+}
+
+.gsu-lms-workspace form.aa-feature h4 {
+    margin: 0;
+    color: var(--lms-maroon);
+    font-size: 15px;
+}
+
+.gsu-lms-workspace form.aa-feature label {
+    display: grid;
+    gap: 6px;
+    color: #536174;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.gsu-lms-workspace form.aa-feature input,
+.gsu-lms-workspace form.aa-feature select,
+.gsu-lms-workspace form.aa-feature textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid #d6dee7;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #344052;
+    font: inherit;
+    font-size: 12px;
+}
+
+.gsu-lms-workspace form.aa-feature textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+.gsu-lms-workspace form.aa-feature input:focus,
+.gsu-lms-workspace form.aa-feature select:focus,
+.gsu-lms-workspace form.aa-feature textarea:focus {
+    outline: 3px solid rgba(56,189,248,.2);
+    border-color: var(--lms-blue);
+}
+
+.gsu-lms-workspace form.aa-feature button {
+    justify-self: start;
+    min-width: 150px;
+    min-height: 42px;
+    border: 1px solid var(--lms-maroon);
+    border-radius: 8px;
+    background: var(--lms-maroon);
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.gsu-lms-workspace form.aa-feature button:hover {
+    background: var(--lms-maroon-dark);
+}
+
+.gsu-lms-workspace form.aa-feature button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+/* Empty and loading states */
+
+.gsu-lms-workspace .aa-empty {
+    padding: 20px;
+    border: 1px dashed #cbd9e3;
+    border-radius: 10px;
+    background: #f7fafc;
+    color: #718092;
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+.gsu-lms-workspace .aa-muted {
+    color: var(--lms-muted);
+    line-height: 1.6;
+}
+
+/* Mobile layout */
+
+@media (max-width: 680px) {
+
+    .gsu-lms-workspace > .aa-section-heading {
+        padding: 22px 18px;
+        border-radius: 13px;
+    }
+
+    .gsu-lms-workspace > .aa-panel {
+        padding: 16px;
+    }
+
+    .gsu-lms-workspace > .aa-panel > div:last-child {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .gsu-lms-workspace .aa-feature {
+        padding: 15px;
+    }
+
+    .gsu-lms-workspace .aa-feature > .aa-btn-primary {
+        min-height: 54px;
+    }
+
+    .gsu-lms-workspace form.aa-feature button {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gsu-lms-workspace .aa-feature {
+        transition: none;
+    }
+
+    .gsu-lms-workspace .aa-feature:hover {
+        transform: none;
+    }
+}
