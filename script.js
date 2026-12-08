@@ -2659,9 +2659,9 @@ const INSTITUTIONAL_MANAGEMENT_ACCESS = {
     },
 
     PARENT: {
-        canManage: false,
-        views: ["overview", "profile", "apply"]
-    }
+    canManage: false,
+    views: ["overview", "profile", "apply", "transferRequest"]
+}
 };
 
 
