@@ -3921,60 +3921,70 @@ function renderEditEnrolmentForm() {
 
 
     function renderTransfers() {
-        content.innerHTML = `
-            ${renderViewHeading(
-                "Learner Transfers",
-                "Review and process learner class-transfer requests."
-            )}
+    content.innerHTML = `
+        ${renderViewHeading(
+            "Learner Transfers",
+            "Review and process learner class-transfer requests."
+        )}
 
-            ${state.data.transfers.length ? `
-                <div class="im-record-grid">
-                    ${state.data.transfers.map(item => `
-                        <article class="im-record-card">
-                            <div class="im-record-heading">
-                                <div>
-                                    <span class="im-reference">${escapeHTML(item.transferId)}</span>
-                                    <h4>${escapeHTML(item.fullName)}</h4>
-                                </div>
-                                <span class="im-status">${escapeHTML(item.status)}</span>
+        <div class="im-toolbar">
+            <button type="button"
+                class="im-primary-button"
+                data-im-new-transfer>
+                Create Transfer Request
+            </button>
+        </div>
+
+        ${state.showTransferForm ? renderTransferRequestForm() : ""}
+
+        ${state.data.transfers.length ? `
+            <div class="im-record-grid">
+                ${state.data.transfers.map(item => `
+                    <article class="im-record-card">
+                        <div class="im-record-heading">
+                            <div>
+                                <span class="im-reference">${escapeHTML(item.transferId)}</span>
+                                <h4>${escapeHTML(item.fullName)}</h4>
                             </div>
+                            <span class="im-status">${escapeHTML(item.status)}</span>
+                        </div>
 
-                            <div class="im-record-details">
-                                <div><span>Username</span><strong>${escapeHTML(item.username)}</strong></div>
-                                <div><span>Current Class</span><strong>${escapeHTML(item.fromClass)}</strong></div>
-                                <div><span>Requested Class</span><strong>${escapeHTML(item.toClass)}</strong></div>
-                                <div><span>Reason</span><strong>${escapeHTML(item.reason || "—")}</strong></div>
-                                <div><span>Requested By</span><strong>${escapeHTML(item.requestedBy)}</strong></div>
-                                <div><span>Requested On</span><strong>${formatDate(item.requestedAt)}</strong></div>
+                        <div class="im-record-details">
+                            <div><span>Username</span><strong>${escapeHTML(item.username)}</strong></div>
+                            <div><span>Current Class</span><strong>${escapeHTML(item.fromClass)}</strong></div>
+                            <div><span>Requested Class</span><strong>${escapeHTML(item.toClass)}</strong></div>
+                            <div><span>Reason</span><strong>${escapeHTML(item.reason || "—")}</strong></div>
+                            <div><span>Requested By</span><strong>${escapeHTML(item.requestedBy)}</strong></div>
+                            <div><span>Requested On</span><strong>${formatDate(item.requestedAt)}</strong></div>
+                        </div>
+
+                        ${String(item.status).toUpperCase() === "PENDING" ? `
+                            <div class="im-form-actions">
+                                <button type="button"
+                                    class="im-primary-button"
+                                    data-im-transfer-decision="APPROVED"
+                                    data-im-transfer-id="${escapeHTML(item.transferId)}">
+                                    Approve
+                                </button>
+                                <button type="button"
+                                    class="im-cancel-button"
+                                    data-im-transfer-decision="REJECTED"
+                                    data-im-transfer-id="${escapeHTML(item.transferId)}">
+                                    Reject
+                                </button>
                             </div>
-
-                            ${String(item.status).toUpperCase() === "PENDING" ? `
-                                <div class="im-form-actions">
-                                    <button type="button"
-                                        class="im-primary-button"
-                                        data-im-transfer-decision="APPROVED"
-                                        data-im-transfer-id="${escapeHTML(item.transferId)}">
-                                        Approve
-                                    </button>
-                                    <button type="button"
-                                        class="im-cancel-button"
-                                        data-im-transfer-decision="REJECTED"
-                                        data-im-transfer-id="${escapeHTML(item.transferId)}">
-                                        Reject
-                                    </button>
-                                </div>
-                            ` : ""}
-                        </article>
-                    `).join("")}
-                </div>
-            ` : `
-                <div class="im-empty-state">
-                    <strong>No transfer requests</strong>
-                    <p>Submitted learner-transfer requests will appear here.</p>
-                </div>
-            `}
-        `;
-    }
+                        ` : ""}
+                    </article>
+                `).join("")}
+            </div>
+        ` : `
+            <div class="im-empty-state">
+                <strong>No transfer requests</strong>
+                <p>Submitted learner-transfer requests will appear here.</p>
+            </div>
+        `}
+    `;
+}
 
 
     function renderCurrentView() {
