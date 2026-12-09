@@ -4017,15 +4017,20 @@ function renderEditEnrolmentForm() {
                                 </div>
 
                                 <div class="im-record-details">
-                                    <div>
-                                        <span>Current Class</span>
-                                        <strong>${escapeHTML(item.fromClass)}</strong>
-                                    </div>
+    <div>
+        <span>Current Class</span>
+        <strong>${escapeHTML(item.fromClass || "—")}</strong>
+    </div>
 
-                                    <div>
-                                        <span>Requested Class</span>
-                                        <strong>${escapeHTML(item.toClass)}</strong>
-                                    </div>
+    <div>
+        <span>Current Stream</span>
+        <strong>${escapeHTML(item.fromStream || "—")}</strong>
+    </div>
+
+    <div>
+        <span>Destination Stream</span>
+        <strong>${escapeHTML(item.toStream || "—")}</strong>
+    </div>
 
                                     <div>
                                         <span>Reason</span>
