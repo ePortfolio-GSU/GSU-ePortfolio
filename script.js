@@ -3877,7 +3877,11 @@ function renderEditEnrolmentForm() {
             : `
                 <label class="im-field">
                     <span>Learner Username *</span>
-                    <input name="username" required>
+                    <input
+                        name="username"
+                        maxlength="100"
+                        required
+                    >
                 </label>
             `;
 
@@ -3892,14 +3896,17 @@ function renderEditEnrolmentForm() {
 
     return `
         <form class="im-record-form" id="imTransferRequestForm">
+
             <div class="im-form-grid">
+
                 ${learnerField}
 
                 <label class="im-field">
-                    <span>Requested Destination Class *</span>
+                    <span>Destination Stream *</span>
                     <input
-                        name="toClass"
+                        name="toStream"
                         maxlength="60"
+                        placeholder="Enter the destination stream"
                         required
                     >
                 </label>
@@ -3909,35 +3916,44 @@ function renderEditEnrolmentForm() {
                     <textarea
                         name="reason"
                         maxlength="1500"
+                        placeholder="Explain why the stream transfer is requested."
                         required
                     ></textarea>
                 </label>
+
             </div>
 
             ${requesterNote}
 
+            <p class="im-information-note">
+                Stream transfers are restricted to the learner's existing
+                grade and class group. The destination stream must be valid
+                for the learner's current academic year.
+            </p>
+
             <div class="im-form-actions">
+
                 <button
                     type="button"
                     class="im-cancel-button"
-                    data-im-cancel
-                >
+                    data-im-cancel>
                     Cancel
                 </button>
 
                 <button
                     type="submit"
-                    class="im-primary-button"
-                >
+                    class="im-primary-button">
                     Submit Transfer Request
                 </button>
+
             </div>
 
             <p
                 class="im-message"
                 id="imFormMessage"
-                role="status"
-            ></p>
+                role="status">
+            </p>
+
         </form>
     `;
 }
