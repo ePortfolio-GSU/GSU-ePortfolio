@@ -4873,21 +4873,21 @@ function renderEditEnrolmentForm() {
             const decision =
                 transferButton.dataset.imTransferDecision;
 
-            let note = "";
+            let decisionNote = "";
 
             if (decision === "REJECTED") {
 
-                note = window.prompt(
+                decisionNote = window.prompt(
                     "Enter the reason for rejecting this transfer request:"
                 );
 
-                if (note === null) {
+                if (decisionNote === null) {
                     return;
                 }
 
-                note = note.trim();
+                decisionNote = decisionNote.trim();
 
-                if (!note) {
+                if (!decisionNote) {
                     notify(
                         "A rejection reason is required.",
                         "error"
@@ -4913,7 +4913,7 @@ function renderEditEnrolmentForm() {
                     action: "approveLearnerTransfer",
                     transferId: transferButton.dataset.imTransferId,
                     status: decision,
-                    note
+                    decisionNote
                 });
 
                 if (result && result.success === false) {
