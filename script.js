@@ -3971,6 +3971,11 @@ function renderEditEnrolmentForm() {
         const transfers = state.data.transfers || [];
         const currentUsername = String(username || "").trim().toLowerCase();
 
+        const canSubmitTransfer = [
+            "LEARNER",
+            "PARENT"
+        ].includes(role);
+
         content.innerHTML = `
             ${renderViewHeading(
                 "Learner Transfer Requests",
@@ -3981,23 +3986,28 @@ function renderEditEnrolmentForm() {
                 <strong>Transfer request process</strong>
                 <p>
                     Learners and parents submit requests to the assigned Class Manager.
-                    Class Managers forward requests to the School Admin or ICT Admin.
+                    Only the currently assigned former Class Manager can forward requests
+                    to the School Admin or ICT Admin.
                     After administrative approval, both the former and receiving
                     Class Managers must independently approve the transfer.
                     All decisions are recorded in the transfer history.
                 </p>
             </div>
 
-            <div class="im-toolbar">
-                <button
-                    type="button"
-                    class="im-primary-button"
-                    data-im-new-transfer>
-                    Create Transfer Request
-                </button>
-            </div>
+            ${canSubmitTransfer ? `
+                <div class="im-toolbar">
+                    <button
+                        type="button"
+                        class="im-primary-button"
+                        data-im-new-transfer>
+                        Create Transfer Request
+                    </button>
+                </div>
+            ` : ""}
 
-            ${state.showTransferForm ? renderTransferRequestForm() : ""}
+            ${canSubmitTransfer && state.showTransferForm
+                ? renderTransferRequestForm()
+                : ""}
 
             ${transfers.length ? `
                 <div class="im-record-grid">
@@ -4025,6 +4035,7 @@ function renderEditEnrolmentForm() {
 
                         const canForward =
                             role === "TEACHER" &&
+                            currentUsername === formerManagerUsername &&
                             status === "SUBMITTED_TO_CLASS_MANAGER";
 
                         const canDecideReceiving =
