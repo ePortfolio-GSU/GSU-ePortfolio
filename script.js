@@ -5829,8 +5829,38 @@ form.append(
         return;
     }
 
-    // Academic Administration workspace.
+    // Academic Activities workspace.
     if (item[2] === "academic_operations") {
+
+        // Parents use the linked-learner transfer workspace.
+        // Do not call the teacher/admin academic data endpoint.
+        if (currentRole === "PARENT") {
+
+            const intro = document.createElement("div");
+
+            intro.className = "dashboard-module-intro";
+
+            const title = document.createElement("h2");
+            title.textContent = "My Child’s Academic Activities";
+
+            const description = document.createElement("p");
+            description.textContent =
+                "Submit and monitor class-transfer requests for your linked learner.";
+
+            intro.append(title, description);
+            moduleView.appendChild(intro);
+
+            const transferRoot = document.createElement("div");
+            moduleView.appendChild(transferRoot);
+
+            renderInstitutionalManagementWorkspace(
+                transferRoot,
+                "transferRequest"
+            );
+
+            return;
+        }
+
         renderAcademicAdministrationWorkspace(moduleView);
         return;
     }
