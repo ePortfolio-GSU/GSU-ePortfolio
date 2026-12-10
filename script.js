@@ -3428,55 +3428,388 @@ function renderInstitutionalManagementWorkspace(root, initialView = "overview") 
 
 
     function renderProfileView() {
-        const profile = state.data.profile || {};
 
-        content.innerHTML = `
-            ${renderViewHeading(
-                "Institution Profile",
-                "Official institutional identity and contact information."
-            )}
+    const profile = state.data.profile || {};
 
-            ${state.canManage ? `
-                <div class="im-toolbar">
-                    <button type="button" class="im-primary-button" data-im-edit-profile>
-                        ${state.editingProfile ? "Close Editor" : "Edit Institution Profile"}
-                    </button>
-                </div>
-            ` : ""}
+    const sections = [
+        {
+            id: "overview",
+            number: "01",
+            title: "School Overview",
+            subtitle: "General and Registration Information",
+            description: "Official school identity, registration, location and contact information."
+        },
+        {
+            id: "leadership",
+            number: "02",
+            title: "Leadership & Administration",
+            subtitle: "Key Officers",
+            description: "School leadership, management and administrative personnel."
+        },
+        {
+            id: "academic",
+            number: "03",
+            title: "Academic Information",
+            subtitle: "Curriculum and Structure",
+            description: "Curriculum, education levels, classes, learning areas and academic organisation."
+        },
+        {
+            id: "branding",
+            number: "04",
+            title: "Branding & Official Documents",
+            subtitle: "Identity and Records",
+            description: "Official school branding, certificates, policies and institutional documents."
+        }
+    ];
 
-            ${state.editingProfile && state.canManage ? `
-                <form class="im-record-form" id="imProfileForm">
-                    <div class="im-form-grid">
-                        ${renderFields(INSTITUTIONAL_PROFILE_FIELDS, profile)}
-                    </div>
-                    <div class="im-form-actions">
-                        <button type="button" class="im-cancel-button" data-im-cancel>
-                            Cancel
-                        </button>
-                        <button type="submit" class="im-primary-button">
-                            Save Institution Profile
-                        </button>
-                    </div>
-                    <p class="im-message" id="imFormMessage" role="status"></p>
-                </form>
-            ` : `
-                <div class="im-record-grid">
-                    ${INSTITUTIONAL_PROFILE_FIELDS.map(field => `
-                        <article class="im-record-card">
-                            <div class="im-record-heading">
-                                <h4>${escapeHTML(field.label)}</h4>
-                            </div>
-                            <div class="im-record-details">
-                                <div>
-                                    <strong>${escapeHTML(profile[field.key] || "Not provided")}</strong>
-                                </div>
-                            </div>
-                        </article>
-                    `).join("")}
-                </div>
-            `}
+    const getSectionFields = section =>
+        INSTITUTIONAL_PROFILE_FIELDS.filter(
+            field => field.section === section
+        );
+
+    const overviewFields = getSectionFields("School Overview");
+
+    const logo = profile.logoUrl
+        ? `
+            <img
+                class="im-profile-logo"
+                src="${escapeHTML(profile.logoUrl)}"
+                alt="Official school logo"
+                onerror="this.style.display='none';"
+            >
+        `
+        : `
+            <div class="im-profile-logo-placeholder">
+                ${icon("building")}
+            </div>
         `;
-    }
+
+    const displayField = field => `
+        <div class="im-profile-data-item">
+            <span>${escapeHTML(field.label)}</span>
+            <strong>${escapeHTML(profile[field.key] || "Not provided")}</strong>
+        </div>
+    `;
+
+    content.innerHTML = `
+
+        ${renderViewHeading(
+            "School Profile Settings",
+            "Manage the school's official identity, leadership, academic information and institutional records."
+        )}
+
+        <div class="im-profile-workspace">
+
+            <aside class="im-profile-sidebar">
+
+                <div class="im-profile-step-heading">
+                    <span>PROFILE SECTIONS</span>
+                    <p>Institutional information divisions</p>
+                </div>
+
+                <div class="im-profile-step-list">
+
+                    ${sections.map((section, index) => `
+                        <a
+                            class="im-profile-step ${index === 0 ? "is-active" : ""}"
+                            href="#im-profile-${section.id}"
+                        >
+                            <span class="im-profile-step-number">
+                                ${section.number}
+                            </span>
+
+                            <span class="im-profile-step-text">
+                                <strong>${escapeHTML(section.title)}</strong>
+                                <small>${escapeHTML(section.subtitle)}</small>
+                            </span>
+
+                            <span class="im-profile-step-arrow">›</span>
+                        </a>
+                    `).join("")}
+
+                </div>
+
+                <div class="im-profile-sidebar-note">
+                    <span class="im-profile-note-icon">i</span>
+                    <div>
+                        <strong>School Information</strong>
+                        <p>Keep institutional information accurate and up to date.</p>
+                    </div>
+                </div>
+
+            </aside>
+
+
+            <div class="im-profile-main">
+
+                <section class="im-profile-identity-card">
+
+                    <div class="im-profile-identity-logo">
+                        ${logo}
+                    </div>
+
+                    <div class="im-profile-identity-details">
+
+                        <span class="im-profile-eyebrow">
+                            OFFICIAL INSTITUTIONAL PROFILE
+                        </span>
+
+                        <h3>
+                            ${escapeHTML(profile.institutionName || "School Name Not Set")}
+                        </h3>
+
+                        <p>
+                            ${escapeHTML(profile.schoolAbbreviation || "School abbreviation not provided")}
+                        </p>
+
+                        <div class="im-profile-motto">
+                            ${escapeHTML(profile.motto || "School motto not provided")}
+                        </div>
+
+                    </div>
+
+                    <div class="im-profile-registration">
+
+                        <span>REGISTRATION STATUS</span>
+
+                        <strong class="${
+                            String(profile.registrationStatus || "").toLowerCase() === "active"
+                                ? "is-active"
+                                : ""
+                        }">
+                            ${escapeHTML(profile.registrationStatus || "Not provided")}
+                        </strong>
+
+                        <small>
+                            ${escapeHTML(profile.registrationNumber || "Registration number unavailable")}
+                        </small>
+
+                    </div>
+
+                </section>
+
+
+                ${state.canManage ? `
+                    <div class="im-profile-toolbar">
+                        <div>
+                            <strong>Institutional Information</strong>
+                            <p>Review the school's official information below.</p>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="im-primary-button"
+                            data-im-edit-profile
+                        >
+                            ${state.editingProfile ? "Close Editor" : "Edit Information"}
+                        </button>
+                    </div>
+                ` : ""}
+
+
+                ${state.editingProfile && state.canManage ? `
+
+                    <form class="im-record-form im-profile-edit-form" id="imProfileForm">
+
+                        ${sections.map(section => `
+
+                            <section
+                                class="im-profile-section"
+                                id="im-profile-${section.id}"
+                            >
+
+                                <div class="im-profile-section-heading">
+
+                                    <span>${section.number}</span>
+
+                                    <div>
+                                        <h3>${escapeHTML(section.title)}</h3>
+                                        <p>${escapeHTML(section.description)}</p>
+                                    </div>
+
+                                </div>
+
+                                <div class="im-form-grid">
+
+                                    ${renderFields(
+                                        getSectionFields(section.title),
+                                        profile
+                                    )}
+
+                                </div>
+
+                            </section>
+
+                        `).join("")}
+
+
+                        <div class="im-form-actions">
+
+                            <button
+                                type="button"
+                                class="im-cancel-button"
+                                data-im-cancel
+                            >
+                                Cancel
+                            </button>
+
+                            <button
+                                type="submit"
+                                class="im-primary-button"
+                            >
+                                Save School Profile
+                            </button>
+
+                        </div>
+
+                        <p
+                            class="im-message"
+                            id="imFormMessage"
+                            role="status"
+                        ></p>
+
+                    </form>
+
+                ` : `
+
+                    ${sections.map(section => {
+
+                        const fields = getSectionFields(section.title);
+
+                        return `
+
+                            <section
+                                class="im-profile-section"
+                                id="im-profile-${section.id}"
+                            >
+
+                                <div class="im-profile-section-heading">
+
+                                    <span>${section.number}</span>
+
+                                    <div>
+                                        <h3>${escapeHTML(section.title)}</h3>
+                                        <p>${escapeHTML(section.description)}</p>
+                                    </div>
+
+                                </div>
+
+
+                                ${section.id === "overview" ? `
+
+                                    <div class="im-profile-overview-grid">
+
+                                        <div class="im-profile-overview-logo">
+                                            ${logo}
+                                        </div>
+
+                                        <div class="im-profile-data-grid">
+                                            ${fields
+                                                .filter(field => [
+                                                    "institutionName",
+                                                    "schoolAbbreviation",
+                                                    "motto",
+                                                    "vision",
+                                                    "mission",
+                                                    "coreValues"
+                                                ].includes(field.key))
+                                                .map(displayField)
+                                                .join("")}
+                                        </div>
+
+                                        <div class="im-profile-data-grid">
+                                            ${fields
+                                                .filter(field => [
+                                                    "schoolType",
+                                                    "schoolCategory",
+                                                    "genderComposition",
+                                                    "establishedYear",
+                                                    "ministryEducationCode",
+                                                    "knecCentreCode",
+                                                    "nemisId",
+                                                    "registrationNumber",
+                                                    "registrationStatus"
+                                                ].includes(field.key))
+                                                .map(displayField)
+                                                .join("")}
+                                        </div>
+
+                                    </div>
+
+
+                                    <div class="im-profile-information-cards">
+
+                                        <article class="im-profile-information-card">
+
+                                            <div class="im-profile-card-heading">
+                                                <span class="im-profile-card-icon">⌖</span>
+                                                <h4>Location</h4>
+                                            </div>
+
+                                            <div class="im-profile-data-grid">
+                                                ${fields
+                                                    .filter(field => [
+                                                        "county",
+                                                        "subCounty",
+                                                        "ward",
+                                                        "address",
+                                                        "postalAddress",
+                                                        "gpsLocation"
+                                                    ].includes(field.key))
+                                                    .map(displayField)
+                                                    .join("")}
+                                            </div>
+
+                                        </article>
+
+
+                                        <article class="im-profile-information-card">
+
+                                            <div class="im-profile-card-heading">
+                                                <span class="im-profile-card-icon">☎</span>
+                                                <h4>Contacts</h4>
+                                            </div>
+
+                                            <div class="im-profile-data-grid">
+                                                ${fields
+                                                    .filter(field => [
+                                                        "phone",
+                                                        "email",
+                                                        "website",
+                                                        "socialMedia"
+                                                    ].includes(field.key))
+                                                    .map(displayField)
+                                                    .join("")}
+                                            </div>
+
+                                        </article>
+
+                                    </div>
+
+                                ` : `
+
+                                    <div class="im-profile-data-grid">
+
+                                        ${fields.map(displayField).join("")}
+
+                                    </div>
+
+                                `}
+
+                            </section>
+
+                        `;
+
+                    }).join("")}
+
+                `}
+
+            </div>
+
+        </div>
+
+    `;
+}
 
 
     function renderRecordForm(type, record = null) {
