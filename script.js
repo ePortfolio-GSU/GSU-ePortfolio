@@ -4410,11 +4410,6 @@ function renderEditEnrolmentForm() {
                                 </div>
 
                                 <div>
-                                    <span>Academic Year</span>
-                                    <strong>${escapeHTML(item.academicYear || "—")}</strong>
-                                </div>
-
-                                <div>
                                     <span>Reason</span>
                                     <strong>${escapeHTML(item.reason || "—")}</strong>
                                 </div>
@@ -4436,8 +4431,22 @@ function renderEditEnrolmentForm() {
 
                                 <div>
                                     <span>Former Manager Decision</span>
-                                    <strong>${escapeHTML(item.formerManagerDecision || "—")}</strong>
+                                    <strong>${escapeHTML(item.formerManagerDecision || "PENDING")}</strong>
                                 </div>
+
+                                ${item.formerManagerNote ? `
+                                    <div>
+                                        <span>Former Manager Note</span>
+                                        <strong>${escapeHTML(item.formerManagerNote)}</strong>
+                                    </div>
+                                ` : ""}
+
+                                ${item.formerManagerDecisionAt ? `
+                                    <div>
+                                        <span>Former Manager Decision Date</span>
+                                        <strong>${formatDate(item.formerManagerDecisionAt)}</strong>
+                                    </div>
+                                ` : ""}
 
                                 <div>
                                     <span>Receiving Class Manager</span>
@@ -4446,8 +4455,22 @@ function renderEditEnrolmentForm() {
 
                                 <div>
                                     <span>Receiving Manager Decision</span>
-                                    <strong>${escapeHTML(item.receivingManagerDecision || "—")}</strong>
+                                    <strong>${escapeHTML(item.receivingManagerDecision || "PENDING")}</strong>
                                 </div>
+
+                                ${item.receivingManagerNote ? `
+                                    <div>
+                                        <span>Receiving Manager Note</span>
+                                        <strong>${escapeHTML(item.receivingManagerNote)}</strong>
+                                    </div>
+                                ` : ""}
+
+                                ${item.receivingManagerDecisionAt ? `
+                                    <div>
+                                        <span>Receiving Manager Decision Date</span>
+                                        <strong>${formatDate(item.receivingManagerDecisionAt)}</strong>
+                                    </div>
+                                ` : ""}
 
                                 ${item.forwardedToRole ? `
                                     <div>
@@ -4456,10 +4479,31 @@ function renderEditEnrolmentForm() {
                                     </div>
                                 ` : ""}
 
+                                ${item.decisionBy ? `
+                                    <div>
+                                        <span>Administrative Decision By</span>
+                                        <strong>${escapeHTML(item.decisionBy)}</strong>
+                                    </div>
+                                ` : ""}
+
+                                ${item.decisionAt ? `
+                                    <div>
+                                        <span>Administrative Decision Date</span>
+                                        <strong>${formatDate(item.decisionAt)}</strong>
+                                    </div>
+                                ` : ""}
+
                                 ${item.decisionNote ? `
                                     <div>
                                         <span>Administrative Decision Note</span>
                                         <strong>${escapeHTML(item.decisionNote)}</strong>
+                                    </div>
+                                ` : ""}
+
+                                ${item.completedAt ? `
+                                    <div>
+                                        <span>Transfer Completed</span>
+                                        <strong>${formatDate(item.completedAt)}</strong>
                                     </div>
                                 ` : ""}
                             </div>
