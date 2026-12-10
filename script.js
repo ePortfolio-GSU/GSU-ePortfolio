@@ -4353,18 +4353,8 @@ function renderEditEnrolmentForm() {
     content.innerHTML = `
         ${renderViewHeading(
             "Learner Transfers",
-            "Review, approve or reject learner class-transfer requests."
+            "Review, approve or reject learner stream-transfer requests."
         )}
-
-        <div class="im-toolbar">
-            <button type="button"
-                class="im-primary-button"
-                data-im-new-transfer>
-                Create Transfer Request
-            </button>
-        </div>
-
-        ${state.showTransferForm ? renderTransferRequestForm() : ""}
 
         ${state.data.transfers.length ? `
             <div class="im-record-grid">
@@ -4383,30 +4373,45 @@ function renderEditEnrolmentForm() {
                             <div class="im-record-heading">
                                 <div>
                                     <span class="im-reference">
-                                        ${escapeHTML(item.transferId)}
+                                        ${escapeHTML(item.transferId || "—")}
                                     </span>
-                                    <h4>${escapeHTML(item.fullName)}</h4>
+                                    <h4>${escapeHTML(item.fullName || "Unnamed Learner")}</h4>
                                 </div>
 
                                 <span class="im-status">
-                                    ${escapeHTML(item.status)}
+                                    ${escapeHTML(item.status || "UNKNOWN")}
                                 </span>
                             </div>
 
                             <div class="im-record-details">
                                 <div>
-                                    <span>Username</span>
-                                    <strong>${escapeHTML(item.username)}</strong>
+                                    <span>Learner Username</span>
+                                    <strong>${escapeHTML(item.username || "—")}</strong>
                                 </div>
 
                                 <div>
-                                    <span>Current Class</span>
-                                    <strong>${escapeHTML(item.fromClass)}</strong>
+                                    <span>Grade</span>
+                                    <strong>${escapeHTML(item.grade || "—")}</strong>
                                 </div>
 
                                 <div>
-                                    <span>Requested Class</span>
-                                    <strong>${escapeHTML(item.toClass)}</strong>
+                                    <span>Class</span>
+                                    <strong>${escapeHTML(item.fromClass || "—")}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Current Stream</span>
+                                    <strong>${escapeHTML(item.fromStream || "—")}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Requested Stream</span>
+                                    <strong>${escapeHTML(item.toStream || "—")}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Academic Year</span>
+                                    <strong>${escapeHTML(item.academicYear || "—")}</strong>
                                 </div>
 
                                 <div>
@@ -4416,7 +4421,7 @@ function renderEditEnrolmentForm() {
 
                                 <div>
                                     <span>Requested By</span>
-                                    <strong>${escapeHTML(item.requestedBy)}</strong>
+                                    <strong>${escapeHTML(item.requestedBy || "—")}</strong>
                                 </div>
 
                                 <div>
@@ -4424,10 +4429,37 @@ function renderEditEnrolmentForm() {
                                     <strong>${formatDate(item.requestedAt)}</strong>
                                 </div>
 
+                                <div>
+                                    <span>Former Class Manager</span>
+                                    <strong>${escapeHTML(item.formerManagerUsername || "—")}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Former Manager Decision</span>
+                                    <strong>${escapeHTML(item.formerManagerDecision || "—")}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Receiving Class Manager</span>
+                                    <strong>${escapeHTML(item.receivingManagerUsername || "—")}</strong>
+                                </div>
+
+                                <div>
+                                    <span>Receiving Manager Decision</span>
+                                    <strong>${escapeHTML(item.receivingManagerDecision || "—")}</strong>
+                                </div>
+
                                 ${item.forwardedToRole ? `
                                     <div>
                                         <span>Forwarded To</span>
                                         <strong>${escapeHTML(item.forwardedToRole)}</strong>
+                                    </div>
+                                ` : ""}
+
+                                ${item.decisionNote ? `
+                                    <div>
+                                        <span>Administrative Decision Note</span>
+                                        <strong>${escapeHTML(item.decisionNote)}</strong>
                                     </div>
                                 ` : ""}
                             </div>
