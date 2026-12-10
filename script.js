@@ -3962,6 +3962,7 @@ function renderEditEnrolmentForm() {
     function renderTransferRequest() {
 
         const transfers = state.data.transfers || [];
+        const currentUsername = String(username || "").trim().toLowerCase();
 
         content.innerHTML = `
             ${renderViewHeading(
@@ -3974,7 +3975,9 @@ function renderEditEnrolmentForm() {
                 <p>
                     Learners and parents submit requests to the assigned Class Manager.
                     Class Managers forward requests to the School Admin or ICT Admin.
-                    All administrative decisions are recorded in the transfer history.
+                    After administrative approval, both the former and receiving
+                    Class Managers must independently approve the transfer.
+                    All decisions are recorded in the transfer history.
                 </p>
             </div>
 
@@ -3993,10 +3996,51 @@ function renderEditEnrolmentForm() {
                 <div class="im-record-grid">
                     ${transfers.map(item => {
 
+                        const status = String(
+                            item.status || ""
+                        ).toUpperCase();
+
+                        const receivingManagerUsername = String(
+                            item.receivingManagerUsername || ""
+                        ).trim().toLowerCase();
+
+                        const formerManagerUsername = String(
+                            item.formerManagerUsername || ""
+                        ).trim().toLowerCase();
+
+                        const receivingDecision = String(
+                            item.receivingManagerDecision || ""
+                        ).trim().toUpperCase();
+
+                        const formerDecision = String(
+                            item.formerManagerDecision || ""
+                        ).trim().toUpperCase();
+
                         const canForward =
                             role === "TEACHER" &&
-                            String(item.status || "").toUpperCase() ===
-                                "SUBMITTED_TO_CLASS_MANAGER";
+                            status === "SUBMITTED_TO_CLASS_MANAGER";
+
+                        const canDecideReceiving =
+                            role === "TEACHER" &&
+                            currentUsername === receivingManagerUsername &&
+                            receivingDecision === "PENDING" &&
+                            (
+                                status ===
+                                    "ADMIN_APPROVED_AWAITING_CLASS_MANAGER_CONFIRMATION" ||
+                                status ===
+                                    "WAITING_FOR_RECEIVING_CLASS_MANAGER_APPROVAL"
+                            );
+
+                        const canDecideFormer =
+                            role === "TEACHER" &&
+                            currentUsername === formerManagerUsername &&
+                            formerDecision === "PENDING" &&
+                            (
+                                status ===
+                                    "ADMIN_APPROVED_AWAITING_CLASS_MANAGER_CONFIRMATION" ||
+                                status ===
+                                    "WAITING_FOR_FORMER_CLASS_MANAGER_CLEARANCE"
+                            );
 
                         return `
                             <article
@@ -4017,20 +4061,31 @@ function renderEditEnrolmentForm() {
                                 </div>
 
                                 <div class="im-record-details">
-    <div>
-        <span>Current Class</span>
-        <strong>${escapeHTML(item.fromClass || "—")}</strong>
-    </div>
 
-    <div>
-        <span>Current Stream</span>
-        <strong>${escapeHTML(item.fromStream || "—")}</strong>
-    </div>
+                                    <div>
+                                        <span>Username</span>
+                                        <strong>${escapeHTML(item.username || "—")}</strong>
+                                    </div>
 
-    <div>
-        <span>Destination Stream</span>
-        <strong>${escapeHTML(item.toStream || "—")}</strong>
-    </div>
+                                    <div>
+                                        <span>Grade</span>
+                                        <strong>${escapeHTML(item.grade || "—")}</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Current Class</span>
+                                        <strong>${escapeHTML(item.fromClass || "—")}</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Current Stream</span>
+                                        <strong>${escapeHTML(item.fromStream || "—")}</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Destination Stream</span>
+                                        <strong>${escapeHTML(item.toStream || "—")}</strong>
+                                    </div>
 
                                     <div>
                                         <span>Reason</span>
@@ -4051,6 +4106,55 @@ function renderEditEnrolmentForm() {
                                         <div>
                                             <span>Forwarded To</span>
                                             <strong>${escapeHTML(item.forwardedToRole)}</strong>
+                                        </div>
+                                    ` : ""}
+
+                                    ${item.receivingManagerUsername ? `
+                                        <div>
+                                            <span>Receiving Class Manager</span>
+                                            <strong>${escapeHTML(item.receivingManagerUsername)}</strong>
+                                        </div>
+                                    ` : ""}
+
+                                    ${item.formerManagerUsername ? `
+                                        <div>
+                                            <span>Former Class Manager</span>
+                                            <strong>${escapeHTML(item.formerManagerUsername)}</strong>
+                                        </div>
+                                    ` : ""}
+
+                                    ${item.receivingManagerDecision ? `
+                                        <div>
+                                            <span>Receiving Manager Decision</span>
+                                            <strong>${escapeHTML(item.receivingManagerDecision)}</strong>
+                                        </div>
+                                    ` : ""}
+
+                                    ${item.formerManagerDecision ? `
+                                        <div>
+                                            <span>Former Manager Decision</span>
+                                            <strong>${escapeHTML(item.formerManagerDecision)}</strong>
+                                        </div>
+                                    ` : ""}
+
+                                    ${item.receivingManagerNote ? `
+                                        <div>
+                                            <span>Receiving Manager Note</span>
+                                            <strong>${escapeHTML(item.receivingManagerNote)}</strong>
+                                        </div>
+                                    ` : ""}
+
+                                    ${item.formerManagerNote ? `
+                                        <div>
+                                            <span>Former Manager Note</span>
+                                            <strong>${escapeHTML(item.formerManagerNote)}</strong>
+                                        </div>
+                                    ` : ""}
+
+                                    ${item.completedAt ? `
+                                        <div>
+                                            <span>Transfer Completed</span>
+                                            <strong>${formatDate(item.completedAt)}</strong>
                                         </div>
                                     ` : ""}
                                 </div>
@@ -4078,6 +4182,66 @@ function renderEditEnrolmentForm() {
                                                 data-im-transfer-forward="ICT_ADMIN"
                                                 data-im-transfer-id="${escapeHTML(item.transferId)}">
                                                 Forward to ICT Admin
+                                            </button>
+                                        </div>
+                                    </div>
+                                ` : ""}
+
+                                ${canDecideReceiving ? `
+                                    <div class="im-information-panel">
+                                        <strong>Receiving Class Manager Decision</strong>
+                                        <p>
+                                            Confirm whether the learner can be received
+                                            into the destination stream.
+                                        </p>
+
+                                        <div class="im-form-actions">
+                                            <button
+                                                type="button"
+                                                class="im-primary-button"
+                                                data-im-transfer-manager-decision="APPROVED"
+                                                data-im-transfer-stage="RECEIVING"
+                                                data-im-transfer-id="${escapeHTML(item.transferId)}">
+                                                Approve Reception
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                class="im-cancel-button"
+                                                data-im-transfer-manager-decision="REJECTED"
+                                                data-im-transfer-stage="RECEIVING"
+                                                data-im-transfer-id="${escapeHTML(item.transferId)}">
+                                                Reject Reception
+                                            </button>
+                                        </div>
+                                    </div>
+                                ` : ""}
+
+                                ${canDecideFormer ? `
+                                    <div class="im-information-panel">
+                                        <strong>Former Class Manager Clearance</strong>
+                                        <p>
+                                            Confirm whether the learner is cleared
+                                            to leave the current stream.
+                                        </p>
+
+                                        <div class="im-form-actions">
+                                            <button
+                                                type="button"
+                                                class="im-primary-button"
+                                                data-im-transfer-manager-decision="APPROVED"
+                                                data-im-transfer-stage="FORMER"
+                                                data-im-transfer-id="${escapeHTML(item.transferId)}">
+                                                Approve Clearance
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                class="im-cancel-button"
+                                                data-im-transfer-manager-decision="REJECTED"
+                                                data-im-transfer-stage="FORMER"
+                                                data-im-transfer-id="${escapeHTML(item.transferId)}">
+                                                Reject Clearance
                                             </button>
                                         </div>
                                     </div>
