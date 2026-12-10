@@ -2715,18 +2715,64 @@ const INSTITUTIONAL_VIEW_CONFIG = {
 
 
 const INSTITUTIONAL_PROFILE_FIELDS = [
-    { key: "institutionName", label: "Official Institution Name", required: true },
-    { key: "motto", label: "Institutional Motto" },
-    { key: "registrationNumber", label: "Registration Number" },
-    { key: "principalName", label: "Head of Institution" },
-    { key: "establishedYear", label: "Year Established", type: "number" },
-    { key: "address", label: "Physical Address" },
-    { key: "phone", label: "Official Telephone", type: "tel" },
-    { key: "email", label: "Official Email", type: "email" },
-    { key: "website", label: "Official Website", type: "url" },
-    { key: "logoUrl", label: "Institution Logo URL", type: "url" },
-    { key: "vision", label: "Institutional Vision", type: "textarea" },
-    { key: "mission", label: "Institutional Mission", type: "textarea" }
+
+    // 1. SCHOOL OVERVIEW
+    { section: "School Overview", key: "institutionName", label: "School Name", required: true },
+    { section: "School Overview", key: "schoolAbbreviation", label: "School Abbreviation" },
+    { section: "School Overview", key: "logoUrl", label: "School Logo URL / Drive Link", type: "url" },
+    { section: "School Overview", key: "motto", label: "School Motto" },
+    { section: "School Overview", key: "vision", label: "School Vision", type: "textarea" },
+    { section: "School Overview", key: "mission", label: "School Mission", type: "textarea" },
+    { section: "School Overview", key: "coreValues", label: "Core Values", type: "textarea" },
+    { section: "School Overview", key: "schoolType", label: "School Type" },
+    { section: "School Overview", key: "schoolCategory", label: "School Category" },
+    { section: "School Overview", key: "genderComposition", label: "Gender Composition" },
+    { section: "School Overview", key: "establishedYear", label: "Year Established", type: "number" },
+    { section: "School Overview", key: "ministryEducationCode", label: "Ministry of Education Code" },
+    { section: "School Overview", key: "knecCentreCode", label: "KNEC Centre Code" },
+    { section: "School Overview", key: "nemisId", label: "NEMIS Identification" },
+    { section: "School Overview", key: "registrationNumber", label: "Registration Number" },
+    { section: "School Overview", key: "registrationStatus", label: "Registration Status" },
+    { section: "School Overview", key: "county", label: "County" },
+    { section: "School Overview", key: "subCounty", label: "Sub-County" },
+    { section: "School Overview", key: "ward", label: "Ward" },
+    { section: "School Overview", key: "address", label: "Physical Address" },
+    { section: "School Overview", key: "postalAddress", label: "Postal Address" },
+    { section: "School Overview", key: "gpsLocation", label: "GPS Location" },
+    { section: "School Overview", key: "phone", label: "Official Telephone", type: "tel" },
+    { section: "School Overview", key: "email", label: "Official Email", type: "email" },
+    { section: "School Overview", key: "website", label: "Official Website", type: "url" },
+    { section: "School Overview", key: "socialMedia", label: "Social Media Links", type: "textarea" },
+
+    // 2. LEADERSHIP & ADMINISTRATION
+    { section: "Leadership & Administration", key: "principalName", label: "Principal" },
+    { section: "Leadership & Administration", key: "deputyPrincipalName", label: "Deputy Principal" },
+    { section: "Leadership & Administration", key: "seniorTeachers", label: "Senior Teachers", type: "textarea" },
+    { section: "Leadership & Administration", key: "headsOfDepartments", label: "Heads of Departments (HODs)", type: "textarea" },
+    { section: "Leadership & Administration", key: "administrativeOfficers", label: "Administrative Officers", type: "textarea" },
+    { section: "Leadership & Administration", key: "bomLeadership", label: "Board of Management Leadership", type: "textarea" },
+
+    // 3. ACADEMIC INFORMATION
+    { section: "Academic Information", key: "curriculumOffered", label: "Curriculum Offered" },
+    { section: "Academic Information", key: "educationLevels", label: "Education Levels" },
+    { section: "Academic Information", key: "grades", label: "Grades" },
+    { section: "Academic Information", key: "classes", label: "Classes" },
+    { section: "Academic Information", key: "streams", label: "Streams" },
+    { section: "Academic Information", key: "learningAreas", label: "Learning Areas" },
+    { section: "Academic Information", key: "subjects", label: "Subjects" },
+    { section: "Academic Information", key: "academicYears", label: "Academic Years" },
+    { section: "Academic Information", key: "terms", label: "Academic Terms" },
+    { section: "Academic Information", key: "seniorSchoolPathways", label: "Senior School Pathways", type: "textarea" },
+
+    // 4. BRANDING & OFFICIAL DOCUMENTS
+    { section: "Branding & Official Documents", key: "schoolColours", label: "School Colours" },
+    { section: "Branding & Official Documents", key: "emblemUrl", label: "School Emblem URL / Drive Link", type: "url" },
+    { section: "Branding & Official Documents", key: "letterheadUrl", label: "Official Letterhead URL / Drive Link", type: "url" },
+    { section: "Branding & Official Documents", key: "stampUrl", label: "Official Stamp URL / Drive Link", type: "url" },
+    { section: "Branding & Official Documents", key: "registrationCertificatesUrl", label: "Registration Certificates URL / Drive Link", type: "url" },
+    { section: "Branding & Official Documents", key: "institutionalPoliciesUrl", label: "Institutional Policies URL / Drive Link", type: "url" },
+    { section: "Branding & Official Documents", key: "officialPhotographsUrl", label: "Official School Photographs URL / Drive Link", type: "url" }
+
 ];
 
 
