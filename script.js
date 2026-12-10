@@ -2844,14 +2844,14 @@ function renderInstitutionalManagementWorkspace(root) {
             icon: "admissions",
             children: [
                 { label: "Applications", view: "applications", icon: "admissions" },
-                { label: "Enrolment Register", view: "enrolments", icon: "enrolment" },
-                { label: "Learner Transfers", view: "transfers", icon: "transfer" }
+                { label: "Enrolment Register", view: "enrolments", icon: "enrolment" }
             ]
         },
         {
             group: "Institutional Structure",
             icon: "records",
             children: [
+                { label: "Learner Transfers", view: "transfers", icon: "transfer" },
                 { label: "Departments & Units", view: "departments" },
                 { label: "Education Levels", view: "levels" },
                 { label: "Classes", view: "classes" },
