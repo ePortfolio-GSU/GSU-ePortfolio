@@ -2730,7 +2730,7 @@ const INSTITUTIONAL_PROFILE_FIELDS = [
 ];
 
 
-function renderInstitutionalManagementWorkspace(root) {
+function renderInstitutionalManagementWorkspace(root, initialView = "overview") {
 
     const role = sessionStorage.getItem("userRole");
     const sessionToken = sessionStorage.getItem("sessionToken");
@@ -2749,25 +2749,27 @@ function renderInstitutionalManagementWorkspace(root) {
     }
 
     const state = {
-    role,
-    canManage: access.canManage,
-    views: access.views,
-    currentView: "overview",
-    editingRecord: null,
-    editingProfile: false,
-    editingEnrolment: null,
-    showApplicationForm: false,
-    showEnrolmentForm: false,
-    showTransferForm: false,
-    data: {
-        profile: {},
-        records: [],
-        applications: [],
-        enrolments: [],
-        transfers: [],
-        transferHistory: []
-    }
-};
+        role,
+        canManage: access.canManage,
+        views: access.views,
+        currentView: access.views.includes(initialView)
+            ? initialView
+            : "overview",
+        editingRecord: null,
+        editingProfile: false,
+        editingEnrolment: null,
+        showApplicationForm: false,
+        showEnrolmentForm: false,
+        showTransferForm: false,
+        data: {
+            profile: {},
+            records: [],
+            applications: [],
+            enrolments: [],
+            transfers: [],
+            transferHistory: []
+        }
+    };
 
 
     function escapeHTML(value) {
