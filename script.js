@@ -2885,35 +2885,38 @@ function renderInstitutionalManagementWorkspace(root, initialView = "overview") 
 
 
     const navigation = [
-        { label: "Overview", view: "overview", icon: "overview" },
-        { label: "Institution Profile", view: "profile", icon: "building" },
-        {
-            group: "Admissions & Enrolment",
-            icon: "admissions",
-            children: [
-                { label: "Applications", view: "applications", icon: "admissions" },
-                { label: "Enrolment Register", view: "enrolments", icon: "enrolment" }
-            ]
-        },
-        {
-            group: "Institutional Structure",
-            icon: "records",
-            children: [
-                { label: "Learner Transfers", view: "transfers", icon: "transfer" },
-                { label: "Departments & Units", view: "departments" },
-                { label: "Education Levels", view: "levels" },
-                { label: "Classes", view: "classes" },
-                { label: "Streams", view: "streams" },
-                { label: "Academic Years", view: "academic_years" },
-                { label: "Houses", view: "houses" },
-                { label: "Facilities", view: "facilities" },
-                { label: "Policies", view: "policies" },
-                { label: "Institutional Contacts", view: "contacts" }
-            ]
-        },
-        { label: "Apply for Admission", view: "apply", icon: "admissions" },
-        { label: "Request Class Transfer", view: "transferRequest", icon: "transfer" }
-    ];
+
+    {
+        group: "School Profile",
+        icon: "building",
+        children: [
+            { label: "School Overview", view: "overview", icon: "overview" },
+            { label: "School Profile Settings", view: "profile", icon: "building" },
+            { label: "Departments & Units", view: "departments" },
+            { label: "Education Levels", view: "levels" },
+            { label: "Classes", view: "classes" },
+            { label: "Streams", view: "streams" },
+            { label: "Academic Years", view: "academic_years" },
+            { label: "Houses", view: "houses" },
+            { label: "Facilities", view: "facilities" },
+            { label: "Policies", view: "policies" },
+            { label: "Institutional Contacts", view: "contacts" }
+        ]
+    },
+
+    {
+        group: "Admissions",
+        icon: "admissions",
+        children: [
+            { label: "Applications", view: "applications", icon: "admissions" },
+            { label: "Enrolment Register", view: "enrolments", icon: "enrolment" },
+            { label: "Learner Transfers", view: "transfers", icon: "transfer" },
+            { label: "Apply for Admission", view: "apply", icon: "admissions" },
+            { label: "Request Class Transfer", view: "transferRequest", icon: "transfer" }
+        ]
+    }
+
+];
 
 
     function renderNavigation() {
