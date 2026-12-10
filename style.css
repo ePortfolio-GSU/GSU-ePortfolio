@@ -8727,3 +8727,171 @@ body.dashboard-page .dashboard-content {
         transform: none;
     }
 }
+
+function saveInstitutionProfile(request) {
+
+    let lock = null;
+
+    try {
+
+        request = request || {};
+
+        const session = getInstitutionalAdministrator_(request);
+        const submitted = request.profile;
+
+        if (
+            !submitted ||
+            typeof submitted !== "object" ||
+            Array.isArray(submitted)
+        ) {
+            throw new Error("Invalid school profile.");
+        }
+
+        const prepared = {};
+
+        const longTextFields = [
+            "vision",
+            "mission",
+            "coreValues",
+            "socialMedia",
+            "seniorTeachers",
+            "headsOfDepartments",
+            "administrativeOfficers",
+            "bomLeadership",
+            "seniorSchoolPathways"
+        ];
+
+        const urlFields = [
+            "logoUrl",
+            "emblemUrl",
+            "letterheadUrl",
+            "stampUrl",
+            "registrationCertificatesUrl",
+            "institutionalPoliciesUrl",
+            "officialPhotographsUrl"
+        ];
+
+        Object.keys(submitted).forEach(key => {
+
+            if (!INSTITUTIONAL_CONFIG_.PROFILE_FIELDS.includes(key)) {
+                throw new Error(
+                    "Unsupported school profile field: " + key
+                );
+            }
+
+            prepared[key] = validateInstitutionalText_(
+                submitted[key],
+                key,
+                longTextFields.includes(key) ? 3000 : 500,
+                key === "institutionName"
+            );
+        });
+
+        if (
+            prepared.email &&
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(prepared.email)
+        ) {
+            throw new Error("Enter a valid official school email address.");
+        }
+
+        if (
+            prepared.website &&
+            !/^https?:\/\/[^\s]+$/i.test(prepared.website)
+        ) {
+            throw new Error("Enter a valid school website URL.");
+        }
+
+        urlFields.forEach(key => {
+
+            if (
+                prepared[key] &&
+                !/^https?:\/\/[^\s]+$/i.test(prepared[key])
+            ) {
+                throw new Error(
+                    "Enter a valid URL for " + key + "."
+                );
+            }
+        });
+
+        if (
+            prepared.establishedYear &&
+            !/^\d{4}$/.test(prepared.establishedYear)
+        ) {
+            throw new Error("Established year must contain four digits.");
+        }
+
+        lock = LockService.getScriptLock();
+        lock.waitLock(15000);
+
+        const sheet = getInstitutionProfileSheet_();
+        const lastRow = sheet.getLastRow();
+        const existing = {};
+
+        if (lastRow >= 2) {
+
+            sheet.getRange(
+                2, 1, lastRow - 1, 4
+            ).getValues().forEach((row, index) => {
+
+                existing[String(row[0])] = index + 2;
+
+            });
+        }
+
+        const timestamp = new Date();
+
+        Object.keys(prepared).forEach(key => {
+
+            const rowNumber = existing[key];
+
+            if (rowNumber) {
+
+                sheet.getRange(rowNumber, 2, 1, 3)
+                    .setValues([[
+                        prepared[key],
+                        session.username,
+                        timestamp
+                    ]]);
+
+            } else {
+
+                sheet.appendRow([
+                    key,
+                    prepared[key],
+                    session.username,
+                    timestamp
+                ]);
+
+            }
+
+        });
+
+        writeAuditLog(
+            session.username,
+            session.role,
+            "SCHOOL_PROFILE_UPDATED",
+            "SUCCESS",
+            "",
+            ""
+        );
+
+        return {
+            success: true,
+            message: "School profile saved successfully."
+        };
+
+    } catch (error) {
+
+        return {
+            success: false,
+            message: error.message
+        };
+
+    } finally {
+
+        if (lock && lock.hasLock()) {
+            lock.releaseLock();
+        }
+
+    }
+}
