@@ -659,7 +659,7 @@ const DASHBOARD_ROLES = {
         welcome: "Welcome to the parent and guardian portal.",
         menu: [
             ["layout-dashboard", "Parent Dashboard", "dashboard_overview"],
-            ["clipboard-list", "Child's Academic Activities", "academic_operations"],
+            ["clipboard-list", "My Child’s Academic Activities", "academic_operations"],
             ["chart-no-axes-combined", "Academic Progress", "academic_intelligence"],
             ["folder-kanban", "Child's Portfolio", "portfolio_project_studio"],
             ["building-2", "School Profile", "institutional_management"],
@@ -2875,6 +2875,11 @@ function renderInstitutionalManagementWorkspace(root, initialView = "overview") 
 
             if (item.view) {
                 if (!state.views.includes(item.view)) return "";
+
+                if (
+                    item.view === "transferRequest" &&
+                    ["TEACHER", "LEARNER", "PARENT"].includes(role)
+                ) return "";
 
                 return `
                     <button type="button"
@@ -13750,6 +13755,10 @@ async function renderAcademicAdministrationWorkspace(container) {
             "Academic Administration navigation"
         );
 
+        const currentRole = String(
+            sessionStorage.getItem("userRole") || ""
+        ).trim().toUpperCase();
+
         const navItems = [
             ["overview", "Overview", "▦"],
             ["register", "Grade & Class Register", "▤"],
@@ -13759,7 +13768,13 @@ async function renderAcademicAdministrationWorkspace(container) {
             ["clubs", "Clubs & Societies", "◎"],
             ["houses", "Houses", "⌂"],
             ["monitoring", "Class Monitoring", "◷"],
-            ["progression", "Learner Progression", "⇄"]
+            [
+                "progression",
+                currentRole === "PARENT"
+                    ? "My Child’s Learner Transfers"
+                    : "Learner Transfers",
+                "⇄"
+            ]
         ];
 
         navItems.forEach(([key, label, icon]) => {
@@ -15090,20 +15105,41 @@ async function renderAcademicAdministrationWorkspace(container) {
     // Duplicate renderGroups declaration removed.
 
     const renderProgression = content => {
-        content.appendChild(
-            sectionHeading(
-                "LEARNER MOVEMENT",
-                "Learner Progression",
-                "Manage learner transfers, promotion, dismissal and grade or stream changes."
+        const role = String(
+            sessionStorage.getItem("userRole") || ""
+        ).trim().toUpperCase();
+
+        if (!["TEACHER", "PARENT"].includes(role)) {
+            content.appendChild(
+                sectionHeading(
+                    "LEARNER MOVEMENT",
+                    "Learner Transfers",
+                    "Transfer administration is available through Institutional Management."
+                )
+            );
+            return;
+        }
+
+        const wrapper = create("section", "aa-panel");
+
+        wrapper.appendChild(
+            makeButton(
+                "Back to Academic Workspace",
+                "aa-btn aa-btn-primary",
+                () => {
+                    state.view = "overview";
+                    render();
+                }
             )
         );
 
-        content.appendChild(
-            create(
-                "div",
-                "aa-empty",
-                "Learner progression services are currently unavailable."
-            )
+        const transferRoot = create("div");
+        wrapper.appendChild(transferRoot);
+        content.appendChild(wrapper);
+
+        renderInstitutionalManagementWorkspace(
+            transferRoot,
+            "transferRequest"
         );
     };
 
@@ -15163,7 +15199,8 @@ async function renderAcademicAdministrationWorkspace(container) {
             ["myTeachers", "My Teachers", "♙"],
             ["myClubs", "Clubs & Societies", "◎"],
             ["myHouse", "My House", "⌂"],
-            ["myProgress", "My Academic Progress", "↗"]
+            ["myProgress", "My Academic Progress", "↗"],
+            ["transferRequest", "Learner Transfer", "⇄"]
         ];
 
         const learnerContent = {
@@ -15389,6 +15426,34 @@ async function renderAcademicAdministrationWorkspace(container) {
                     container.appendChild(panel);
                     return;
                 }
+            }
+
+            if (state.view === "transferRequest") {
+                container.innerHTML = "";
+
+                const wrapper = create("div", "aa-workspace");
+
+                wrapper.appendChild(
+                    makeButton(
+                        "Back to Academic Activities",
+                        "aa-btn aa-btn-primary",
+                        () => {
+                            state.view = "overview";
+                            renderLearnerPage();
+                        }
+                    )
+                );
+
+                const transferWorkspace = create("div");
+                wrapper.appendChild(transferWorkspace);
+                container.appendChild(wrapper);
+
+                renderInstitutionalManagementWorkspace(
+                    transferWorkspace,
+                    "transferRequest"
+                );
+
+                return;
             }
 
             const data = state.data;
