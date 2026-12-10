@@ -4754,6 +4754,117 @@ function renderEditEnrolmentForm() {
             return;
         }
 
+        const managerDecisionButton =
+            event.target.closest("[data-im-transfer-manager-decision]");
+
+        if (managerDecisionButton) {
+
+            if (role !== "TEACHER") {
+                notify(
+                    "Only an assigned Class Manager can make this decision.",
+                    "error"
+                );
+                return;
+            }
+
+            const transferId =
+                managerDecisionButton.dataset.imTransferId;
+
+            const stage =
+                managerDecisionButton.dataset.imTransferStage;
+
+            const decision =
+                managerDecisionButton.dataset.imTransferManagerDecision;
+
+            if (!transferId) {
+                notify("Transfer request reference is missing.", "error");
+                return;
+            }
+
+            if (!["RECEIVING", "FORMER"].includes(stage)) {
+                notify("Invalid Class Manager decision stage.", "error");
+                return;
+            }
+
+            if (!["APPROVED", "REJECTED"].includes(decision)) {
+                notify("Invalid Class Manager decision.", "error");
+                return;
+            }
+
+            let note = "";
+
+            if (decision === "REJECTED") {
+
+                note = window.prompt(
+                    "Enter the reason for rejecting this transfer request:"
+                );
+
+                if (note === null) {
+                    return;
+                }
+
+                note = note.trim();
+
+                if (!note) {
+                    notify(
+                        "A rejection reason is required.",
+                        "error"
+                    );
+                    return;
+                }
+            }
+
+            const stageLabel = stage === "RECEIVING"
+                ? "receiving Class Manager"
+                : "former Class Manager";
+
+            if (!window.confirm(
+                `Confirm that you want to ${decision.toLowerCase()} as the ${stageLabel}?`
+            )) {
+                return;
+            }
+
+            const originalText = managerDecisionButton.textContent;
+
+            managerDecisionButton.disabled = true;
+            managerDecisionButton.textContent = "Submitting...";
+
+            try {
+
+                const result = await requestAPI({
+                    action: "decideLearnerTransferClassManager",
+                    transferId,
+                    stage,
+                    status: decision,
+                    note
+                });
+
+                if (result && result.success === false) {
+                    throw new Error(
+                        result.message ||
+                        "The Class Manager decision could not be saved."
+                    );
+                }
+
+                notify(
+                    result.message ||
+                    "Class Manager decision recorded successfully.",
+                    "success"
+                );
+
+                await refreshWorkspace();
+
+            } catch (error) {
+
+                notify(error.message, "error");
+
+                managerDecisionButton.disabled = false;
+                managerDecisionButton.textContent = originalText;
+            }
+
+            return;
+        }
+
         const transferButton =
             event.target.closest("[data-im-transfer-decision]");
 
@@ -4762,29 +4873,58 @@ function renderEditEnrolmentForm() {
             const decision =
                 transferButton.dataset.imTransferDecision;
 
+            let note = "";
+
+            if (decision === "REJECTED") {
+
+                note = window.prompt(
+                    "Enter the reason for rejecting this transfer request:"
+                );
+
+                if (note === null) {
+                    return;
+                }
+
+                note = note.trim();
+
+                if (!note) {
+                    notify(
+                        "A rejection reason is required.",
+                        "error"
+                    );
+                    return;
+                }
+            }
+
             if (!window.confirm(
                 `Are you sure you want to ${decision.toLowerCase()} this transfer request?`
             )) {
                 return;
             }
 
+            const originalText = transferButton.textContent;
+
             transferButton.disabled = true;
+            transferButton.textContent = "Saving...";
 
             try {
 
                 const result = await requestAPI({
                     action: "approveLearnerTransfer",
                     transferId: transferButton.dataset.imTransferId,
-                    status: decision
+                    status: decision,
+                    note
                 });
 
                 if (result && result.success === false) {
                     throw new Error(
-                        result.message || "The transfer decision could not be saved."
+                        result.message ||
+                        "The transfer decision could not be saved."
                     );
                 }
 
                 notify(
+                    result.message ||
                     `Transfer request ${decision.toLowerCase()} successfully.`,
                     "success"
                 );
@@ -4794,8 +4934,12 @@ function renderEditEnrolmentForm() {
             } catch (error) {
 
                 notify(error.message, "error");
+
                 transferButton.disabled = false;
+                transferButton.textContent = originalText;
             }
+
+            return;
         }
     });
 
