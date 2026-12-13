@@ -2885,28 +2885,23 @@ function renderInstitutionalManagementWorkspace(root, initialView = "overview") 
 
 
     const navigation = [
-
-    {
-        group: "Institutional Management",
-        icon: "building",
-        children: [
-            {
-                label: "School Profile",
-                view: "profile",
-                icon: "building"
-            },
-            {
-                label: "Admissions",
-                view: "applications",
-                icon: "admissions"
-            }
-        ]
-    }
-
-];
-    }
-
-];
+        {
+            group: "Institutional Management",
+            icon: "building",
+            children: [
+                {
+                    label: "School Profile",
+                    view: "profile",
+                    icon: "building"
+                },
+                {
+                    label: "Admissions",
+                    view: "applications",
+                    icon: "admissions"
+                }
+            ]
+        }
+    ];
 
 
     function renderNavigation() {
