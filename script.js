@@ -2910,53 +2910,56 @@ function renderInstitutionalManagementWorkspace(root, initialView = "overview") 
 
 
     function renderNavigation() {
-        return navigation.map(item => {
 
-            if (item.view) {
-                if (!state.views.includes(item.view)) return "";
+    return navigation.map(item => {
 
-                if (
-                    item.view === "transferRequest" &&
-                    ["TEACHER", "LEARNER", "PARENT"].includes(role)
-                ) return "";
+        const children = item.children.filter(child =>
+            state.views.includes(child.view)
+        );
 
-                return `
-                    <button type="button"
-                        class="im-nav-item"
-                        data-im-view="${item.view}">
-                        ${icon(item.icon)}
-                        <span>${item.label}</span>
-                    </button>
-                `;
-            }
+        if (!children.length) return "";
 
-            const children = item.children.filter(child =>
-                state.views.includes(child.view)
-            );
+        return `
+            <details class="im-nav-group">
 
-            if (!children.length) return "";
+                <summary
+                    class="im-nav-parent"
+                    aria-label="Institutional Management menu"
+                >
+                    ${icon(item.icon)}
 
-            return `
-                <details class="im-nav-group">
-                    <summary>
-                        ${icon(item.icon)}
-                        <span>${item.group}</span>
-                        <span class="im-nav-chevron" aria-hidden="true">⌄</span>
-                    </summary>
-                    <div class="im-nav-children">
-                        ${children.map(child => `
-                            <button type="button"
-                                class="im-nav-item"
-                                data-im-view="${child.view}">
-                                ${icon(child.icon || "records")}
-                                <span>${child.label}</span>
-                            </button>
-                        `).join("")}
-                    </div>
-                </details>
-            `;
-        }).join("");
-    }
+                    <span>${item.group}</span>
+
+                    <span
+                        class="im-nav-chevron"
+                        aria-hidden="true"
+                    >⌄</span>
+
+                </summary>
+
+                <div class="im-nav-children">
+
+                    ${children.map(child => `
+                        <button
+                            type="button"
+                            class="im-nav-item"
+                            data-im-view="${child.view}"
+                        >
+                            ${icon(child.icon)}
+
+                            <span>${child.label}</span>
+
+                        </button>
+                    `).join("")}
+
+                </div>
+
+            </details>
+        `;
+
+    }).join("");
+
+}
 
 
     root.innerHTML = `
