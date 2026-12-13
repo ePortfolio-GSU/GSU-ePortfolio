@@ -2887,33 +2887,23 @@ function renderInstitutionalManagementWorkspace(root, initialView = "overview") 
     const navigation = [
 
     {
-        group: "School Profile",
+        group: "Institutional Management",
         icon: "building",
         children: [
-            { label: "School Overview", view: "overview", icon: "overview" },
-            { label: "School Profile Settings", view: "profile", icon: "building" },
-            { label: "Departments & Units", view: "departments" },
-            { label: "Education Levels", view: "levels" },
-            { label: "Classes", view: "classes" },
-            { label: "Streams", view: "streams" },
-            { label: "Academic Years", view: "academic_years" },
-            { label: "Houses", view: "houses" },
-            { label: "Facilities", view: "facilities" },
-            { label: "Policies", view: "policies" },
-            { label: "Institutional Contacts", view: "contacts" }
+            {
+                label: "School Profile",
+                view: "profile",
+                icon: "building"
+            },
+            {
+                label: "Admissions",
+                view: "applications",
+                icon: "admissions"
+            }
         ]
-    },
+    }
 
-    {
-        group: "Admissions",
-        icon: "admissions",
-        children: [
-            { label: "Applications", view: "applications", icon: "admissions" },
-            { label: "Enrolment Register", view: "enrolments", icon: "enrolment" },
-            { label: "Learner Transfers", view: "transfers", icon: "transfer" },
-            { label: "Apply for Admission", view: "apply", icon: "admissions" },
-            { label: "Request Class Transfer", view: "transferRequest", icon: "transfer" }
-        ]
+];
     }
 
 ];
