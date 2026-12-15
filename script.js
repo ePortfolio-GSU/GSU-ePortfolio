@@ -5566,7 +5566,201 @@ function renderEditEnrolmentForm() {
         }
     });
 
+root.addEventListener("click", event => {
 
+        const backButton = event.target.closest("[data-admission-back]");
+
+        if (!backButton) return;
+
+        event.preventDefault();
+
+        if (admissionWizardStep > 1) {
+            admissionWizardStep--;
+            renderCurrentView();
+        }
+    });
+
+
+    root.addEventListener("submit", async event => {
+
+        const form = event.target;
+
+        if (form.id !== "imAdmissionForm") return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        const submitButton = event.submitter ||
+            form.querySelector('button[type="submit"]');
+
+        const message = form.querySelector("#imFormMessage");
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Processing...";
+
+        const formData = new FormData(form, submitButton);
+        const values = Object.fromEntries(formData.entries());
+        const wizardAction = values.wizardAction || "next";
+
+        delete values.wizardAction;
+        delete values.documents;
+        delete values.confirmApplication;
+
+        Object.assign(admissionDraftData, values);
+
+        try {
+
+            if (admissionWizardStep === 1) {
+
+                const result = await requestAPI({
+                    action: "saveAdmissionApplicationDraft",
+                    applicationId: admissionDraftId,
+                    ...admissionDraftData
+                });
+
+                admissionDraftId =
+                    result.applicationId || admissionDraftId;
+
+                if (!admissionDraftId) {
+                    throw new Error(
+                        "The application draft reference was not returned."
+                    );
+                }
+            }
+
+
+            if (admissionWizardStep === 2) {
+
+                await requestAPI({
+                    action: "saveAdmissionGuardianDraft",
+                    applicationId: admissionDraftId,
+                    ...admissionDraftData
+                });
+            }
+
+
+            if (admissionWizardStep === 3) {
+
+                await requestAPI({
+                    action: "saveAdmissionAcademicDraft",
+                    applicationId: admissionDraftId,
+                    ...admissionDraftData
+                });
+            }
+
+
+            if (admissionWizardStep === 4 && wizardAction !== "skip") {
+
+                const files = Array.from(
+                    form.querySelector('[name="documents"]').files || []
+                );
+
+                if (files.length > 8) {
+                    throw new Error("You can upload a maximum of 8 documents.");
+                }
+
+                if (files.length) {
+
+                    const documentType =
+                        admissionDraftData.documentType;
+
+                    if (!documentType) {
+                        throw new Error("Select a document type.");
+                    }
+
+                    const documents = await Promise.all(
+                        files.map(file => new Promise((resolve, reject) => {
+
+                            if (file.size > 5 * 1024 * 1024) {
+                                reject(new Error(
+                                    file.name + " exceeds the 5 MB limit."
+                                ));
+                                return;
+                            }
+
+                            if (![
+                                "application/pdf",
+                                "image/jpeg",
+                                "image/png"
+                            ].includes(file.type)) {
+                                reject(new Error(
+                                    file.name + " has an unsupported file type."
+                                ));
+                                return;
+                            }
+
+                            const reader = new FileReader();
+
+                            reader.onload = () => resolve({
+                                documentType,
+                                fileName: file.name,
+                                mimeType: file.type,
+                                base64: reader.result
+                            });
+
+                            reader.onerror = () => reject(
+                                new Error("Could not read " + file.name + ".")
+                            );
+
+                            reader.readAsDataURL(file);
+                        }))
+                    );
+
+                    await requestAPI({
+                        action: "saveAdmissionDocumentsDraft",
+                        applicationId: admissionDraftId,
+                        documents
+                    });
+                }
+            }
+
+
+            if (admissionWizardStep === 5) {
+
+                if (wizardAction !== "submit") {
+                    throw new Error("Confirm the application before submitting.");
+                }
+
+                await requestAPI({
+                    action: "finalizeAdmissionApplicationDraft",
+                    applicationId: admissionDraftId
+                });
+
+                state.showApplicationForm = false;
+                admissionWizardStep = 1;
+                admissionDraftId = "";
+                admissionDraftData = {};
+
+                notify(
+                    "Admission application submitted successfully.",
+                    "success"
+                );
+
+                await refreshWorkspace();
+                return;
+            }
+
+
+            admissionWizardStep++;
+
+            renderCurrentView();
+
+        } catch (error) {
+
+            if (message) {
+                message.textContent = error.message;
+                message.classList.add("is-error");
+            }
+
+            notify(error.message, "error");
+
+            submitButton.disabled = false;
+            submitButton.textContent =
+                admissionWizardStep === 5
+                    ? "Submit Application"
+                    : "Retry";
+        }
+    });
     root.addEventListener("submit", async event => {
 
         const form = event.target;
