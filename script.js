@@ -3904,59 +3904,249 @@ let admissionWizardStep = 1;
 
 
     function renderAdmissionForm() {
+
+        const value = name =>
+            escapeHTML(admissionDraftData[name] || "");
+
+        const input = (label, name, type = "text", required = false) => `
+            <label class="im-field">
+                <span>${label}${required ? " *" : ""}</span>
+                <input
+                    name="${name}"
+                    type="${type}"
+                    value="${value(name)}"
+                    ${required ? "required" : ""}
+                >
+            </label>
+        `;
+
+        const select = (label, name, options, required = false) => `
+            <label class="im-field">
+                <span>${label}${required ? " *" : ""}</span>
+                <select name="${name}" ${required ? "required" : ""}>
+                    <option value="">Select ${label.toLowerCase()}</option>
+                    ${options.map(option => `
+                        <option
+                            value="${escapeHTML(option)}"
+                            ${admissionDraftData[name] === option ? "selected" : ""}
+                        >${escapeHTML(option)}</option>
+                    `).join("")}
+                </select>
+            </label>
+        `;
+
+        const steps = [
+            "Student Information",
+            "Parent / Guardian",
+            "Academic Information",
+            "Documents",
+            "Review & Submit"
+        ];
+
+        const progress = `
+            <div class="im-admission-progress">
+                <div class="im-admission-progress-heading">
+                    <strong>Application Progress</strong>
+                    <span>Step ${admissionWizardStep} of 5</span>
+                </div>
+                <div class="im-admission-progress-track">
+                    <span style="width:${admissionWizardStep * 20}%"></span>
+                </div>
+                <div class="im-admission-steps">
+                    ${steps.map((step, index) => `
+                        <div class="${index + 1 === admissionWizardStep ? "active" : ""}
+                            ${index + 1 < admissionWizardStep ? "completed" : ""}">
+                            <span>${index + 1}</span>
+                            <small>${step}</small>
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
+        `;
+
+        let fields = "";
+
+        if (admissionWizardStep === 1) {
+            fields = `
+                <div class="im-form-grid">
+                    ${input("Student Full Name", "applicantName", "text", true)}
+                    ${input("Date of Birth", "dateOfBirth", "date", true)}
+                    ${select("Gender", "gender", ["MALE", "FEMALE", "OTHER"], true)}
+                    ${input("Class Applying For", "applyingForClass", "text", true)}
+                    ${input("Previous School", "previousSchool")}
+                    ${input("Nationality", "nationality", "text", true)}
+                    ${input("Religion", "religion", "text", true)}
+                    ${input("Health Condition (enter None if none)", "healthCondition", "text", true)}
+                    ${select(
+                        "Blood Group",
+                        "bloodGroup",
+                        ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"],
+                        true
+                    )}
+                    <label class="im-field">
+                        <span>Additional Student Notes</span>
+                        <textarea name="notes">${value("notes")}</textarea>
+                    </label>
+                </div>
+            `;
+        }
+
+        if (admissionWizardStep === 2) {
+            fields = `
+                <div class="im-form-grid">
+                    ${input("Parent / Guardian Full Name", "guardianName", "text", true)}
+                    ${input("Relationship to Student", "guardianRelationship", "text", true)}
+                    ${input("Primary Telephone", "guardianPhone", "tel", true)}
+                    ${input("WhatsApp Number", "guardianWhatsApp", "tel")}
+                    ${input("Email Address", "guardianEmail", "email")}
+                    ${input("Occupation", "guardianOccupation")}
+                    ${input("Physical Address", "guardianAddress")}
+                    ${input("Additional Contact Number", "additionalContact", "tel")}
+                </div>
+            `;
+        }
+
+        if (admissionWizardStep === 3) {
+            fields = `
+                <div class="im-form-grid">
+                    ${select(
+                        "Preferred Section",
+                        "preferredSection",
+                        ["PRE-PRIMARY", "PRIMARY", "JUNIOR SCHOOL", "SENIOR SCHOOL"],
+                        true
+                    )}
+                    ${input("Academic Year (e.g. 2027 or 2027/2028)", "academicYear", "text", true)}
+                    ${select("Term", "term", ["TERM 1", "TERM 2", "TERM 3"], true)}
+                    ${input("Academic Session", "session", "text", true)}
+                </div>
+            `;
+        }
+
+        if (admissionWizardStep === 4) {
+            fields = `
+                <div class="im-information-panel">
+                    <strong>Supporting Documents</strong>
+                    <p>
+                        Upload PDF, JPG or PNG documents.
+                        Maximum 8 files, 5 MB per file.
+                    </p>
+                </div>
+
+                <div class="im-form-grid">
+                    ${select(
+                        "Document Type",
+                        "documentType",
+                        [
+                            "BIRTH_CERTIFICATE",
+                            "PREVIOUS_SCHOOL_REPORT",
+                            "TRANSFER_LETTER",
+                            "IDENTIFICATION_DOCUMENT",
+                            "STUDENT_PHOTO",
+                            "OTHER"
+                        ],
+                        true
+                    )}
+
+                    <label class="im-field">
+                        <span>Select Documents</span>
+                        <input
+                            type="file"
+                            name="documents"
+                            accept=".pdf,.jpg,.jpeg,.png"
+                            multiple
+                        >
+                    </label>
+                </div>
+
+                <p class="im-message" id="imDocumentMessage" role="status"></p>
+            `;
+        }
+
+        if (admissionWizardStep === 5) {
+
+            const reviewRows = [
+                ["Student", "applicantName"],
+                ["Date of Birth", "dateOfBirth"],
+                ["Gender", "gender"],
+                ["Applying For", "applyingForClass"],
+                ["Nationality", "nationality"],
+                ["Previous School", "previousSchool"],
+                ["Guardian", "guardianName"],
+                ["Relationship", "guardianRelationship"],
+                ["Guardian Phone", "guardianPhone"],
+                ["Guardian Email", "guardianEmail"],
+                ["Preferred Section", "preferredSection"],
+                ["Academic Year", "academicYear"],
+                ["Term", "term"],
+                ["Session", "session"]
+            ];
+
+            fields = `
+                <div class="im-admission-review">
+                    ${reviewRows.map(([label, name]) => `
+                        <div>
+                            <span>${label}</span>
+                            <strong>${value(name) || "—"}</strong>
+                        </div>
+                    `).join("")}
+                </div>
+
+                <label class="im-field im-admission-confirm">
+                    <input type="checkbox" name="confirmApplication" value="YES" required>
+                    I confirm that the information supplied is accurate.
+                </label>
+            `;
+        }
+
         return `
             <form class="im-record-form" id="imAdmissionForm">
-                <div class="im-form-grid">
-                    <label class="im-field">
-                        <span>Applicant Full Name *</span>
-                        <input name="applicantName" maxlength="120" required>
-                    </label>
-                    <label class="im-field">
-                        <span>Date of Birth *</span>
-                        <input name="dateOfBirth" type="date" required>
-                    </label>
-                    <label class="im-field">
-                        <span>Gender *</span>
-                        <select name="gender" required>
-                            <option value="">Select gender</option>
-                            <option value="MALE">Male</option>
-                            <option value="FEMALE">Female</option>
-                            <option value="OTHER">Other</option>
-                        </select>
-                    </label>
-                    <label class="im-field">
-                        <span>Applying for Class *</span>
-                        <input name="applyingForClass" maxlength="60" required>
-                    </label>
-                    <label class="im-field">
-                        <span>Parent / Guardian Name *</span>
-                        <input name="guardianName" maxlength="120" required>
-                    </label>
-                    <label class="im-field">
-                        <span>Guardian Telephone *</span>
-                        <input name="guardianPhone" type="tel" maxlength="20" required>
-                    </label>
-                    <label class="im-field">
-                        <span>Guardian Email</span>
-                        <input name="guardianEmail" type="email">
-                    </label>
-                    <label class="im-field">
-                        <span>Previous School</span>
-                        <input name="previousSchool" maxlength="150">
-                    </label>
-                    <label class="im-field">
-                        <span>Additional Notes</span>
-                        <textarea name="notes" maxlength="1500"></textarea>
-                    </label>
+                ${progress}
+
+                <div class="im-admission-step-content">
+                    <h3>${steps[admissionWizardStep - 1]}</h3>
+                    ${fields}
                 </div>
+
                 <div class="im-form-actions">
-                    <button type="button" class="im-cancel-button" data-im-cancel>
+                    <button
+                        type="button"
+                        class="im-cancel-button"
+                        data-im-cancel>
                         Cancel
                     </button>
-                    <button type="submit" class="im-primary-button">
-                        Submit Admission Application
+
+                    ${admissionWizardStep > 1 ? `
+                        <button
+                            type="button"
+                            class="im-secondary-button"
+                            data-admission-back>
+                            Back
+                        </button>
+                    ` : ""}
+
+                    ${admissionWizardStep === 4 ? `
+                        <button
+                            type="submit"
+                            name="wizardAction"
+                            value="skip"
+                            class="im-secondary-button">
+                            Skip Documents
+                        </button>
+                    ` : ""}
+
+                    <button
+                        type="submit"
+                        name="wizardAction"
+                        value="${admissionWizardStep === 5 ? "submit" : "next"}"
+                        class="im-primary-button">
+                        ${admissionWizardStep === 5
+                            ? "Submit Application"
+                            : admissionWizardStep === 4
+                                ? "Upload & Continue"
+                                : "Save & Continue"}
                     </button>
                 </div>
+
                 <p class="im-message" id="imFormMessage" role="status"></p>
             </form>
         `;
