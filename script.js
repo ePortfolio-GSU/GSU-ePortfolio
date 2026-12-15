@@ -585,7 +585,15 @@ const DASHBOARD_ROLES = {
         menu: [
             ["layout-dashboard", "Dashboard Overview", "dashboard_overview"],
             ["users", "Identity & Access", "identity_access_management"],
-            ["building-2", "Institutional Management", "institutional_management"],
+            [
+    "building-2",
+    "Institutional Management",
+    "institutional_management",
+    [
+        ["building", "School Profile", "profile"],
+        ["admissions", "Admissions", "applications"]
+    ]
+],
             ["graduation-cap", "Academic Operations", "academic_operations"],
             ["book-open", "Digital Learning Centre", "digital_learning_centre"],
             ["chart-no-axes-combined", "Academic Insights (AAARS)", "academic_intelligence"],
@@ -609,7 +617,15 @@ const DASHBOARD_ROLES = {
         menu: [
             ["layout-dashboard", "School Dashboard", "dashboard_overview"],
             ["users", "User Management", "identity_access_management"],
-            ["building-2", "School Structure", "institutional_management"],
+            [
+    "building-2",
+    "School Structure",
+    "institutional_management",
+    [
+        ["building", "School Profile", "profile"],
+        ["admissions", "Admissions", "applications"]
+    ]
+],
             ["graduation-cap", "Academic Administration", "academic_operations"],
             ["book-open", "Learning Management", "digital_learning_centre"],
             ["chart-no-axes-combined", "Academic Insights", "academic_intelligence"],
@@ -662,7 +678,14 @@ const DASHBOARD_ROLES = {
             ["clipboard-list", "My Child’s Academic Activities", "academic_operations"],
             ["chart-no-axes-combined", "Academic Progress", "academic_intelligence"],
             ["folder-kanban", "Child's Portfolio", "portfolio_project_studio"],
-            ["building-2", "School Profile", "institutional_management"],
+            [
+    "building-2",
+    "School Profile",
+    "institutional_management",
+    [
+        ["building", "School Profile", "profile"]
+    ]
+],
             ["messages-square", "School Communications", "communications_centre"]
         ]
     }
