@@ -6323,46 +6323,130 @@ form.append(
     closeItem.appendChild(closeLink);
     sidebar.appendChild(closeItem);
 
-    // Independent role-specific sidebar navigation.
+    // Existing role-based sidebar with native module dropdowns.
     menuItems.forEach(function(item) {
 
         const li = document.createElement("li");
+        const hasChildren =
+            Array.isArray(item[3]) && item[3].length > 0;
+
         const link = document.createElement("a");
 
-        link.href =
-            item[2] === "dashboard_overview"
+        link.href = hasChildren
+            ? "#"
+            : item[2] === "dashboard_overview"
                 ? "#dashboard-overview"
                 : "#module-" + item[2];
 
-        const icon = document.createElement("span");
-        icon.className = "sidebar-item-icon";
-        icon.appendChild(createSidebarIcon(item[0]));
+        const iconElement = document.createElement("span");
+        iconElement.className = "sidebar-item-icon";
+        iconElement.appendChild(createSidebarIcon(item[0]));
 
         const label = document.createElement("span");
         label.className = "sidebar-item-label";
         label.textContent = item[1];
 
-        link.append(icon, label);
+        link.append(iconElement, label);
 
-        link.addEventListener("click", function(event) {
-            event.preventDefault();
+        if (hasChildren) {
+            link.setAttribute("aria-haspopup", "true");
+            link.setAttribute("aria-expanded", "false");
 
-            sidebar.querySelectorAll("a").forEach(menuLink => {
-                menuLink.classList.remove("active");
+            const arrow = document.createElement("span");
+            arrow.className = "sidebar-submenu-arrow";
+            arrow.textContent = "⌄";
+            link.appendChild(arrow);
+
+            const submenu = document.createElement("ul");
+            submenu.className = "sidebar-submenu";
+            submenu.hidden = true;
+
+            item[3].forEach(child => {
+
+                const childItem = document.createElement("li");
+                const childLink = document.createElement("a");
+
+                childLink.href = "#module-" + item[2] + "-" + child[2];
+
+                const childIcon = document.createElement("span");
+                childIcon.className = "sidebar-item-icon";
+                childIcon.appendChild(createSidebarIcon(child[0]));
+
+                const childLabel = document.createElement("span");
+                childLabel.className = "sidebar-item-label";
+                childLabel.textContent = child[1];
+
+                childLink.append(childIcon, childLabel);
+
+                childLink.addEventListener("click", function(event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    sidebar.querySelectorAll("a").forEach(menuLink => {
+                        menuLink.classList.remove("active");
+                    });
+
+                    childLink.classList.add("active");
+
+                    showModulePage([
+                        item[0],
+                        child[1],
+                        item[2],
+                        child[2]
+                    ]);
+
+                    closeSidebar();
+                });
+
+                childItem.appendChild(childLink);
+                submenu.appendChild(childItem);
             });
 
-            link.classList.add("active");
+            link.addEventListener("click", function(event) {
+                event.preventDefault();
 
-            if (item[2] === "dashboard_overview") {
-                showDashboardOverview();
-            } else {
-                showModulePage(item);
-            }
+                const isOpen =
+                    link.getAttribute("aria-expanded") === "true";
 
-            closeSidebar();
-        });
+                sidebar.querySelectorAll(".sidebar-submenu")
+                    .forEach(menu => menu.hidden = true);
 
-        li.appendChild(link);
+                sidebar.querySelectorAll('a[aria-haspopup="true"]')
+                    .forEach(parent => {
+                        parent.setAttribute("aria-expanded", "false");
+                        parent.closest("li")?.classList.remove("submenu-open");
+                    });
+
+                submenu.hidden = isOpen;
+                link.setAttribute("aria-expanded", String(!isOpen));
+                li.classList.toggle("submenu-open", !isOpen);
+            });
+
+            li.append(link, submenu);
+
+        } else {
+
+            link.addEventListener("click", function(event) {
+                event.preventDefault();
+
+                sidebar.querySelectorAll("a").forEach(menuLink => {
+                    menuLink.classList.remove("active");
+                });
+
+                link.classList.add("active");
+
+                if (item[2] === "dashboard_overview") {
+                    showDashboardOverview();
+                } else {
+                    showModulePage(item);
+                }
+
+                closeSidebar();
+            });
+
+            li.appendChild(link);
+        }
+
         sidebar.appendChild(li);
 
         if (quickIcons) {
@@ -6375,16 +6459,11 @@ form.append(
             iconButton.disabled = true;
             iconButton.setAttribute("aria-disabled", "true");
 
-            iconButton.addEventListener("click", function() {
-                if (!iconButton.disabled) {
-                    link.click();
-                }
-            });
-
             quickIcons.appendChild(iconButton);
         }
     });
 }
+
 /* UNLINKED CONTROLS — SHAKE INSTEAD OF POPUPS */
 
 document.addEventListener("click", function (event) {
