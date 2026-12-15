@@ -2839,7 +2839,9 @@ function renderInstitutionalManagementWorkspace(root, initialView = "overview") 
             transferHistory: []
         }
     };
-
+let admissionWizardStep = 1;
+    let admissionDraftId = "";
+    let admissionDraftData = {};
 
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, character => ({
