@@ -6271,7 +6271,10 @@ form.append(
 
     // One shared Institutional Management implementation.
     if (item[2] === "institutional_management") {
-        renderInstitutionalManagementWorkspace(moduleView);
+        renderInstitutionalManagementWorkspace(
+            moduleView,
+            item[3] || "overview"
+        );
         return;
     }
 
