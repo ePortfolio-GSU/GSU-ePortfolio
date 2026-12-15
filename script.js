@@ -5223,6 +5223,11 @@ function renderEditEnrolmentForm() {
 
         if (event.target.closest("[data-im-new-application]")) {
             state.showApplicationForm = !state.showApplicationForm;
+
+            admissionWizardStep = 1;
+            admissionDraftId = "";
+            admissionDraftData = {};
+
             renderCurrentView();
             return;
         }
