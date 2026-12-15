@@ -2907,106 +2907,50 @@ function renderInstitutionalManagementWorkspace(root, initialView = "overview") 
     }
 
 
-    const navigation = [
-        {
-            group: "Institutional Management",
-            icon: "building",
-            children: [
-                {
-                    label: "School Profile",
-                    view: "profile",
-                    icon: "building"
-                },
-                {
-                    label: "Admissions",
-                    view: "applications",
-                    icon: "admissions"
-                }
-            ]
-        }
-    ];
-
-
-    function renderNavigation() {
-
-    return navigation.map(item => {
-
-        const children = item.children.filter(child =>
-            state.views.includes(child.view)
-        );
-
-        if (!children.length) return "";
-
-        return `
-            <details class="im-nav-group">
-
-                <summary
-                    class="im-nav-parent"
-                    aria-label="Institutional Management menu"
-                >
-                    ${icon(item.icon)}
-
-                    <span>${item.group}</span>
-
-                    <span
-                        class="im-nav-chevron"
-                        aria-hidden="true"
-                    >⌄</span>
-
-                </summary>
-
-                <div class="im-nav-children">
-
-                    ${children.map(child => `
-                        <button
-                            type="button"
-                            class="im-nav-item"
-                            data-im-view="${child.view}"
-                        >
-                            ${icon(child.icon)}
-
-                            <span>${child.label}</span>
-
-                        </button>
-                    `).join("")}
-
-                </div>
-
-            </details>
-        `;
-
-    }).join("");
-
-}
-
-
     root.innerHTML = `
         <section class="im-shell">
+
             <header class="im-header">
                 <div class="im-brand">
-                    <span class="im-brand-icon">${icon("building")}</span>
+
+                    <span class="im-brand-icon">
+                        ${icon("building")}
+                    </span>
+
                     <div>
-                        <span class="im-eyebrow">GSU AEGIS / INSTITUTIONAL SERVICES</span>
+                        <span class="im-eyebrow">
+                            GSU AEGIS / INSTITUTIONAL SERVICES
+                        </span>
+
                         <h2>Institutional Management</h2>
-                        <p>School identity, admissions and institutional structure.</p>
+
+                        <p>
+                            School identity, admissions and institutional structure.
+                        </p>
                     </div>
+
                 </div>
-                <span class="im-role">${escapeHTML(role.replace(/_/g, " "))}</span>
             </header>
 
-            <nav class="im-navigation" aria-label="Institutional Management navigation">
-                ${renderNavigation()}
-            </nav>
+            <main class="im-content"
+                id="imContent"
+                aria-live="polite">
 
-            <main class="im-content" id="imContent" aria-live="polite">
-                <p class="im-loading">Loading institutional records...</p>
+                <p class="im-loading">
+                    Loading institutional records...
+                </p>
+
             </main>
+
         </section>
     `;
 
 
     const content = root.querySelector("#imContent");
-    const navigationElement = root.querySelector(".im-navigation");
+
+    // Retain the existing view-rendering and event-handler
+    // references without displaying a second navigation menu.
+    const navigationElement = document.createElement("nav");
 
 
     async function requestAPI(payload) {
